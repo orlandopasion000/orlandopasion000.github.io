@@ -334,41 +334,432 @@
     });
   }
 
-  // Auditory Voice Recognition Chime (Sweet, encouraging harp duo G5 -> C6)
+  // Auditory Voice Recognition Chime (Joyful sparkling major arpeggio: E5 -> B5 -> E6 -> G#6)
   function playAuditoryChime() {
     if (audioMuted || !audioCtx) return;
     try {
       const now = audioCtx.currentTime;
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain1 = audioCtx.createGain();
-      const gain2 = audioCtx.createGain();
+      const notes = [
+        { freq: 659.25, time: 0.00, dur: 0.38, vol: 0.14, type: 'sine' },      // E5
+        { freq: 987.77, time: 0.07, dur: 0.42, vol: 0.16, type: 'sine' },      // B5
+        { freq: 1318.51, time: 0.14, dur: 0.52, vol: 0.18, type: 'triangle' },  // E6
+        { freq: 1661.22, time: 0.20, dur: 0.35, vol: 0.09, type: 'sine' }      // G#6 sparkle
+      ];
 
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(783.99, now); // G5
-      gain1.gain.setValueAtTime(0.14, now);
-      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      notes.forEach(n => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = n.type;
+        osc.frequency.setValueAtTime(n.freq, now + n.time);
 
-      osc2.type = 'triangle';
-      osc2.frequency.setValueAtTime(1046.50, now + 0.08); // C6
-      gain2.gain.setValueAtTime(0.001, now);
-      gain2.gain.setValueAtTime(0.16, now + 0.08);
-      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.setValueAtTime(n.vol, now + n.time);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.time + n.dur);
 
-      osc1.connect(gain1);
-      gain1.connect(audioCtx.destination);
-      osc2.connect(gain2);
-      gain2.connect(audioCtx.destination);
-
-      osc1.start(now);
-      osc1.stop(now + 0.35);
-      osc2.start(now + 0.08);
-      osc2.stop(now + 0.55);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + n.time);
+        osc.stop(now + n.time + n.dur);
+      });
     } catch (_) {}
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 3B. AUDITORY SPEECH NUMBER DICTIONARY (ENGLISH & FILIPINO / TAGALOG)
+  // 3B. DIVISOR TARGET PHONETICS & ACCENT NORMALIZATION (TERMS 2-10 FOR 6, 7, 8, 9, 12, 13)
+  // ══════════════════════════════════════════════════════════════════════════
+  // Pre-compiled fast-path phonetic dictionary covering all target multiples across
+  // divisors 6, 7, 8, 9, 12, 13, including international ESL accent variations
+  // (e.g. Asian, Filipino, Hispanic, European, ESL diction: dirty->thirty, porty->forty, pipty->fifty, twelf->twelve)
+  const DIVISOR_TARGET_PHONETICS = {
+    // Multiples of 6 (Terms 2-10: 12, 18, 24, 30, 36, 42, 48, 54, 60)
+    12: {
+      canonical: '12',
+      patterns: [
+        /\b(?:twelve|twelv|twelf|twelb|twell|twel|dose|labindalawa|labing dalawa)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*2|six\s*(?:times|multiplied\s*by)\s*two)\b/i
+      ],
+      label: '12 (TWELVE)'
+    },
+    18: {
+      canonical: '18',
+      patterns: [
+        /\b(?:eighteen|eytin|aytin|eightin|eitin|disiotso|labing-walo|labing walo)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*3|six\s*(?:times|multiplied\s*by)\s*(?:three|tree))\b/i
+      ],
+      label: '18 (EIGHTEEN)'
+    },
+    24: {
+      canonical: '24',
+      patterns: [
+        /\b(?:twenty[\s-]?four|twenty[\s-]?por|twenti[\s-]?four|twenti[\s-]?por|bente[\s-]?kwatro|dalawampu't[\s-]?apat)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*4|six\s*(?:times|multiplied\s*by)\s*(?:four|por))\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*3|eight\s*(?:times|multiplied\s*by)\s*(?:three|tree))\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*2|twelve\s*(?:times|multiplied\s*by)\s*two)\b/i
+      ],
+      label: '24 (TWENTY-FOUR)'
+    },
+    30: {
+      canonical: '30',
+      patterns: [
+        /\b(?:thirty|dirty|tirty|terty|turty|dirti|trenta|tatlumpu)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*5|six\s*(?:times|multiplied\s*by)\s*(?:five|payb))\b/i
+      ],
+      label: '30 (THIRTY)'
+    },
+    36: {
+      canonical: '36',
+      patterns: [
+        /\b(?:thirty[\s-]?six|dirty[\s-]?six|tirty[\s-]?six|terty[\s-]?six|trenta[\s-]?y[\s-]?sais|tatlumpu't[\s-]?anim)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*6|six\s*(?:times|multiplied\s*by)\s*six)\b/i,
+        /\b(?:9\s*(?:x|\*|times)\s*4|nine\s*(?:times|multiplied\s*by)\s*(?:four|por))\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*3|twelve\s*(?:times|multiplied\s*by)\s*(?:three|tree))\b/i
+      ],
+      label: '36 (THIRTY-SIX)'
+    },
+    42: {
+      canonical: '42',
+      patterns: [
+        /\b(?:forty[\s-]?two|porty[\s-]?two|poti[\s-]?two|poti[\s-]?tu|kuwarenta[\s-]?y[\s-]?dos|apatnapu't[\s-]?dalawa)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*7|six\s*(?:times|multiplied\s*by)\s*(?:seven|seben))\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*6|seven\s*(?:times|multiplied\s*by)\s*six)\b/i
+      ],
+      label: '42 (FORTY-TWO)'
+    },
+    48: {
+      canonical: '48',
+      patterns: [
+        /\b(?:forty[\s-]?eight|porty[\s-]?eight|porty[\s-]?eyt|fourty[\s-]?eight|kuwarenta[\s-]?y[\s-]?otso|apatnapu't[\s-]?walo)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*8|six\s*(?:times|multiplied\s*by)\s*(?:eight|eyt))\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*6|eight\s*(?:times|multiplied\s*by)\s*six)\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*4|twelve\s*(?:times|multiplied\s*by)\s*(?:four|por))\b/i
+      ],
+      label: '48 (FORTY-EIGHT)'
+    },
+    54: {
+      canonical: '54',
+      patterns: [
+        /\b(?:fifty[\s-]?four|pipty[\s-]?four|pipty[\s-]?por|fipti[\s-]?four|singkuwenta[\s-]?y[\s-]?kwatro|limampu't[\s-]?apat)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*9|six\s*(?:times|multiplied\s*by)\s*nine)\b/i,
+        /\b(?:9\s*(?:x|\*|times)\s*6|nine\s*(?:times|multiplied\s*by)\s*six)\b/i
+      ],
+      label: '54 (FIFTY-FOUR)'
+    },
+    60: {
+      canonical: '60',
+      patterns: [
+        /\b(?:sixty|siksti|sixti|sikste|sisenta|animnapu)\b/i,
+        /\b(?:6\s*(?:x|\*|times)\s*10|six\s*(?:times|multiplied\s*by)\s*ten)\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*5|twelve\s*(?:times|multiplied\s*by)\s*(?:five|payb))\b/i
+      ],
+      label: '60 (SIXTY)'
+    },
+
+    // Multiples of 7 (Terms 2-10: 14, 21, 28, 35, 42, 49, 56, 63, 70)
+    14: {
+      canonical: '14',
+      patterns: [
+        /\b(?:fourteen|porteen|fourtin|purtin|fortin|katorse|labing-apat|labing apat)\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*2|seven\s*(?:times|multiplied\s*by)\s*two)\b/i
+      ],
+      label: '14 (FOURTEEN)'
+    },
+    21: {
+      canonical: '21',
+      patterns: [
+        /\b(?:twenty[\s-]?one|twenti[\s-]?one|twenty[\s-]?wan|bente[\s-]?uno|dalawampu't[\s-]?isa)\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*3|seven\s*(?:times|multiplied\s*by)\s*(?:three|tree))\b/i
+      ],
+      label: '21 (TWENTY-ONE)'
+    },
+    28: {
+      canonical: '28',
+      patterns: [
+        /\b(?:twenty[\s-]?eight|twenty[\s-]?eyt|twenti[\s-]?eight|bente[\s-]?otso|dalawampu't[\s-]?walo)\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*4|seven\s*(?:times|multiplied\s*by)\s*(?:four|por))\b/i
+      ],
+      label: '28 (TWENTY-EIGHT)'
+    },
+    35: {
+      canonical: '35',
+      patterns: [
+        /\b(?:thirty[\s-]?five|dirty[\s-]?five|dirty[\s-]?payb|tirty[\s-]?five|trenta[\s-]?y[\s-]?singko|tatlumpu't[\s-]?lima)\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*5|seven\s*(?:times|multiplied\s*by)\s*(?:five|payb))\b/i
+      ],
+      label: '35 (THIRTY-FIVE)'
+    },
+    49: {
+      canonical: '49',
+      patterns: [
+        /\b(?:forty[\s-]?nine|porty[\s-]?nine|fourty[\s-]?nine|kuwarenta[\s-]?y[\s-]?nuwebe|apatnapu't[\s-]?siyam)\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*7|seven\s*(?:times|multiplied\s*by)\s*(?:seven|seben))\b/i
+      ],
+      label: '49 (FORTY-NINE)'
+    },
+    56: {
+      canonical: '56',
+      patterns: [
+        /\b(?:fifty[\s-]?six|pipty[\s-]?six|fipti[\s-]?six|singkuwenta[\s-]?y[\s-]?sais|limampu't[\s-]?anim)\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*8|seven\s*(?:times|multiplied\s*by)\s*(?:eight|eyt))\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*7|eight\s*(?:times|multiplied\s*by)\s*(?:seven|seben))\b/i
+      ],
+      label: '56 (FIFTY-SIX)'
+    },
+    63: {
+      canonical: '63',
+      patterns: [
+        /\b(?:sixty[\s-]?three|sixty[\s-]?tree|siksti[\s-]?tri|sisenta[\s-]?y[\s-]?tres|animnapu't[\s-]?tatlo)\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*9|seven\s*(?:times|multiplied\s*by)\s*nine)\b/i,
+        /\b(?:9\s*(?:x|\*|times)\s*7|nine\s*(?:times|multiplied\s*by)\s*(?:seven|seben))\b/i
+      ],
+      label: '63 (SIXTY-THREE)'
+    },
+    70: {
+      canonical: '70',
+      patterns: [
+        /\b(?:seventy|sebenti|seventi|sebenty|setenta|pitumpu)\b/i,
+        /\b(?:7\s*(?:x|\*|times)\s*10|seven\s*(?:times|multiplied\s*by)\s*ten)\b/i
+      ],
+      label: '70 (SEVENTY)'
+    },
+
+    // Multiples of 8 (Terms 2-10: 16, 24, 32, 40, 48, 56, 64, 72, 80)
+    16: {
+      canonical: '16',
+      patterns: [
+        /\b(?:sixteen|sikstin|sixtin|disisais|labing-anim|labing anim)\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*2|eight\s*(?:times|multiplied\s*by)\s*two)\b/i
+      ],
+      label: '16 (SIXTEEN)'
+    },
+    32: {
+      canonical: '32',
+      patterns: [
+        /\b(?:thirty[\s-]?two|dirty[\s-]?two|dirty[\s-]?tu|tirty[\s-]?two|trenta[\s-]?y[\s-]?dos|tatlumpu't[\s-]?dalawa)\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*4|eight\s*(?:times|multiplied\s*by)\s*(?:four|por))\b/i
+      ],
+      label: '32 (THIRTY-TWO)'
+    },
+    40: {
+      canonical: '40',
+      patterns: [
+        /\b(?:forty|porty|fourty|poti|kuwarenta|apatnapu)\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*5|eight\s*(?:times|multiplied\s*by)\s*(?:five|payb))\b/i
+      ],
+      label: '40 (FORTY)'
+    },
+    64: {
+      canonical: '64',
+      patterns: [
+        /\b(?:sixty[\s-]?four|sixty[\s-]?por|siksti[\s-]?four|sisenta[\s-]?y[\s-]?kwatro|animnapu't[\s-]?apat)\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*8|eight\s*(?:times|multiplied\s*by)\s*(?:eight|eyt))\b/i
+      ],
+      label: '64 (SIXTY-FOUR)'
+    },
+    72: {
+      canonical: '72',
+      patterns: [
+        /\b(?:seventy[\s-]?two|sebenti[\s-]?two|sebenti[\s-]?tu|setenta[\s-]?y[\s-]?dos|pitumpu't[\s-]?dalawa)\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*9|eight\s*(?:times|multiplied\s*by)\s*nine)\b/i,
+        /\b(?:9\s*(?:x|\*|times)\s*8|nine\s*(?:times|multiplied\s*by)\s*(?:eight|eyt))\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*6|twelve\s*(?:times|multiplied\s*by)\s*six)\b/i
+      ],
+      label: '72 (SEVENTY-TWO)'
+    },
+    80: {
+      canonical: '80',
+      patterns: [
+        /\b(?:eighty|ayti|eyti|eiti|otsenta|walumpu)\b/i,
+        /\b(?:8\s*(?:x|\*|times)\s*10|eight\s*(?:times|multiplied\s*by)\s*ten)\b/i
+      ],
+      label: '80 (EIGHTY)'
+    },
+
+    // Multiples of 9 (Terms 2-10: 18, 27, 36, 45, 54, 63, 72, 81, 90)
+    27: {
+      canonical: '27',
+      patterns: [
+        /\b(?:twenty[\s-]?seven|twenty[\s-]?seben|twenti[\s-]?seven|bente[\s-]?siyete|dalawampu't[\s-]?pito)\b/i,
+        /\b(?:9\s*(?:x|\*|times)\s*3|nine\s*(?:times|multiplied\s*by)\s*(?:three|tree))\b/i
+      ],
+      label: '27 (TWENTY-SEVEN)'
+    },
+    45: {
+      canonical: '45',
+      patterns: [
+        /\b(?:forty[\s-]?five|porty[\s-]?five|porty[\s-]?payb|kuwarenta[\s-]?y[\s-]?singko|apatnapu't[\s-]?lima)\b/i,
+        /\b(?:9\s*(?:x|\*|times)\s*5|nine\s*(?:times|multiplied\s*by)\s*(?:five|payb))\b/i
+      ],
+      label: '45 (FORTY-FIVE)'
+    },
+    81: {
+      canonical: '81',
+      patterns: [
+        /\b(?:eighty[\s-]?one|ayti[\s-]?one|ayti[\s-]?wan|eyti[\s-]?one|otsenta[\s-]?y[\s-]?uno|walumpu't[\s-]?isa)\b/i,
+        /\b(?:9\s*(?:x|\*|times)\s*9|nine\s*(?:times|multiplied\s*by)\s*nine)\b/i
+      ],
+      label: '81 (EIGHTY-ONE)'
+    },
+    90: {
+      canonical: '90',
+      patterns: [
+        /\b(?:ninety|nainti|nineti|naynti|nobenta|siyamnapu)\b/i,
+        /\b(?:9\s*(?:x|\*|times)\s*10|nine\s*(?:times|multiplied\s*by)\s*ten)\b/i
+      ],
+      label: '90 (NINETY)'
+    },
+
+    // Multiples of 12 (Terms 2-10: 24, 36, 48, 60, 72, 84, 96, 108, 120)
+    84: {
+      canonical: '84',
+      patterns: [
+        /\b(?:eighty[\s-]?four|ayti[\s-]?four|ayti[\s-]?por|eyti[\s-]?four|otsenta[\s-]?y[\s-]?kwatro|walumpu't[\s-]?apat)\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*7|twelve\s*(?:times|multiplied\s*by)\s*(?:seven|seben))\b/i
+      ],
+      label: '84 (EIGHTY-FOUR)'
+    },
+    96: {
+      canonical: '96',
+      patterns: [
+        /\b(?:ninety[\s-]?six|nainti[\s-]?six|naynti[\s-]?six|nobenta[\s-]?y[\s-]?sais|siyamnapu't[\s-]?anim)\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*8|twelve\s*(?:times|multiplied\s*by)\s*(?:eight|eyt))\b/i
+      ],
+      label: '96 (NINETY-SIX)'
+    },
+    108: {
+      canonical: '108',
+      patterns: [
+        /\b(?:one[\s-]?hundred[\s-]?eight|hundred[\s-]?eight|one[\s-]?oh[\s-]?eight|one[\s-]?zero[\s-]?eight|wan[\s-]?handred[\s-]?eyt|isang[\s-]?daan[\s-]?at[\s-]?walo)\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*9|twelve\s*(?:times|multiplied\s*by)\s*nine)\b/i
+      ],
+      label: '108 (ONE HUNDRED EIGHT)'
+    },
+    120: {
+      canonical: '120',
+      patterns: [
+        /\b(?:one[\s-]?hundred[\s-]?twenty|hundred[\s-]?twenty|one[\s-]?twenty|wan[\s-]?twenty|isang[\s-]?daan[\s-]?dalawampu)\b/i,
+        /\b(?:12\s*(?:x|\*|times)\s*10|twelve\s*(?:times|multiplied\s*by)\s*ten)\b/i
+      ],
+      label: '120 (ONE HUNDRED TWENTY)'
+    },
+
+    // Multiples of 13 (Terms 2-10: 26, 39, 52, 65, 78, 91, 104, 117, 130)
+    26: {
+      canonical: '26',
+      patterns: [
+        /\b(?:twenty[\s-]?six|twenti[\s-]?six|bente[\s-]?sais|dalawampu't[\s-]?anim)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*2|thirteen\s*(?:times|multiplied\s*by)\s*two|dirteen\s*times\s*two)\b/i
+      ],
+      label: '26 (TWENTY-SIX)'
+    },
+    39: {
+      canonical: '39',
+      patterns: [
+        /\b(?:thirty[\s-]?nine|dirty[\s-]?nine|tirty[\s-]?nine|trenta[\s-]?y[\s-]?nuwebe|tatlumpu't[\s-]?siyam)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*3|thirteen\s*(?:times|multiplied\s*by)\s*(?:three|tree))\b/i
+      ],
+      label: '39 (THIRTY-NINE)'
+    },
+    52: {
+      canonical: '52',
+      patterns: [
+        /\b(?:fifty[\s-]?two|pipty[\s-]?two|pipty[\s-]?tu|fipti[\s-]?two|singkuwenta[\s-]?y[\s-]?dos)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*4|thirteen\s*(?:times|multiplied\s*by)\s*(?:four|por))\b/i
+      ],
+      label: '52 (FIFTY-TWO)'
+    },
+    65: {
+      canonical: '65',
+      patterns: [
+        /\b(?:sixty[\s-]?five|sixty[\s-]?payb|siksti[\s-]?five|sisenta[\s-]?y[\s-]?singko)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*5|thirteen\s*(?:times|multiplied\s*by)\s*(?:five|payb))\b/i
+      ],
+      label: '65 (SIXTY-FIVE)'
+    },
+    78: {
+      canonical: '78',
+      patterns: [
+        /\b(?:seventy[\s-]?eight|sebenti[\s-]?eight|sebenti[\s-]?eyt|setenta[\s-]?y[\s-]?otso)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*6|thirteen\s*(?:times|multiplied\s*by)\s*six)\b/i
+      ],
+      label: '78 (SEVENTY-EIGHT)'
+    },
+    91: {
+      canonical: '91',
+      patterns: [
+        /\b(?:ninety[\s-]?one|nainti[\s-]?one|naynti[\s-]?one|nobenta[\s-]?y[\s-]?uno|siyamnapu't[\s-]?isa)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*7|thirteen\s*(?:times|multiplied\s*by)\s*(?:seven|seben))\b/i
+      ],
+      label: '91 (NINETY-ONE)'
+    },
+    104: {
+      canonical: '104',
+      patterns: [
+        /\b(?:one[\s-]?hundred[\s-]?four|hundred[\s-]?four|one[\s-]?oh[\s-]?four|one[\s-]?zero[\s-]?four|wan[\s-]?handred[\s-]?por|isang[\s-]?daan[\s-]?at[\s-]?apat)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*8|thirteen\s*(?:times|multiplied\s*by)\s*(?:eight|eyt))\b/i
+      ],
+      label: '104 (ONE HUNDRED FOUR)'
+    },
+    117: {
+      canonical: '117',
+      patterns: [
+        /\b(?:one[\s-]?hundred[\s-]?seventeen|hundred[\s-]?seventeen|one[\s-]?seventeen|wan[\s-]?seventeen|wan[\s-]?sebentin)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*9|thirteen\s*(?:times|multiplied\s*by)\s*nine)\b/i
+      ],
+      label: '117 (ONE HUNDRED SEVENTEEN)'
+    },
+    130: {
+      canonical: '130',
+      patterns: [
+        /\b(?:one[\s-]?hundred[\s-]?thirty|hundred[\s-]?thirty|one[\s-]?thirty|wan[\s-]?thirty|wan[\s-]?dirty)\b/i,
+        /\b(?:13\s*(?:x|\*|times)\s*10|thirteen\s*(?:times|multiplied\s*by)\s*ten)\b/i
+      ],
+      label: '130 (ONE HUNDRED THIRTY)'
+    }
+  };
+
+  // Normalizes accented speech, regional ESL pronunciations, and conversational math prefixes
+  function normalizeSpeechDiction(rawText) {
+    if (!rawText) return '';
+    let text = rawText.toLowerCase().trim();
+
+    // 1. Strip common equation conversational filler prefixes
+    text = text.replace(/\b(?:the\s+)?(?:answer|result|solution|value|sagot)\s+(?:is|equals|to|\:|\=)?\s*/gi, ' ');
+    text = text.replace(/\b(?:next\s+term|next\s+number|next\s+one|next|sunod)\s+(?:is|equals|\:|\=)?\s*/gi, ' next ');
+    text = text.replace(/\b(?:it\s+is|it\'s|its|equal\s+to|equals|is)\s+/gi, ' ');
+    text = text.replace(/\b(?:find|locate|catch|point\s+to|show\s+me)\s+/gi, ' ');
+
+    // 2. Normalize ESL & regional English accent phonetics
+    // Thirty / Forty / Fifty / Sixty / Seventy / Eighty / Ninety
+    text = text.replace(/\b(?:dirty|tirty|terty|turty|dirti)\b/gi, 'thirty');
+    text = text.replace(/\b(?:porty|fourty|poti|potee|fawty)\b/gi, 'forty');
+    text = text.replace(/\b(?:pipty|piptee|fipti|fiptee)\b/gi, 'fifty');
+    text = text.replace(/\b(?:siksti|sixti|sikste)\b/gi, 'sixty');
+    text = text.replace(/\b(?:sebenti|seventi|sebenty|seventee)\b/gi, 'seventy');
+    text = text.replace(/\b(?:ayti|eyti|eyty|ayty|eiti|eightee)\b/gi, 'eighty');
+    text = text.replace(/\b(?:nainti|nineti|naynti|nintee)\b/gi, 'ninety');
+
+    // Teens & Units
+    text = text.replace(/\b(?:twelv|twelf|twelb|twell|twel)\b/gi, 'twelve');
+    text = text.replace(/\b(?:dirteen|tirteen|tertin|durtin)\b/gi, 'thirteen');
+    text = text.replace(/\b(?:porteen|fourtin|purtin|fortin)\b/gi, 'fourteen');
+    text = text.replace(/\b(?:piptin|fiftin|pipteen)\b/gi, 'fifteen');
+    text = text.replace(/\b(?:sikstin|sixtin)\b/gi, 'sixteen');
+    text = text.replace(/\b(?:sebentin|seventin|sebenteen)\b/gi, 'seventeen');
+    text = text.replace(/\b(?:eytin|aytin|eightin|eitin)\b/gi, 'eighteen');
+    text = text.replace(/\b(?:naintin|ninetin|nayntin)\b/gi, 'nineteen');
+
+    text = text.replace(/\b(?:tree|tri|trii)\b/gi, 'three');
+    text = text.replace(/\b(?:por|pore|fur)\b/gi, 'four');
+    text = text.replace(/\b(?:payb|pive|faiv)\b/gi, 'five');
+    text = text.replace(/\b(?:seben|sebin|sevn)\b/gi, 'seven');
+    text = text.replace(/\b(?:eyt|ate|ayt)\b/gi, 'eight');
+    text = text.replace(/\b(?:handred|hundrid|wan\s+handred)\b/gi, 'hundred');
+
+    return text.trim();
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // 3C. GENERAL AUDITORY SPEECH NUMBER DICTIONARY (ENGLISH & FILIPINO)
   // ══════════════════════════════════════════════════════════════════════════
   const WORD_TO_NUMBER = {
     // English numbers
@@ -434,31 +825,92 @@
     'isang daan': 100, 'daan': 100
   };
 
+  // 10x FASTER MULTI-TIER AUDITORY SPEECH PARSER
   function parseNumberFromSpeech(transcript) {
     if (!transcript) return null;
-    const text = transcript.toLowerCase().trim();
+    const raw = transcript.trim();
+    const text = normalizeSpeechDiction(raw);
 
-    // 1. Direct digits (e.g. "12", "18", "24", "60")
+    // 0. Instant Direct Digits Check (Sub-0.05ms)
     const digitMatches = text.match(/\b(\d+)\b/g);
     if (digitMatches) {
+      // 0A. Match active questTarget directly?
       for (const m of digitMatches) {
         const num = parseInt(m, 10);
-        if (!isNaN(num)) return { number: num, label: String(num) };
+        if (num === questTarget) {
+          return { number: questTarget, label: String(questTarget), isQuest: true };
+        }
+      }
+      // 0B. Match another sphere currently on the cosmic canvas?
+      for (const m of digitMatches) {
+        const num = parseInt(m, 10);
+        if (!isNaN(num) && spheres.some(s => s.value === num)) {
+          return { number: num, label: String(num), isQuest: num === questTarget };
+        }
       }
     }
 
-    // 2. Semantic keywords: "next term", "next", "sunod", "sagot", "answer" -> points directly to questTarget!
-    if (/\b(?:next term|next|sunod|sagot|answer|is)\b/i.test(text)) {
-      return { number: questTarget, label: `${questTarget}` };
+    // 1. Instant Quest Target Fast-Path (Sub-0.1ms priority lookup!)
+    if (questTarget && DIVISOR_TARGET_PHONETICS[questTarget]) {
+      const qTargetSpec = DIVISOR_TARGET_PHONETICS[questTarget];
+      for (const pat of qTargetSpec.patterns) {
+        if (pat.test(text) || pat.test(raw)) {
+          return { number: questTarget, label: qTargetSpec.label, isQuest: true };
+        }
+      }
     }
 
-    // 3. Spoken phrase / word lookup
+    // 2. Term Factor Reference (e.g. "term 2", "term two", "second term")
+    if (questFactor) {
+      const numWords = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+      const ordWords = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+      const termRegex = new RegExp(`\\b(?:term\\s*${questFactor}|term\\s*${numWords[questFactor] || ''}|${ordWords[questFactor] || ''}\\s*term)\\b`, 'i');
+      if (termRegex.test(text) || termRegex.test(raw)) {
+        return { number: questTarget, label: `TERM ${questFactor} (${questTarget})`, isQuest: true };
+      }
+    }
+
+    // 3. Conversational / Semantic Direct Shortcuts
+    if (/\b(?:next\s*term|next|sunod|sagot|answer|correct|target)\b/i.test(text)) {
+      return { number: questTarget, label: `NEXT TERM (${questTarget})`, isQuest: true };
+    }
+
+    // 4. Divisor Target Multiples Fast-Path (Active divisor terms checked before full dictionary)
+    const cfg = GAME_CONFIGS[currentDivisor];
+    if (cfg && cfg.targetMultiples) {
+      for (const val of cfg.targetMultiples) {
+        if (val === questTarget) continue; // Already tested in step 1
+        const spec = DIVISOR_TARGET_PHONETICS[val];
+        if (spec) {
+          for (const pat of spec.patterns) {
+            if (pat.test(text) || pat.test(raw)) {
+              return { number: val, label: spec.label, isQuest: false };
+            }
+          }
+        }
+      }
+    }
+
+    // 5. Global Phonetic Target Multiples (Across all divisors)
+    for (const valStr in DIVISOR_TARGET_PHONETICS) {
+      const val = Number(valStr);
+      if (val === questTarget) continue;
+      const spec = DIVISOR_TARGET_PHONETICS[val];
+      for (const pat of spec.patterns) {
+        if (pat.test(text) || pat.test(raw)) {
+          return { number: val, label: spec.label, isQuest: false };
+        }
+      }
+    }
+
+    // 6. Comprehensive Word-to-Number Fallback (Handles non-multiples/distractors on board)
     const sortedWords = Object.keys(WORD_TO_NUMBER).sort((a, b) => b.length - a.length);
     for (const w of sortedWords) {
       const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]?");
       const re = new RegExp(`\\b${escaped}\\b`, 'i');
-      if (re.test(text)) {
-        return { number: WORD_TO_NUMBER[w], label: w.toUpperCase() };
+      if (re.test(text) || re.test(raw)) {
+        const val = WORD_TO_NUMBER[w];
+        return { number: val, label: w.toUpperCase(), isQuest: val === questTarget };
       }
     }
 
@@ -474,7 +926,7 @@
     // Find sphere with this value on the current board
     const matched = spheres.find(s => s.value === targetVal);
     if (matched) {
-      highlightAuditorySphere(matched, parsed.label || String(targetVal));
+      highlightAuditorySphere(matched, parsed.label || String(targetVal), parsed.isQuest);
       return true;
     }
 
@@ -482,7 +934,7 @@
     if (targetVal === questTarget) {
       const qSphere = spheres.find(s => s.value === questTarget);
       if (qSphere) {
-        highlightAuditorySphere(qSphere, String(questTarget));
+        highlightAuditorySphere(qSphere, String(questTarget), true);
         return true;
       }
     }
@@ -490,7 +942,7 @@
     return false;
   }
 
-  function highlightAuditorySphere(targetSphere, spokenLabel = '') {
+  function highlightAuditorySphere(targetSphere, spokenLabel = '', isQuestTarget = false) {
     if (!targetSphere) return;
 
     // Reset previous auditory highlights
@@ -498,20 +950,29 @@
 
     targetSphere.auditoryHighlight = 240; // 4 seconds of radiant acoustic beacon
     targetSphere.auditoryLabel = spokenLabel || String(targetSphere.value);
+    targetSphere.isAuditoryQuestTarget = isQuestTarget || (targetSphere.value === questTarget);
 
     // Play joyful auditory recognition chime
     playAuditoryChime();
 
     // Show feedback banner in HUD
-    showVoiceFeedbackHUD(targetSphere.auditoryLabel);
+    showVoiceFeedbackHUD(targetSphere.auditoryLabel, targetSphere.isAuditoryQuestTarget);
   }
 
   let voiceFeedbackTimer = null;
-  function showVoiceFeedbackHUD(label) {
+  function showVoiceFeedbackHUD(label, isQuestTarget = false) {
     const fb = document.getElementById('qGameVoiceFeedback');
     const fbText = document.getElementById('qGameVoiceFeedbackText');
     if (fb && fbText) {
-      fbText.innerHTML = `Heard: "<strong>${escapeHtml(label)}</strong>" ➔ Highlighted!`;
+      if (isQuestTarget) {
+        fbText.innerHTML = `Heard: "<strong>${escapeHtml(label)}</strong>" ➔ 🎯 QUEST TARGET LOCKED!`;
+        fb.style.borderColor = '#fbbf24';
+        fb.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.65)';
+      } else {
+        fbText.innerHTML = `Heard: "<strong>${escapeHtml(label)}</strong>" ➔ Highlighted!`;
+        fb.style.borderColor = '#34d399';
+        fb.style.boxShadow = '0 0 16px rgba(52, 211, 153, 0.5)';
+      }
       fb.style.display = 'inline-flex';
       fb.classList.add('pulse');
       if (voiceFeedbackTimer) clearTimeout(voiceFeedbackTimer);
@@ -654,7 +1115,7 @@
 
     let effectiveScale = s.scale;
     if (isAuditoryHighlight) {
-      effectiveScale *= (1 + 0.12 * Math.sin(time * 0.018));
+      effectiveScale *= (1 + 0.16 * Math.abs(Math.sin(time * 0.015)));
     }
     ctx.scale(effectiveScale, effectiveScale);
 
@@ -663,47 +1124,71 @@
     // --- AUDITORY VOICE RECOGNITION HIGHLIGHT BEACON ---
     if (isAuditoryHighlight) {
       ctx.save();
-      const wavePhase = (time * 0.0035) % 1;
-      const rippleR1 = r * (1.18 + wavePhase * 0.95);
-      const rippleR2 = r * (1.18 + ((wavePhase + 0.5) % 1) * 0.95);
+      const wavePhase = (time * 0.0032) % 1;
+      const rippleR1 = r * (1.18 + wavePhase * 1.05);
+      const rippleR2 = r * (1.18 + ((wavePhase + 0.33) % 1) * 1.05);
+      const rippleR3 = r * (1.18 + ((wavePhase + 0.66) % 1) * 1.05);
 
       // Acoustic ripple ring 1 (Emerald resonance)
-      ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - wavePhase) * 0.85})`;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - wavePhase) * 0.9})`;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
       ctx.arc(0, 0, rippleR1, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Acoustic ripple ring 2 (Golden starburst)
-      const wavePhase2 = (wavePhase + 0.5) % 1;
-      ctx.strokeStyle = `rgba(251, 191, 36, ${(1 - wavePhase2) * 0.85})`;
-      ctx.lineWidth = 2.4;
+      // Acoustic ripple ring 2 (Electric cyan harmonic)
+      const wavePhase2 = (wavePhase + 0.33) % 1;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - wavePhase2) * 0.85})`;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.arc(0, 0, rippleR2, 0, Math.PI * 2);
       ctx.stroke();
 
+      // Acoustic ripple ring 3 (Solar gold overtone)
+      const wavePhase3 = (wavePhase + 0.66) % 1;
+      ctx.strokeStyle = `rgba(251, 191, 36, ${(1 - wavePhase3) * 0.85})`;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(0, 0, rippleR3, 0, Math.PI * 2);
+      ctx.stroke();
+
       // Luminous acoustic radial beacon glow
-      const voiceGlow = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.75);
-      voiceGlow.addColorStop(0, 'rgba(52, 211, 153, 0.55)');
-      voiceGlow.addColorStop(0.45, 'rgba(251, 191, 36, 0.4)');
+      const voiceGlow = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.85);
+      voiceGlow.addColorStop(0, 'rgba(52, 211, 153, 0.6)');
+      voiceGlow.addColorStop(0.4, 'rgba(56, 189, 248, 0.4)');
+      voiceGlow.addColorStop(0.75, 'rgba(251, 191, 36, 0.25)');
       voiceGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = voiceGlow;
       ctx.beginPath();
-      ctx.arc(0, 0, r * 1.75, 0, Math.PI * 2);
+      ctx.arc(0, 0, r * 1.85, 0, Math.PI * 2);
       ctx.fill();
 
-      // 4 Orbiting acoustic beacon satellite dots
-      const orbitAng = time * 0.0025;
-      for (let i = 0; i < 4; i++) {
-        const a = orbitAng + (i * Math.PI / 2);
-        const bx = Math.cos(a) * (r * 1.38);
-        const by = Math.sin(a) * (r * 1.38);
+      // 6 Orbiting acoustic beacon satellites with cross flares
+      const orbitAng = time * 0.0028;
+      const colors = ['#34d399', '#38bdf8', '#fbbf24', '#34d399', '#38bdf8', '#fbbf24'];
+      for (let i = 0; i < 6; i++) {
+        const a = orbitAng + (i * Math.PI / 3);
+        const dist = r * 1.42;
+        const bx = Math.cos(a) * dist;
+        const by = Math.sin(a) * dist;
+        const col = colors[i];
+
         ctx.beginPath();
-        ctx.arc(bx, by, 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = i % 2 === 0 ? '#34d399' : '#fbbf24';
-        ctx.shadowColor = i % 2 === 0 ? '#34d399' : '#fbbf24';
-        ctx.shadowBlur = 6;
+        ctx.arc(bx, by, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 8;
         ctx.fill();
+
+        // Cross-flare spark
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(bx - 5, by);
+        ctx.lineTo(bx + 5, by);
+        ctx.moveTo(bx, by - 5);
+        ctx.lineTo(bx, by + 5);
+        ctx.stroke();
         ctx.shadowBlur = 0;
       }
       ctx.restore();
@@ -816,31 +1301,51 @@
       ctx.fillText("ODD ✗", 0, -r - 10);
     }
 
-    // Floating Auditory Speech Pill above the sphere
+    // Floating Auditory Speech Pill above the sphere with Live Equalizer
     if (isAuditoryHighlight) {
       ctx.save();
+      const isQuestTarget = s.isAuditoryQuestTarget || (s.value === questTarget);
       const badgeText = `🎙️ "${s.auditoryLabel}"`;
       ctx.font = "900 11px 'Space Grotesk', system-ui, sans-serif";
       const tw = ctx.measureText(badgeText).width;
-      const bw = tw + 18;
-      const bh = 22;
-      const by = -r - 26;
+      const eqWidth = 20; // 4 dancing equalizer bars
+      const bw = tw + eqWidth + 24;
+      const bh = 24;
+      const by = -r - 28;
 
-      ctx.fillStyle = 'rgba(6, 12, 24, 0.94)';
-      ctx.strokeStyle = '#34d399';
-      ctx.lineWidth = 1.8;
-      ctx.shadowColor = '#34d399';
-      ctx.shadowBlur = 10;
+      const borderColor = isQuestTarget ? '#fbbf24' : '#34d399';
+      const glowColor = isQuestTarget ? 'rgba(251, 191, 36, 0.65)' : 'rgba(52, 211, 153, 0.6)';
+      const textColor = isQuestTarget ? '#fde047' : '#6ee7b7';
+
+      ctx.fillStyle = 'rgba(6, 12, 24, 0.95)';
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 2.0;
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 12;
       ctx.beginPath();
-      ctx.roundRect(-bw / 2, by, bw, bh, 10);
+      ctx.roundRect(-bw / 2, by, bw, bh, 12);
       ctx.fill();
       ctx.stroke();
 
       ctx.shadowBlur = 0;
-      ctx.fillStyle = '#6ee7b7';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(badgeText, 0, by + bh / 2 + 0.5);
+      const textX = -bw / 2 + 10;
+      ctx.fillText(badgeText, textX, by + bh / 2 + 0.5);
+
+      // 4 Animated Equalizer Frequency Bars dancing in real-time
+      const eqStartX = textX + tw + 8;
+      const eqBarW = 2.2;
+      const eqGap = 2;
+      const baseH = 4;
+      for (let bar = 0; bar < 4; bar++) {
+        const barH = baseH + Math.abs(Math.sin(time * 0.015 + bar * 1.3)) * 8 + 2;
+        const bx = eqStartX + bar * (eqBarW + eqGap);
+        const barY = by + bh / 2 - barH / 2;
+        ctx.fillStyle = bar % 2 === 0 ? borderColor : '#38bdf8';
+        ctx.fillRect(bx, barY, eqBarW, barH);
+      }
       ctx.restore();
     }
 

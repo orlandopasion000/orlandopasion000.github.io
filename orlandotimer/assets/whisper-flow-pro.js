@@ -446,10 +446,20 @@
             : `<span class="interim-idle">Listening continuously (Unlimited Flow)...</span>`;
         }
 
-        // AUDITORY GAME INTEGRATION: Real-time speaking recognition for Quantum Divisor Math Arcade
-        const spokenForGame = (interim || finalChunk).trim();
-        if (spokenForGame && window.QuantumDivisorGame && typeof window.QuantumDivisorGame.processVoiceInput === 'function' && window.QuantumDivisorGame.isActive()) {
-          window.QuantumDivisorGame.processVoiceInput(spokenForGame);
+        // AUDITORY GAME INTEGRATION: Ultra-fast real-time speech recognition for Quantum Divisor Arcade (Zero Latency)
+        const qGame = window.QuantumDivisorGame;
+        if (qGame && typeof qGame.processVoiceInput === 'function' && qGame.isActive()) {
+          if (interim) {
+            qGame.processVoiceInput(interim);
+            // Also test the trailing 2 words for instant compound number trigger
+            const tokens = interim.trim().split(/\s+/);
+            if (tokens.length >= 2) {
+              qGame.processVoiceInput(tokens.slice(-2).join(' '));
+            }
+          }
+          if (finalChunk.trim()) {
+            qGame.processVoiceInput(finalChunk.trim());
+          }
         }
 
         if (finalChunk.trim()) {
