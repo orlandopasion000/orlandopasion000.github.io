@@ -334,6 +334,201 @@
     });
   }
 
+  // Auditory Voice Recognition Chime (Sweet, encouraging harp duo G5 -> C6)
+  function playAuditoryChime() {
+    if (audioMuted || !audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain1 = audioCtx.createGain();
+      const gain2 = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(783.99, now); // G5
+      gain1.gain.setValueAtTime(0.14, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(1046.50, now + 0.08); // C6
+      gain2.gain.setValueAtTime(0.001, now);
+      gain2.gain.setValueAtTime(0.16, now + 0.08);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+      osc1.connect(gain1);
+      gain1.connect(audioCtx.destination);
+      osc2.connect(gain2);
+      gain2.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc1.stop(now + 0.35);
+      osc2.start(now + 0.08);
+      osc2.stop(now + 0.55);
+    } catch (_) {}
+  }
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // 3B. AUDITORY SPEECH NUMBER DICTIONARY (ENGLISH & FILIPINO / TAGALOG)
+  // ══════════════════════════════════════════════════════════════════════════
+  const WORD_TO_NUMBER = {
+    // English numbers
+    'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+    'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
+    'twenty': 20, 'twenty one': 21, 'twenty-one': 21, 'twenty two': 22, 'twenty-two': 22, 'twenty three': 23, 'twenty-three': 23,
+    'twenty four': 24, 'twenty-four': 24, 'twenty five': 25, 'twenty-five': 25, 'twenty six': 26, 'twenty-six': 26,
+    'twenty seven': 27, 'twenty-seven': 27, 'twenty eight': 28, 'twenty-eight': 28, 'twenty nine': 29, 'twenty-nine': 29,
+    'thirty': 30, 'thirty one': 31, 'thirty two': 32, 'thirty three': 33, 'thirty four': 34, 'thirty five': 35,
+    'thirty six': 36, 'thirty-six': 36, 'thirty seven': 37, 'thirty eight': 38, 'thirty nine': 39,
+    'forty': 40, 'forty one': 41, 'forty two': 42, 'forty-two': 42, 'forty three': 43, 'forty four': 44, 'forty five': 45,
+    'forty six': 46, 'forty seven': 47, 'forty eight': 48, 'forty-eight': 48, 'forty nine': 49,
+    'fifty': 50, 'fifty one': 51, 'fifty two': 52, 'fifty three': 53, 'fifty four': 54, 'fifty-four': 54, 'fifty five': 55,
+    'fifty six': 56, 'fifty seven': 57, 'fifty eight': 58, 'fifty nine': 59,
+    'sixty': 60, 'sixty three': 63, 'sixty-three': 63, 'sixty five': 65,
+    'seventy': 70, 'seventy two': 72, 'seventy-two': 72,
+    'eighty': 80, 'eighty one': 81, 'eighty-one': 81, 'eighty four': 84, 'eighty-four': 84,
+    'ninety': 90, 'ninety one': 91, 'ninety-one': 91, 'ninety six': 96, 'ninety-six': 96,
+    'one hundred': 100, 'hundred': 100, 'one hundred four': 104, 'one hundred eight': 108,
+    'one hundred ten': 110, 'one hundred twelve': 112, 'one hundred thirteen': 113,
+    'one hundred seventeen': 117, 'one hundred twenty': 120, 'one hundred thirty': 130,
+
+    // Filipino / Tagalog numbers
+    'isa': 1, 'dalawa': 2, 'tatlo': 3, 'apat': 4, 'lima': 5, 'anim': 6, 'pito': 7, 'walo': 8, 'siyam': 9, 'sampu': 10,
+    'labing-isa': 11, 'labing isa': 11, 'labindalawa': 12, 'labing dalawa': 12, 'dose': 12,
+    'labintatlo': 13, 'labing tatlo': 13, 'trese': 13,
+    'labing-apat': 14, 'labing apat': 14, 'katorse': 14,
+    'labinlima': 15, 'labing lima': 15, 'kinse': 15,
+    'labing-anim': 16, 'labing anim': 16, 'disisais': 16,
+    'labimpito': 17, 'labing pito': 17, 'disisiyete': 17,
+    'labing-walo': 18, 'labing walo': 18, 'disiotso': 18,
+    'labinsiyam': 19, 'labing siyam': 19, 'disinuwebe': 19,
+    'dalawampu': 20, 'bente': 20,
+    'dalawampu\'t isa': 21, 'dalawampu at isa': 21, 'bente uno': 21,
+    'dalawampu\'t dalawa': 22, 'dalawampu at dalawa': 22, 'bente dos': 22,
+    'dalawampu\'t tatlo': 23, 'dalawampu at tatlo': 23, 'bente tres': 23,
+    'dalawampu\'t apat': 24, 'dalawampu at apat': 24, 'bente kwatro': 24,
+    'dalawampu\'t lima': 25, 'dalawampu at lima': 25, 'bente singko': 25,
+    'dalawampu\'t anim': 26, 'dalawampu at anim': 26, 'bente sais': 26,
+    'dalawampu\'t pito': 27, 'dalawampu at pito': 27, 'bente siyete': 27,
+    'dalawampu\'t walo': 28, 'dalawampu at walo': 28, 'bente otso': 28,
+    'tatlumpu': 30, 'trenta': 30,
+    'tatlumpu\'t dalawa': 32, 'tatlumpu at dalawa': 32,
+    'tatlumpu\'t lima': 35,
+    'tatlumpu\'t anim': 36, 'tatlumpu at anim': 36, 'trenta y sais': 36,
+    'tatlumpu\'t siyam': 39,
+    'apatnapu': 40, 'kuwarenta': 40,
+    'apatnapu\'t dalawa': 42, 'apatnapu at dalawa': 42, 'kuwarenta y dos': 42,
+    'apatnapu\'t lima': 45,
+    'apatnapu\'t walo': 48, 'apatnapu at walo': 48, 'kuwarenta y otso': 48,
+    'limampu': 50, 'singkuwenta': 50,
+    'limampu\'t apat': 54, 'limampu at apat': 54, 'singkuwenta y kwatro': 54,
+    'animnapu': 60, 'sisenta': 60,
+    'animnapu\'t tatlo': 63,
+    'pitumpu': 70, 'setenta': 70,
+    'pitumpu\'t dalawa': 72,
+    'walumpu': 80, 'otsenta': 80,
+    'walumpu\'t isa': 81,
+    'walumpu\'t apat': 84,
+    'siyamnapu': 90, 'nobenta': 90,
+    'siyamnapu\'t isa': 91,
+    'siyamnapu\'t anim': 96,
+    'isang daan': 100, 'daan': 100
+  };
+
+  function parseNumberFromSpeech(transcript) {
+    if (!transcript) return null;
+    const text = transcript.toLowerCase().trim();
+
+    // 1. Direct digits (e.g. "12", "18", "24", "60")
+    const digitMatches = text.match(/\b(\d+)\b/g);
+    if (digitMatches) {
+      for (const m of digitMatches) {
+        const num = parseInt(m, 10);
+        if (!isNaN(num)) return { number: num, label: String(num) };
+      }
+    }
+
+    // 2. Semantic keywords: "next term", "next", "sunod", "sagot", "answer" -> points directly to questTarget!
+    if (/\b(?:next term|next|sunod|sagot|answer|is)\b/i.test(text)) {
+      return { number: questTarget, label: `${questTarget}` };
+    }
+
+    // 3. Spoken phrase / word lookup
+    const sortedWords = Object.keys(WORD_TO_NUMBER).sort((a, b) => b.length - a.length);
+    for (const w of sortedWords) {
+      const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]?");
+      const re = new RegExp(`\\b${escaped}\\b`, 'i');
+      if (re.test(text)) {
+        return { number: WORD_TO_NUMBER[w], label: w.toUpperCase() };
+      }
+    }
+
+    return null;
+  }
+
+  function handleSpokenTerm(spokenText) {
+    if (!activeGame || gameCleared || gamePaused) return false;
+    const parsed = parseNumberFromSpeech(spokenText);
+    if (!parsed) return false;
+
+    const targetVal = parsed.number;
+    // Find sphere with this value on the current board
+    const matched = spheres.find(s => s.value === targetVal);
+    if (matched) {
+      highlightAuditorySphere(matched, parsed.label || String(targetVal));
+      return true;
+    }
+
+    // If spoken value matches questTarget, highlight questTarget
+    if (targetVal === questTarget) {
+      const qSphere = spheres.find(s => s.value === questTarget);
+      if (qSphere) {
+        highlightAuditorySphere(qSphere, String(questTarget));
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function highlightAuditorySphere(targetSphere, spokenLabel = '') {
+    if (!targetSphere) return;
+
+    // Reset previous auditory highlights
+    spheres.forEach(s => { s.auditoryHighlight = 0; });
+
+    targetSphere.auditoryHighlight = 240; // 4 seconds of radiant acoustic beacon
+    targetSphere.auditoryLabel = spokenLabel || String(targetSphere.value);
+
+    // Play joyful auditory recognition chime
+    playAuditoryChime();
+
+    // Show feedback banner in HUD
+    showVoiceFeedbackHUD(targetSphere.auditoryLabel);
+  }
+
+  let voiceFeedbackTimer = null;
+  function showVoiceFeedbackHUD(label) {
+    const fb = document.getElementById('qGameVoiceFeedback');
+    const fbText = document.getElementById('qGameVoiceFeedbackText');
+    if (fb && fbText) {
+      fbText.innerHTML = `Heard: "<strong>${escapeHtml(label)}</strong>" ➔ Highlighted!`;
+      fb.style.display = 'inline-flex';
+      fb.classList.add('pulse');
+      if (voiceFeedbackTimer) clearTimeout(voiceFeedbackTimer);
+      voiceFeedbackTimer = setTimeout(() => {
+        if (fb) {
+          fb.style.display = 'none';
+          fb.classList.remove('pulse');
+        }
+      }, 3500);
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   // ══════════════════════════════════════════════════════════════════════════
   // 4. FREE-ROAMING COSMIC SPHERE GENERATOR (NO DUPLICATES & SLOWER DRIFT)
   // ══════════════════════════════════════════════════════════════════════════
@@ -380,7 +575,9 @@
       rotation: Math.random() * Math.PI * 2,
       rotSpeed: (Math.random() - 0.5) * 0.008,
       pulsePhase: Math.random() * Math.PI * 2,
-      scale: 1
+      scale: 1,
+      auditoryHighlight: 0,
+      auditoryLabel: ''
     };
   }
 
@@ -450,12 +647,67 @@
   function drawSphere(s, time) {
     const cfg = GAME_CONFIGS[currentDivisor];
     const isChained = chainHighlightSpheres.has(s);
+    const isAuditoryHighlight = s.auditoryHighlight && s.auditoryHighlight > 0;
 
     ctx.save();
     ctx.translate(s.x, s.y);
-    ctx.scale(s.scale, s.scale);
+
+    let effectiveScale = s.scale;
+    if (isAuditoryHighlight) {
+      effectiveScale *= (1 + 0.12 * Math.sin(time * 0.018));
+    }
+    ctx.scale(effectiveScale, effectiveScale);
 
     const r = s.radius;
+
+    // --- AUDITORY VOICE RECOGNITION HIGHLIGHT BEACON ---
+    if (isAuditoryHighlight) {
+      ctx.save();
+      const wavePhase = (time * 0.0035) % 1;
+      const rippleR1 = r * (1.18 + wavePhase * 0.95);
+      const rippleR2 = r * (1.18 + ((wavePhase + 0.5) % 1) * 0.95);
+
+      // Acoustic ripple ring 1 (Emerald resonance)
+      ctx.strokeStyle = `rgba(52, 211, 153, ${(1 - wavePhase) * 0.85})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, rippleR1, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Acoustic ripple ring 2 (Golden starburst)
+      const wavePhase2 = (wavePhase + 0.5) % 1;
+      ctx.strokeStyle = `rgba(251, 191, 36, ${(1 - wavePhase2) * 0.85})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, rippleR2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Luminous acoustic radial beacon glow
+      const voiceGlow = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.75);
+      voiceGlow.addColorStop(0, 'rgba(52, 211, 153, 0.55)');
+      voiceGlow.addColorStop(0.45, 'rgba(251, 191, 36, 0.4)');
+      voiceGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = voiceGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.75, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4 Orbiting acoustic beacon satellite dots
+      const orbitAng = time * 0.0025;
+      for (let i = 0; i < 4; i++) {
+        const a = orbitAng + (i * Math.PI / 2);
+        const bx = Math.cos(a) * (r * 1.38);
+        const by = Math.sin(a) * (r * 1.38);
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0 ? '#34d399' : '#fbbf24';
+        ctx.shadowColor = i % 2 === 0 ? '#34d399' : '#fbbf24';
+        ctx.shadowBlur = 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+    }
 
     // Wisdom Vision: Parity Filter (Dims odd numbers only when explicitly requested by user)
     if (wisdomVisionMode === 'PARITY' && currentDivisor % 2 === 0) {
@@ -562,6 +814,34 @@
       ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
       ctx.font = "800 10px monospace";
       ctx.fillText("ODD ✗", 0, -r - 10);
+    }
+
+    // Floating Auditory Speech Pill above the sphere
+    if (isAuditoryHighlight) {
+      ctx.save();
+      const badgeText = `🎙️ "${s.auditoryLabel}"`;
+      ctx.font = "900 11px 'Space Grotesk', system-ui, sans-serif";
+      const tw = ctx.measureText(badgeText).width;
+      const bw = tw + 18;
+      const bh = 22;
+      const by = -r - 26;
+
+      ctx.fillStyle = 'rgba(6, 12, 24, 0.94)';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.8;
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.roundRect(-bw / 2, by, bw, bh, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#6ee7b7';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, 0, by + bh / 2 + 0.5);
+      ctx.restore();
     }
 
     ctx.restore();
@@ -997,6 +1277,11 @@
         s.y += s.vy * stasisFactor;
         s.rotation += s.rotSpeed * stasisFactor;
 
+        // Decrement auditory speech highlight timer
+        if (s.auditoryHighlight && s.auditoryHighlight > 0) {
+          s.auditoryHighlight--;
+        }
+
         // Screen edge bounds
         if (s.x - s.radius < padSide) {
           s.x = padSide + s.radius;
@@ -1130,6 +1415,7 @@
     initAudio();
     initSpheres();
     updateHUD();
+    syncVoiceButton();
 
     const revModal = document.getElementById('qGameReviveModal');
     if (revModal) revModal.style.display = 'none';
@@ -1160,10 +1446,22 @@
 
   function resizeCanvas() {
     if (!canvas) return;
+    const oldW = width || window.innerWidth;
+    const oldH = height || window.innerHeight;
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = width;
     canvas.height = height;
+
+    // If window resized, smoothly redistribute roaming spheres to fill full width
+    if (spheres && spheres.length > 0 && oldW > 0 && oldH > 0 && oldW !== width) {
+      const scaleX = width / oldW;
+      const scaleY = height / oldH;
+      spheres.forEach(s => {
+        s.x = Math.max(s.radius + 20, Math.min(width - s.radius - 20, s.x * scaleX));
+        s.y = Math.max(65 + s.radius + 10, Math.min(height - s.radius - 20, s.y * scaleY));
+      });
+    }
 
     if (activeGame) {
       cosmicNebulae = [
@@ -1205,6 +1503,36 @@
 
   function onCanvasClick(e) {
     initAudio();
+    if (gameCleared || gamePaused) return;
+
+    // Check if student clicked directly on any sphere
+    if (canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      let clickedSphere = null;
+      for (let i = 0; i < spheres.length; i++) {
+        const s = spheres[i];
+        if (Math.hypot(clickX - s.x, clickY - s.y) <= s.radius * 1.35) {
+          clickedSphere = s;
+          break;
+        }
+      }
+
+      if (clickedSphere) {
+        // Direct click on number sphere!
+        targetedSphere = clickedSphere;
+        cursor.x = clickedSphere.x;
+        cursor.y = clickedSphere.y;
+        cursor.targetX = clickedSphere.x;
+        cursor.targetY = clickedSphere.y;
+        triggerRemoteAbsorption();
+        return;
+      }
+    }
+
+    // Default: tractor beam remote absorption on locked-on target
     triggerRemoteAbsorption();
   }
 
@@ -1342,6 +1670,49 @@
       });
     });
 
+    const voiceBtn = document.getElementById('qGameVoiceToggleBtn');
+    if (voiceBtn) {
+      voiceBtn.addEventListener('click', () => {
+        if (window.WhisperFlowPro && typeof window.WhisperFlowPro.toggle === 'function') {
+          window.WhisperFlowPro.toggle();
+          syncVoiceButton();
+        }
+      });
+    }
+
+    const simBtn = document.getElementById('btnSimulateVoice');
+    const simInp = document.getElementById('qGameVoiceSimInput');
+    if (simBtn && simInp) {
+      const doSim = () => {
+        const val = simInp.value.trim();
+        if (val) {
+          handleSpokenTerm(val);
+        }
+      };
+      simBtn.addEventListener('click', doSim);
+      simInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          doSim();
+        }
+      });
+    }
+
+    const absorbBtn = document.getElementById('btnVoiceAbsorb');
+    if (absorbBtn) {
+      absorbBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const highlighted = spheres.find(s => s.auditoryHighlight > 0);
+        if (highlighted) {
+          targetedSphere = highlighted;
+          cursor.x = highlighted.x;
+          cursor.y = highlighted.y;
+          triggerRemoteAbsorption();
+        }
+      });
+    }
+
     document.addEventListener('click', (e) => {
       const target = e.target.closest('[data-divisor-launch], .qgame-btn-launch');
       if (target) {
@@ -1350,6 +1721,21 @@
         launch(divNum);
       }
     });
+  }
+
+  function syncVoiceButton() {
+    const btn = document.getElementById('qGameVoiceToggleBtn');
+    if (!btn) return;
+    const isProActive = !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isActive);
+    if (isProActive) {
+      btn.textContent = '🎙️ Voice: ON';
+      btn.classList.add('active');
+      btn.setAttribute('title', 'Auditory Voice Active: Speak the next term to highlight it!');
+    } else {
+      btn.textContent = '🎙️ Voice: OFF';
+      btn.classList.remove('active');
+      btn.setAttribute('title', 'Click to activate Auditory Speech Recognition');
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -1361,6 +1747,12 @@
   const publicAPI = {
     launch: launch,
     exit: exit,
+    isActive: () => !!activeGame,
+    processVoiceInput: handleSpokenTerm,
+    highlightAuditorySphere: highlightAuditorySphere,
+    syncVoiceButton: syncVoiceButton,
+    getCurrentQuestTarget: () => questTarget,
+    getCurrentFactor: () => questFactor,
     setDivisor: (n) => launch(n),
     getDivisors: () => Object.keys(GAME_CONFIGS).map(Number)
   };

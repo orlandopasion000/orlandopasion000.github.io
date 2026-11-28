@@ -1483,10 +1483,22 @@
           <span class="qg-shield-icon active" id="qShield2">🛡️</span>
           <span class="qg-shield-icon active" id="qShield3">🛡️</span>
         </div>
+        <!-- Auditory Voice Recognition Feedback Banner -->
+        <div class="qg-voice-feedback-pill" id="qGameVoiceFeedback" style="display:none;" title="Auditory Voice Speech Recognized">
+          <span class="voice-mic-icon">🎙️</span>
+          <span id="qGameVoiceFeedbackText">Heard: "12" ➔ Highlighted!</span>
+          <button type="button" class="qg-voice-absorb-btn" id="btnVoiceAbsorb" title="Click to catch highlighted number">⚡ Catch</button>
+        </div>
+        <!-- Auditory Voice Speech Sim & Input (For Speaking Practice, Accessibility & Verification) -->
+        <div class="qg-voice-sim-box" id="qGameVoiceSimBox" title="Speak or type next term to highlight">
+          <input type="text" id="qGameVoiceSimInput" class="qg-voice-sim-input" placeholder="Say next term (12, labing-walo)..." aria-label="Spoken Term Input">
+          <button type="button" class="qg-voice-sim-btn" id="btnSimulateVoice" title="Simulate speaking term">🗣️ Speak</button>
+        </div>
       </div>
 
       <!-- Right: Compact Metrics & Action Buttons -->
       <div class="qg-actions-right">
+        <button type="button" class="qg-hud-btn qg-voice-toggle-btn" id="qGameVoiceToggleBtn" title="Toggle Auditory Speech Recognition (Speak the next term to highlight it!)">🎙️ Voice: OFF</button>
         <div class="qg-metric-badge" title="Current Score">
           <span>Score:</span> <strong id="qGameScoreVal">0</strong>
         </div>

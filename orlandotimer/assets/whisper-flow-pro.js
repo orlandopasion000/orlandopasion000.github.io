@@ -446,6 +446,12 @@
             : `<span class="interim-idle">Listening continuously (Unlimited Flow)...</span>`;
         }
 
+        // AUDITORY GAME INTEGRATION: Real-time speaking recognition for Quantum Divisor Math Arcade
+        const spokenForGame = (interim || finalChunk).trim();
+        if (spokenForGame && window.QuantumDivisorGame && typeof window.QuantumDivisorGame.processVoiceInput === 'function' && window.QuantumDivisorGame.isActive()) {
+          window.QuantumDivisorGame.processVoiceInput(spokenForGame);
+        }
+
         if (finalChunk.trim()) {
           const cmdResult = handleVoiceCommand(finalChunk.trim());
           if (!cmdResult.consumed && cmdResult.text) {
@@ -611,6 +617,11 @@
 
     // 8. Update word count
     updateWordMetrics();
+
+    // 9. Sync In-Game Voice HUD button if active
+    if (window.QuantumDivisorGame && typeof window.QuantumDivisorGame.syncVoiceButton === 'function') {
+      window.QuantumDivisorGame.syncVoiceButton();
+    }
   }
 
   // Escape HTML helper

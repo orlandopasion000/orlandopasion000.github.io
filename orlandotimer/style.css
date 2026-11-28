@@ -7659,8 +7659,124 @@ body.zen-mode .standalone-subapp-dock {
 .qg-hud-btn.qg-btn-close:hover {
   background: #ef4444;
   color: #ffffff;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
 }
+
+/* In-Game Auditory Speech Mode Controls */
+.qg-voice-toggle-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.qg-voice-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.qg-voice-toggle-btn.active {
+  background: rgba(52, 211, 153, 0.2);
+  border-color: #34d399;
+  color: #6ee7b7;
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
+}
+
+.qg-voice-feedback-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6, 12, 24, 0.94);
+  border: 1px solid #34d399;
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.5);
+  animation: qgVoicePillIn 0.25s ease-out;
+  white-space: nowrap;
+}
+
+.qg-voice-feedback-pill.pulse {
+  animation: qgVoicePillIn 0.25s ease-out, qgPulse 1.2s infinite ease-in-out;
+}
+
+@keyframes qgVoicePillIn {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.qg-voice-absorb-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border: none;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  cursor: pointer;
+  margin-left: 4px;
+  transition: all 0.2s ease;
+}
+
+.qg-voice-absorb-btn:hover {
+  filter: brightness(1.2);
+  transform: scale(1.05);
+}
+
+.qg-voice-sim-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  padding: 2px 4px 2px 8px;
+  box-sizing: border-box;
+}
+
+.qg-voice-sim-input {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  width: 145px;
+  outline: none;
+}
+
+.qg-voice-sim-input::placeholder {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.qg-voice-sim-btn {
+  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  border: none;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.qg-voice-sim-btn:hover {
+  filter: brightness(1.2);
+  transform: scale(1.04);
+}
+
 /* ══════════════════════════════════════════════════════════════════════════
    ORLANDORECHARGE COMPACT EXECUTIVE VICTORY MODAL (Flagship Geometry)
    ══════════════════════════════════════════════════════════════════════════ */
