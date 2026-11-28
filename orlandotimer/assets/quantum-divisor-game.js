@@ -555,99 +555,12 @@
     ctx.save();
     ctx.translate(cx, cy);
 
-    // 1. DYNAMO: Crackling Tesla Lightning Arcs
-    if (Math.random() < 0.65) {
-      for (let b = 0; b < 3; b++) {
-        const startAngle = Math.random() * Math.PI * 2;
-        const targetDist = r * 1.6 + Math.random() * r * 0.8;
-        let lx = Math.cos(startAngle) * r * 0.7;
-        let ly = Math.sin(startAngle) * r * 0.7;
-
-        ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        for (let s = 1; s <= 4; s++) {
-          const frac = s / 4;
-          const nx = Math.cos(startAngle) * (r * 0.7 + targetDist * frac) + (Math.random() - 0.5) * 12;
-          const ny = Math.sin(startAngle) * (r * 0.7 + targetDist * frac) + (Math.random() - 0.5) * 12;
-          ctx.lineTo(nx, ny);
-        }
-        ctx.strokeStyle = cfg.palette.lightningColor;
-        ctx.lineWidth = 1.6;
-        ctx.shadowColor = cfg.palette.primary;
-        ctx.shadowBlur = 8;
-        ctx.stroke();
-      }
-    }
-
-    // 2. HELIX: Counter-Rotating Sine-Wave Double-Helix Strands
-    ctx.save();
-    ctx.rotate(time * 0.002);
-    for (let h = 0; h < 2; h++) {
-      const strandColor = h === 0 ? cfg.palette.primary : cfg.palette.secondary;
-      ctx.strokeStyle = strandColor;
-      ctx.lineWidth = 2.2;
-      ctx.shadowColor = strandColor;
-      ctx.shadowBlur = 6;
-      ctx.beginPath();
-      for (let theta = 0; theta < Math.PI * 2; theta += 0.2) {
-        const rad = r * 1.45 + Math.sin(theta * 3 + (h * Math.PI)) * 7;
-        const hx = Math.cos(theta) * rad;
-        const hy = Math.sin(theta) * rad;
-        if (theta === 0) ctx.moveTo(hx, hy);
-        else ctx.lineTo(hx, hy);
-      }
-      ctx.closePath();
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 3. METEOR: Radiating Volcanic Heat Flare
-    const flareGrad = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 2.1);
-    flareGrad.addColorStop(0, cfg.palette.aura);
-    flareGrad.addColorStop(0.5, 'rgba(249, 115, 22, 0.18)');
-    flareGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = flareGrad;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 4. COMET: Orbital Ion Dust Shell
-    ctx.save();
-    ctx.rotate(-time * 0.0015);
-    for (let p = 0; p < 8; p++) {
-      const a = (p / 8) * Math.PI * 2;
-      const dist = r * 1.25 + Math.sin(time * 0.004 + p) * 5;
-      ctx.fillStyle = cfg.palette.secondary;
-      ctx.shadowColor = cfg.palette.primary;
-      ctx.shadowBlur = 8;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // 5. ORB: Multi-Ring Gyroscope Bohr Rings
-    ctx.save();
-    ctx.rotate(time * 0.001);
-    ctx.strokeStyle = cfg.palette.bohrRingA;
-    ctx.lineWidth = 1.8;
-    ctx.shadowBlur = 0;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r * 1.35, r * 0.55, time * 0.001, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = cfg.palette.bohrRingB;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r * 1.35, r * 0.55, -time * 0.0015 + 1.2, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 6. MOLTEN: Deep Thermonuclear Fusion Core
+    // Pristine Gemstone Core (Zero electricity, zero lightning arcs, zero noise)
     const coreGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
     coreGrad.addColorStop(0, '#ffffff');
     coreGrad.addColorStop(0.3, cfg.palette.coreGradStart);
     coreGrad.addColorStop(0.85, cfg.palette.coreGradEnd);
-    coreGrad.addColorStop(1, '#050505');
+    coreGrad.addColorStop(1, '#000000');
 
     ctx.fillStyle = coreGrad;
     ctx.beginPath();
@@ -658,13 +571,13 @@
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(-r * 0.32, -r * 0.35, r * 0.45, r * 0.22, -Math.PI / 4, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
     ctx.fill();
     ctx.restore();
 
-    // Golden / Electric Rim
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-    ctx.lineWidth = 2.2;
+    // Metallic Edge Rim
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
@@ -684,57 +597,38 @@
 
   // Draw Quantum Telekinesis Laser Tractor Beam & Lock-on Reticle
   function drawTractorBeam(targetX, targetY, time) {
-    const cfg = GAME_CONFIGS[currentDivisor];
     ctx.save();
 
-    const beamGrad = ctx.createLinearGradient(cursor.x, cursor.y, targetX, targetY);
-    beamGrad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
-    beamGrad.addColorStop(0.4, cfg.palette.primary);
-    beamGrad.addColorStop(1, 'rgba(255, 255, 255, 0.85)');
-
-    ctx.strokeStyle = beamGrad;
-    ctx.lineWidth = 2.4;
-    ctx.shadowColor = cfg.palette.primary;
-    ctx.shadowBlur = 2;
-
+    // 1. Sleek laser targeting line from player cursor to locked sphere
     ctx.beginPath();
     ctx.moveTo(cursor.x, cursor.y);
-    const dist = Math.hypot(targetX - cursor.x, targetY - cursor.y);
-    const steps = 12;
-    const nx = (targetY - cursor.y) / dist;
-    const ny = -(targetX - cursor.x) / dist;
-
-    for (let i = 1; i < steps; i++) {
-      const frac = i / steps;
-      const wave = Math.sin(time * 0.01 + frac * Math.PI * 4) * 3.5;
-      const px = cursor.x + (targetX - cursor.x) * frac + nx * wave;
-      const py = cursor.y + (targetY - cursor.y) * frac + ny * wave;
-      ctx.lineTo(px, py);
-    }
     ctx.lineTo(targetX, targetY);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    // Targeting Lock Reticle Brackets [ ] — Identical for ALL choices
-    const reticleR = 42;
+    // 2. Rotating 4 Arrows pointing inward at the locked sphere
+    const reticleR = 36;
     ctx.translate(targetX, targetY);
-    ctx.rotate(time * 0.003);
+    ctx.rotate(time * 0.0025);
 
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2.2;
-    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#38bdf8';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.2;
 
-    const bSize = 10;
-    [-reticleR, reticleR].forEach(bx => {
-      [-reticleR, reticleR].forEach(by => {
-        ctx.beginPath();
-        const sx = bx > 0 ? -bSize : bSize;
-        const sy = by > 0 ? -bSize : bSize;
-        ctx.moveTo(bx + sx, by);
-        ctx.lineTo(bx, by);
-        ctx.lineTo(bx, by + sy);
-        ctx.stroke();
-      });
-    });
+    for (let a = 0; a < 4; a++) {
+      ctx.save();
+      ctx.rotate(a * Math.PI / 2);
+      ctx.beginPath();
+      // Arrowhead pointing directly inward toward center
+      ctx.moveTo(0, -reticleR);
+      ctx.lineTo(-6, -reticleR - 9);
+      ctx.lineTo(6, -reticleR - 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.restore();
   }
@@ -779,17 +673,7 @@
     shockwaves.push({ x: x, y: y, radius: 10, maxRadius: 130, alpha: 0.9 });
   }
 
-  function spawnFloatingText(text, x, y, color = '#38bdf8', fontSize = 16) {
-    floatingTexts.push({
-      text: text,
-      x: x,
-      y: y,
-      alpha: 1,
-      vy: -1.2,
-      color: color,
-      fontSize: fontSize
-    });
-  }
+  function spawnFloatingText() {}
 
   function updateAndDrawFX() {
     for (let i = supernovas.length - 1; i >= 0; i--) {
@@ -832,25 +716,7 @@
       ctx.restore();
     }
 
-    for (let i = floatingTexts.length - 1; i >= 0; i--) {
-      const t = floatingTexts[i];
-      t.y += t.vy * stasisFactor;
-      t.alpha -= 0.015 * Math.max(0.2, stasisFactor);
-
-      if (t.alpha <= 0) {
-        floatingTexts.splice(i, 1);
-        continue;
-      }
-      ctx.save();
-      ctx.globalAlpha = t.alpha;
-      ctx.fillStyle = t.color;
-      ctx.font = `800 ${t.fontSize}px 'Space Grotesk', system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.shadowColor = '#000000';
-      ctx.shadowBlur = 8;
-      ctx.fillText(t.text, t.x, t.y);
-      ctx.restore();
-    }
+    floatingTexts = [];
   }
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -946,33 +812,21 @@
     }
   }
 
-  function showRemainderToast(val, quotient, rem) {
-    const toast = document.getElementById('qGameRemainderToast');
-    if (!toast) return;
-
-    const titleEl = document.getElementById('qRemainderTitle');
-    const mathEl = document.getElementById('qRemainderMath');
-    const explainEl = document.getElementById('qRemainderExplain');
-
-    if (titleEl) titleEl.textContent = `⚠️ Non-Divisible: ${val} (Shields Remaining: ${Math.max(0, shields)}/3)`;
-    if (mathEl) mathEl.textContent = `${val} ÷ ${currentDivisor} = ${quotient} with Remainder ${rem}`;
-    if (explainEl) {
-      explainEl.textContent = `Because ${currentDivisor} × ${quotient} = ${currentDivisor * quotient}, we need ${currentDivisor - rem} more to reach ${currentDivisor * (quotient + 1)}.`;
-    }
-
-    toast.style.display = 'block';
-    setTimeout(() => { toast.style.display = 'none'; }, 4200);
-  }
+  function showRemainderToast() {}
 
   function triggerReviveModal() {
     gamePaused = true;
     const modal = document.getElementById('qGameReviveModal');
     if (!modal) return;
 
-    const explain = document.getElementById('qReviveExplain');
-    if (explain) {
-      explain.textContent = `Remember: Every multiple of ${currentDivisor} leaves a remainder of exactly 0. You can freeze time by resting your cursor to calculate calmly!`;
-    }
+    const divEl = document.getElementById('qDefeatDivisor');
+    const progEl = document.getElementById('qDefeatProgress');
+    const scoreEl = document.getElementById('qDefeatScore');
+
+    if (divEl) divEl.textContent = currentDivisor;
+    if (progEl) progEl.textContent = `TERM ${questFactor}/10`;
+    if (scoreEl) scoreEl.textContent = score.toLocaleString();
+
     modal.style.display = 'flex';
   }
 
@@ -1408,20 +1262,12 @@
     const rebootBtn = document.getElementById('qReviveRebootBtn');
     if (rebootBtn) {
       rebootBtn.addEventListener('click', () => {
-        shields = 3;
-        gamePaused = false;
-        const revModal = document.getElementById('qGameReviveModal');
-        if (revModal) revModal.style.display = 'none';
-        updateHUD();
-      });
-    }
-
-    const retryBtn = document.getElementById('qReviveRetryBtn');
-    if (retryBtn) {
-      retryBtn.addEventListener('click', () => {
         launch(currentDivisor);
       });
     }
+
+    const defeatExitBtn = document.getElementById('qReviveExitBtn');
+    if (defeatExitBtn) defeatExitBtn.addEventListener('click', exit);
 
     const vicNextBtn = document.getElementById('qVictoryNextLevel') || document.getElementById('qVictoryNextBtn');
     if (vicNextBtn) {
