@@ -249,7 +249,7 @@
   let cosmicNebulae = [];
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 3. SOUND SYNTHESIZER (WEB AUDIO API)
+  // 3. SOUND SYNTHESIZER (JOYFUL & FRIENDLY WEB AUDIO API)
   // ══════════════════════════════════════════════════════════════════════════
   function initAudio() {
     if (!audioCtx) {
@@ -279,26 +279,58 @@
     } catch (_) {}
   }
 
-  function playCriticalChord(multiplier = 1) {
+  // Joyful, Friendly & Sparkling Success Chime (Warm Glockenspiel / Bell Arpeggio)
+  function playHappySuccessChime(comboLevel = 1) {
     if (audioMuted || !audioCtx) return;
     try {
-      const baseFreq = 261.63 * Math.min(2.5, 1 + (multiplier * 0.12));
-      const chord = [baseFreq, baseFreq * 1.25, baseFreq * 1.5, baseFreq * 2];
-      chord.forEach((f, idx) => {
-        setTimeout(() => playTone(f, 0.35, 'triangle', 0.15), idx * 45);
+      const pitchScale = 1 + Math.min(5, comboLevel - 1) * 0.04;
+      // Joyful E-Major Sparkle Bell Arpeggio: E5 -> G#5 -> B5 -> E6 -> B6
+      const notes = [
+        { freq: 659.25 * pitchScale, delay: 0, dur: 0.26, gain: 0.14 },    // E5
+        { freq: 830.61 * pitchScale, delay: 50, dur: 0.28, gain: 0.15 },   // G#5
+        { freq: 987.77 * pitchScale, delay: 100, dur: 0.32, gain: 0.16 },  // B5
+        { freq: 1318.51 * pitchScale, delay: 155, dur: 0.42, gain: 0.18 }, // E6 (Joyful high sparkle!)
+        { freq: 1975.53 * pitchScale, delay: 215, dur: 0.32, gain: 0.11 }  // B6 (Magical fairy dust)
+      ];
+
+      notes.forEach(n => {
+        setTimeout(() => {
+          if (audioMuted || !audioCtx) return;
+          try {
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.freq, now);
+
+            // Smooth musical bell envelope (soft attack, singing decay)
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(n.gain, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.dur);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + n.dur);
+          } catch (_) {}
+        }, n.delay);
       });
     } catch (_) {}
   }
 
+  function playCriticalChord(multiplier = 1) {
+    playHappySuccessChime(multiplier);
+  }
+
   function playErrorTone() {
-    playTone(180, 0.28, 'sawtooth', 0.18);
-    setTimeout(() => playTone(140, 0.35, 'sawtooth', 0.15), 110);
+    playTone(180, 0.25, 'triangle', 0.14);
   }
 
   function playVictoryFanfare() {
-    const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
     notes.forEach((freq, idx) => {
-      setTimeout(() => playTone(freq, 0.4, 'sine', 0.18), idx * 90);
+      setTimeout(() => playTone(freq, 0.45, 'sine', 0.16), idx * 80);
     });
   }
 
@@ -555,41 +587,49 @@
     ctx.save();
     ctx.translate(cx, cy);
 
-    // Pristine Gemstone Core (Zero electricity, zero lightning arcs, zero noise)
-    const coreGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
-    coreGrad.addColorStop(0, '#ffffff');
-    coreGrad.addColorStop(0.3, cfg.palette.coreGradStart);
-    coreGrad.addColorStop(0.85, cfg.palette.coreGradEnd);
-    coreGrad.addColorStop(1, '#000000');
+    // 1. Pristine Gemstone Core (Rich jewel gradient without white center glare)
+    const coreGrad = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.05, 0, 0, r);
+    coreGrad.addColorStop(0, cfg.palette.highlightTint);
+    coreGrad.addColorStop(0.3, cfg.palette.primary);
+    coreGrad.addColorStop(0.7, cfg.palette.coreGradStart);
+    coreGrad.addColorStop(0.9, cfg.palette.coreGradEnd);
+    coreGrad.addColorStop(1, '#020617');
 
     ctx.fillStyle = coreGrad;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // Specular Highlight
+    // 2. Peripheral Specular Edge Rim (Strictly on upper rim, NEVER overlaps the number)
     ctx.save();
     ctx.beginPath();
-    ctx.ellipse(-r * 0.32, -r * 0.35, r * 0.45, r * 0.22, -Math.PI / 4, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.ellipse(-r * 0.54, -r * 0.54, r * 0.26, r * 0.10, -Math.PI / 4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.fill();
     ctx.restore();
 
-    // Metallic Edge Rim
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.lineWidth = 1.8;
+    // 3. Metallic Outer Edge Rim
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Core Divisor Number Glyph
+    // 4. High-Contrast Dark Backing Disc (Ensures 100% crystal-clear number visibility)
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5. Core Divisor Number Glyph (Razor-sharp, pristine contrast)
     ctx.fillStyle = '#ffffff';
     ctx.font = `900 ${Math.round(r * 1.05)}px 'Space Grotesk', system-ui, -apple-system, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.shadowColor = '#000000';
-    ctx.shadowBlur = 2;
-    ctx.fillText(currentDivisor, 0, 2);
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 1.5;
+    ctx.fillText(currentDivisor, 0, 1.5);
     ctx.shadowBlur = 0;
 
     ctx.restore();
@@ -762,11 +802,8 @@
     if (consecutiveCorrect >= 2 && shields < 3) {
       shields++;
       consecutiveCorrect = 0;
-      spawnFloatingText(`Shield Restored! +1 🛡️`, cursor.x, cursor.y - 40, '#4ade80', 16);
-      playTone(880, 0.25, 'triangle', 0.15);
+      playHappySuccessChime(combo);
     }
-
-    spawnFloatingText(`CRITICAL HIT! +${300 * combo} (Term ${factor} Mastered!)`, s.x, s.y, '#38bdf8', 18);
 
     // If Term 10 (Final Term) was just caught: VICTORY!
     if (questFactor >= 10) {
@@ -782,9 +819,6 @@
     const replacementVal = getUniqueReplacementValue();
     spheres[index] = createSphere(replacementVal, s.x, s.y);
 
-    spawnFloatingText(`ADVANCED TO TERM ${questFactor}!`, width / 2, height * 0.22, '#38bdf8', 18);
-    playTone(523.25, 0.2, 'sine', 0.15);
-    setTimeout(() => playTone(659.25, 0.25, 'sine', 0.15), 100);
     updateHUD();
   }
 
