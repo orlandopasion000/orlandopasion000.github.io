@@ -7707,10 +7707,22 @@ body.zen-mode .standalone-subapp-dock {
 }
 
 .qg-voice-toggle-btn.active {
-  background: rgba(52, 211, 153, 0.2);
+  background: rgba(16, 185, 129, 0.24);
   border-color: #34d399;
   color: #6ee7b7;
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
+}
+
+.qg-voice-toggle-btn.is-off-cta {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+.qg-voice-toggle-btn.is-error {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #f87171;
+  color: #fecaca;
 }
 
 .qg-voice-feedback-pill {
@@ -9350,7 +9362,7 @@ button.wispr-vault-badge:hover {
 /* Quantum Divisor Game Zero-Overflow Floating Voice Dock */
 .qg-voice-floating-dock {
   position: fixed;
-  top: 54px;
+  top: 72px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 35;
@@ -9360,7 +9372,7 @@ button.wispr-vault-badge:hover {
   gap: 8px;
   flex-wrap: wrap;
   pointer-events: none;
-  max-width: 92vw;
+  max-width: 94vw;
 }
 
 .qg-voice-floating-dock > * {
@@ -9371,17 +9383,41 @@ button.wispr-vault-badge:hover {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  background: rgba(6, 12, 24, 0.88);
+  background: rgba(6, 12, 24, 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   color: #bae6fd;
   font-size: 11px;
   font-weight: 700;
   padding: 4px 12px;
   border-radius: 9999px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
   white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.qg-voice-live-sub.is-live {
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #a7f3d0;
+}
+
+.qg-voice-live-sub.is-hearing {
+  border-color: #fbbf24;
+  color: #fef08a;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+}
+
+.qg-voice-live-sub.is-error {
+  border-color: #f87171;
+  background: rgba(69, 10, 10, 0.92);
+  color: #fecaca;
+}
+
+.qg-voice-live-sub.is-off {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
 }
 
 .qg-mini-wave {

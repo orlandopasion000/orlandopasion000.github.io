@@ -77,6 +77,9 @@
     isListening: false,
     isMinimized: false,
     gameStealthMode: false,
+    micStatus: 'off', // 'off' | 'starting' | 'live' | 'hearing' | 'error'
+    micError: '',
+    userExplicitlyMutedGameVoice: false,
     diction: 'auto', // Default to Universal Auto (All Accents)
     style: 'auto-polish', // 'auto-polish', 'academic', 'action', 'bullets', 'raw'
     commandMode: true,
@@ -109,6 +112,7 @@
   let gainNode = null;
   let micStream = null;
   let waveAnimId = null;
+  let speechActivityLevel = 0.15;
   let mediaRecorder = null;
   let recordedChunks = [];
   let memoStartTime = 0;
@@ -1232,131 +1236,83 @@
     });
   }
 
+  // Zero-Contention Reactive Audio Visualizer
+  // CRITICAL: Never opens getUserMedia() during normal SpeechRecognition so Android Chrome,
+  // mobile browsers, and Bluetooth/Windows headsets NEVER suffer exclusive microphone hardware locks!
   async function startAudioVisualizer() {
-    try {
-      if (!micStream) {
-        micStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            channelCount: 1
-          }
-        });
-      }
+    if (waveAnimId) cancelAnimationFrame(waveAnimId);
+    waveAnimId = null;
 
-      if (state.voiceMemo) {
+    // Only capture raw microphone stream if user explicitly turned on Voice Memo audio recording
+    if (state.voiceMemo && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        if (!micStream) {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+          });
+        }
         startVoiceMemoRecording(micStream);
+      } catch (e) {
+        console.warn('Voice Memo stream unavailable:', e);
       }
-
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
-        audioCtx = new AudioContextClass();
-        const source = audioCtx.createMediaStreamSource(micStream);
-
-        // Studio DSP Chain: Gain (Whisper Mode Boost) -> Soft Compressor -> Analyser
-        gainNode = audioCtx.createGain();
-        gainNode.gain.value = state.whisperMode ? 2.6 : 1.0;
-
-        const compressor = audioCtx.createDynamicsCompressor();
-        compressor.threshold.value = -24;
-        compressor.knee.value = 24;
-        compressor.ratio.value = 6;
-        compressor.attack.value = 0.004;
-        compressor.release.value = 0.15;
-
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 64;
-        analyser.smoothingTimeConstant = 0.72;
-
-        source.connect(gainNode);
-        gainNode.connect(compressor);
-        compressor.connect(analyser);
-
-        const freqData = new Uint8Array(analyser.frequencyBinCount);
-        const timeData = new Uint8Array(analyser.fftSize);
-        const studioBars = document.querySelectorAll('#wisprWaveform .wispr-bar');
-        const miniBars = document.querySelectorAll('#wisprMiniWaveform .wfp-bar');
-        const gameBars = document.querySelectorAll('#qGameMiniWave i');
-        const vadBadge = document.getElementById('wisprVadBadge');
-        const vadLabel = document.getElementById('wisprVadLabel');
-
-        const animate = () => {
-          if (!state.isListening || !analyser) return;
-          analyser.getByteFrequencyData(freqData);
-          analyser.getByteTimeDomainData(timeData);
-
-          // Compute RMS energy for Voice Activity Detection (VAD)
-          let sumSq = 0;
-          for (let i = 0; i < timeData.length; i++) {
-            const norm = (timeData[i] - 128) / 128;
-            sumSq += norm * norm;
-          }
-          const rms = Math.sqrt(sumSq / timeData.length);
-          const db = Math.max(-60, Math.round(20 * Math.log10(Math.max(rms, 0.001))));
-          const isSpeaking = rms > (state.whisperMode ? 0.015 : 0.028);
-
-          if (vadBadge && vadLabel) {
-            vadBadge.classList.toggle('is-speaking', isSpeaking);
-            vadLabel.textContent = isSpeaking
-              ? `SPEAKING · ${db}dB`
-              : (state.whisperMode ? `WHISPER · ${db}dB` : `READY · ${db}dB`);
-          }
-
-          studioBars.forEach((bar, idx) => {
-            const val = freqData[idx % freqData.length] || 0;
-            const boost = state.whisperMode ? 1.35 : 1.0;
-            const h = Math.max(4, Math.min(26, Math.round(((val * boost) / 255) * 26)));
-            bar.style.height = `${h}px`;
-          });
-
-          miniBars.forEach((bar, idx) => {
-            const val = freqData[(idx * 2) % freqData.length] || 0;
-            const h = Math.max(4, Math.min(18, Math.round((val / 255) * 18)));
-            bar.style.height = `${h}px`;
-          });
-
-          gameBars.forEach((bar, idx) => {
-            const val = freqData[(idx * 3) % freqData.length] || 0;
-            const h = Math.max(3, Math.min(14, Math.round((val / 255) * 14)));
-            bar.style.height = `${h}px`;
-          });
-
-          waveAnimId = requestAnimationFrame(animate);
-        };
-        waveAnimId = requestAnimationFrame(animate);
-      }
-    } catch (e) {
-      // Synthetic organic visualizer fallback when mic hardware is absent/virtualized
-      const studioBars = document.querySelectorAll('#wisprWaveform .wispr-bar');
-      const miniBars = document.querySelectorAll('#wisprMiniWaveform .wfp-bar');
-      const gameBars = document.querySelectorAll('#qGameMiniWave i');
-      let step = 0;
-      const animateSynth = () => {
-        if (!state.isListening) return;
-        step += 0.14;
-        studioBars.forEach((bar, idx) => {
-          const h = Math.round(7 + Math.sin(step + idx * 0.45) * 8 + Math.cos(step * 0.7 + idx) * 4);
-          bar.style.height = `${Math.max(4, Math.min(26, h))}px`;
-        });
-        miniBars.forEach((bar, idx) => {
-          const h = Math.round(5 + Math.sin(step + idx * 0.6) * 6);
-          bar.style.height = `${Math.max(4, Math.min(18, h))}px`;
-        });
-        gameBars.forEach((bar, idx) => {
-          const h = Math.round(4 + Math.sin(step + idx * 0.7) * 4);
-          bar.style.height = `${Math.max(3, Math.min(14, h))}px`;
-        });
-        waveAnimId = requestAnimationFrame(animateSynth);
-      };
-      waveAnimId = requestAnimationFrame(animateSynth);
     }
+
+    const studioBars = document.querySelectorAll('#wisprWaveform .wispr-bar');
+    const miniBars = document.querySelectorAll('#wisprMiniWaveform .wfp-bar');
+    const gameBars = document.querySelectorAll('#qGameMiniWave i');
+    const vadBadge = document.getElementById('wisprVadBadge');
+    const vadLabel = document.getElementById('wisprVadLabel');
+
+    let step = 0;
+    const animateReactive = () => {
+      if (!state.isListening) return;
+      step += 0.16;
+
+      // Smooth decay toward calm standby breath (0.18) when not actively hearing speech
+      const floor = state.whisperMode ? 0.28 : 0.16;
+      speechActivityLevel = Math.max(floor, speechActivityLevel * 0.94);
+
+      const isSpeaking = speechActivityLevel > 0.42;
+      if (vadBadge && vadLabel) {
+        vadBadge.classList.toggle('is-speaking', isSpeaking);
+        if (state.micStatus === 'error') {
+          vadLabel.textContent = 'MIC ERROR';
+        } else if (isSpeaking) {
+          vadLabel.textContent = state.whisperMode ? 'WHISPER · SPEAKING' : 'SPEAKING · LIVE';
+        } else if (state.micStatus === 'live') {
+          vadLabel.textContent = state.whisperMode ? 'WHISPER · READY' : 'MIC LIVE · READY';
+        } else {
+          vadLabel.textContent = 'CONNECTING...';
+        }
+      }
+
+      const amp = speechActivityLevel;
+      studioBars.forEach((bar, idx) => {
+        const wave = 0.5 + 0.5 * Math.sin(step * 1.4 + idx * 0.55) * Math.cos(step * 0.65 + idx * 0.3);
+        const h = Math.round(4 + amp * (6 + wave * 17));
+        bar.style.height = `${Math.max(4, Math.min(26, h))}px`;
+      });
+      miniBars.forEach((bar, idx) => {
+        const wave = 0.5 + 0.5 * Math.sin(step * 1.5 + idx * 0.7);
+        const h = Math.round(4 + amp * (4 + wave * 11));
+        bar.style.height = `${Math.max(4, Math.min(18, h))}px`;
+      });
+      gameBars.forEach((bar, idx) => {
+        const wave = 0.5 + 0.5 * Math.sin(step * 1.7 + idx * 0.8);
+        const h = Math.round(3 + amp * (3 + wave * 9));
+        bar.style.height = `${Math.max(3, Math.min(14, h))}px`;
+      });
+
+      waveAnimId = requestAnimationFrame(animateReactive);
+    };
+    waveAnimId = requestAnimationFrame(animateReactive);
   }
 
   function stopAudioVisualizer() {
     stopVoiceMemoRecording();
     if (waveAnimId) cancelAnimationFrame(waveAnimId);
     waveAnimId = null;
+    speechActivityLevel = 0.15;
     if (micStream) {
       micStream.getTracks().forEach((t) => t.stop());
       micStream = null;
@@ -1369,6 +1325,7 @@
     analyser = null;
     document.querySelectorAll('#wisprWaveform .wispr-bar').forEach((b) => { b.style.height = '4px'; });
     document.querySelectorAll('#wisprMiniWaveform .wfp-bar').forEach((b) => { b.style.height = '4px'; });
+    document.querySelectorAll('#qGameMiniWave i').forEach((b) => { b.style.height = '3px'; });
     const vadBadge = document.getElementById('wisprVadBadge');
     const vadLabel = document.getElementById('wisprVadLabel');
     if (vadBadge) vadBadge.classList.remove('is-speaking');
@@ -1376,27 +1333,18 @@
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 8. CORE SPEECH RECOGNITION ENGINE (N-BEST 5-ALTERNATIVE + SELF-HEALING)
+  // 8. CORE SPEECH RECOGNITION ENGINE (ZERO-LOCK, ANDROID-SAFE & N-BEST FUSION)
   // ══════════════════════════════════════════════════════════════════════════
-  function attachDynamicGrammar(rec) {
-    try {
-      const GrammarList = window.SpeechGrammarList || window.webkitSpeechGrammarList;
-      if (!GrammarList) return;
-      const list = new GrammarList();
-      const vocab = [
-        'twelve', 'fourteen', 'sixteen', 'eighteen', 'twenty one', 'twenty four', 'twenty six', 'twenty seven', 'twenty eight',
-        'thirty', 'thirty two', 'thirty five', 'thirty six', 'thirty nine', 'forty', 'forty two', 'forty five', 'forty eight',
-        'forty nine', 'fifty two', 'fifty four', 'fifty six', 'sixty', 'sixty three', 'sixty four', 'sixty five', 'seventy',
-        'seventy two', 'seventy eight', 'eighty', 'eighty one', 'eighty four', 'ninety', 'ninety one', 'ninety six',
-        'one hundred four', 'one hundred eight', 'one hundred seventeen', 'one hundred twenty', 'one hundred thirty',
-        'catch', 'absorb', 'start timer', 'pause timer', 'reset timer', 'scratch that', 'summarize',
-        ...state.dictionary.map((d) => d.to),
-        ...state.snippets.map((s) => s.trigger)
-      ].filter(Boolean);
-      const jsgf = `#JSGF V1.0; grammar wisprUltra; public <term> = ${vocab.join(' | ')} ;`;
-      list.addFromString(jsgf, 1);
-      rec.grammars = list;
-    } catch (_) {}
+  function notifyGameVoiceStatus(status, detailMsg) {
+    state.micStatus = status;
+    if (status === 'error') state.micError = detailMsg || 'Mic error';
+    else state.micError = '';
+
+    const qGame = window.QuantumDivisorGame;
+    if (qGame) {
+      if (typeof qGame.syncVoiceButton === 'function') qGame.syncVoiceButton();
+      if (typeof qGame.updateVoiceStatus === 'function') qGame.updateVoiceStatus(status, detailMsg || '');
+    }
   }
 
   function processFinalDictation(bestText, confidence = 0.99) {
@@ -1424,10 +1372,21 @@
   }
 
   function startListening() {
+    if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      const msg = 'Microphone requires HTTPS (secure link)';
+      state.isListening = false;
+      notifyGameVoiceStatus('error', msg);
+      showWisprToast(`⚠️ ${msg}`);
+      updateStudioUI();
+      return;
+    }
+
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      showWisprToast('⚠️ Live Mic Speech requires Chrome/Edge. You can still use the ⚡ Quick Test Bar & AI Studio!');
+      const msg = 'Voice needs Google Chrome, Edge, or Safari';
       state.isListening = false;
+      notifyGameVoiceStatus('error', msg);
+      showWisprToast(`⚠️ ${msg}`);
       updateStudioUI();
       return;
     }
@@ -1437,8 +1396,11 @@
       restartTimeout = null;
     }
 
+    const isAndroid = /Android/i.test(navigator.userAgent || '');
+
     state.isListening = true;
     restartAttempts = 0;
+    notifyGameVoiceStatus('starting', 'Connecting microphone...');
     updateStudioUI();
     startAudioVisualizer();
 
@@ -1454,25 +1416,42 @@
       } catch (_) {}
 
       recognition = new SpeechRec();
-      recognition.continuous = true;
+      // Android Chrome stalls/loops on continuous=true; use rapid continuous auto-restart on Android!
+      recognition.continuous = !isAndroid;
       recognition.interimResults = true;
       recognition.maxAlternatives = 5; // 5-Hypothesis N-Best Acoustic Fusion!
 
-      // Universal Auto chooses best English dialect from browser locale (preferring en-PH / en-US / navigator.language)
-      if (state.diction === 'auto') {
-        const navLang = (navigator.language || 'en-US');
-        recognition.lang = /^en/i.test(navLang) ? navLang : 'en-US';
-      } else {
-        recognition.lang = state.diction;
-      }
-
-      attachDynamicGrammar(recognition);
+      // Always default 'auto' to 'en-US' — universally installed on 100% of Android/Windows/iOS/Mac browsers!
+      recognition.lang = state.diction === 'auto' ? 'en-US' : state.diction;
 
       recognition.onstart = () => {
         restartAttempts = 0;
+        notifyGameVoiceStatus('live', 'Mic Live — Say the next term!');
+      };
+
+      recognition.onaudiostart = () => {
+        speechActivityLevel = Math.max(speechActivityLevel, 0.32);
+        notifyGameVoiceStatus('live', 'Mic Live — Speak clearly now!');
+      };
+
+      recognition.onsoundstart = () => {
+        speechActivityLevel = Math.max(speechActivityLevel, 0.62);
+      };
+
+      recognition.onspeechstart = () => {
+        speechActivityLevel = 0.95;
+        notifyGameVoiceStatus('hearing', 'Hearing your voice...');
+      };
+
+      recognition.onspeechend = () => {
+        speechActivityLevel = 0.28;
+        if (state.isListening) {
+          notifyGameVoiceStatus('live', 'Mic Live — Say the next term!');
+        }
       };
 
       recognition.onresult = (event) => {
+        speechActivityLevel = 1.0; // Surge waveform on live speech words!
         let interimBest = '';
         let finalBest = '';
         let finalConf = 0.96;
@@ -1484,16 +1463,13 @@
           for (let k = 0; k < res.length; k++) {
             const t = (res[k].transcript || '').trim();
             if (t) {
-              alts.push({
+              const item = {
                 text: t,
                 confidence: res[k].confidence || (k === 0 ? 0.92 : 0.72),
                 isFinal: res.isFinal
-              });
-              gameCandidates.push({
-                text: t,
-                confidence: res[k].confidence || (k === 0 ? 0.92 : 0.72),
-                isFinal: res.isFinal
-              });
+              };
+              alts.push(item);
+              gameCandidates.push(item);
             }
           }
 
@@ -1504,6 +1480,12 @@
           } else {
             interimBest += chosen.text;
           }
+        }
+
+        // Also include combined phrase across current chunks in case user spoke "twenty" + "four" across adjacent results
+        const combinedLive = (finalBest + ' ' + interimBest).trim();
+        if (combinedLive) {
+          gameCandidates.unshift({ text: combinedLive, confidence: 0.95, isFinal: !!finalBest.trim() });
         }
 
         state.interimText = interimBest;
@@ -1526,15 +1508,13 @@
         const qGame = window.QuantumDivisorGame;
         if (qGame && qGame.isActive()) {
           if (typeof qGame.updateLiveSubtitle === 'function') {
-            qGame.updateLiveSubtitle(interimBest || finalBest.trim());
+            qGame.updateLiveSubtitle(combinedLive);
           }
           if (typeof qGame.processVoiceCandidates === 'function' && gameCandidates.length > 0) {
             qGame.processVoiceCandidates(gameCandidates);
-          } else if (typeof qGame.processVoiceInput === 'function') {
-            const spoken = (interimBest || finalBest).trim();
-            if (spoken) qGame.processVoiceInput(spoken);
+          } else if (typeof qGame.processVoiceInput === 'function' && combinedLive) {
+            qGame.processVoiceInput(combinedLive);
           }
-          // When playing the game in stealth mode, don't pollute the Studio notepad unless user explicitly opened Studio
           if (state.gameStealthMode) return;
         }
 
@@ -1545,23 +1525,39 @@
       };
 
       recognition.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        const err = e && e.error ? e.error : 'unknown';
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
           state.isListening = false;
           stopAudioVisualizer();
+          notifyGameVoiceStatus('error', 'Mic Blocked — Tap lock icon in browser bar & allow Mic');
           updateStudioUI();
-          showWisprToast('⚠️ Microphone permission denied. Allow mic access in your browser address bar.');
-        } else if (e.error === 'audio-capture') {
-          showWisprToast('⚠️ No microphone detected. Plug in a mic or use the ⚡ Quick Test bar.');
-        } else if (e.error === 'network') {
-          showWisprToast('🌐 Network hiccup — Wispr Flow Pro auto-reconnecting...');
+          showWisprToast('⚠️ Microphone blocked! Allow mic permission in browser settings, then tap Voice again.');
+        } else if (err === 'audio-capture') {
+          state.isListening = false;
+          stopAudioVisualizer();
+          notifyGameVoiceStatus('error', 'No Microphone Found — Check mic or headset');
+          updateStudioUI();
+          showWisprToast('⚠️ No microphone detected. Check your mic/headset or type in the box.');
+        } else if (err === 'network') {
+          notifyGameVoiceStatus('error', 'Speech Network Error — Check internet (Chrome Speech needs web)');
+          if (restartAttempts <= 1) {
+            showWisprToast('🌐 Speech service network error — Chrome Web Speech requires an active internet connection.');
+          }
+        } else if (err === 'language-not-supported') {
+          state.diction = 'en-US';
+          notifyGameVoiceStatus('live', 'Switched to en-US — Speak now!');
         }
+        // 'no-speech' and 'aborted' are normal idle pauses — let onend auto-restart seamlessly!
       };
 
       recognition.onend = () => {
         if (!state.isListening) return;
-        // Self-healing exponential backoff (120ms -> 250ms -> 600ms)
+        // On Android (continuous=false) or normal no-speech timeout, restart smoothly without stalling
+        const isNetErr = state.micStatus === 'error';
         restartAttempts++;
-        const delay = Math.min(1200, 120 * Math.pow(1.6, Math.min(restartAttempts, 5)));
+        const delay = isNetErr
+          ? Math.min(4000, 1200 * restartAttempts)
+          : (isAndroid ? 70 : Math.min(800, 100 * Math.pow(1.4, Math.min(restartAttempts, 5))));
         restartTimeout = setTimeout(() => {
           if (state.isListening) initRecInstance();
         }, delay);
@@ -1570,13 +1566,13 @@
       try {
         recognition.start();
       } catch (e) {
-        restartTimeout = setTimeout(initRecInstance, 350);
+        restartTimeout = setTimeout(initRecInstance, 300);
       }
     };
 
     initRecInstance();
     if (!state.gameStealthMode) {
-      showWisprToast('🎙️ Wispr Flow Pro Ultra Active — 5-Hypothesis AI Ready!');
+      showWisprToast('🎙️ Wispr Flow Pro Ultra Active — Speak freely!');
     }
   }
 
@@ -1596,6 +1592,7 @@
       recognition = null;
     }
     stopAudioVisualizer();
+    notifyGameVoiceStatus('off', '');
     updateStudioUI();
   }
 
@@ -1620,22 +1617,43 @@
     syncTopbarAndPanels();
 
     if (state.isActive) {
+      state.userExplicitlyMutedGameVoice = false;
       startListening();
     } else {
       stopListening();
-      showWisprToast('⏹️ Wispr Flow Pro Turned Off');
+      if (!stealth) showWisprToast('⏹️ Wispr Flow Pro Turned Off');
     }
   }
 
   function toggleForGame() {
-    if (!state.isActive) {
-      toggleWhisperPro({ stealth: true });
-    } else if (!state.isListening) {
+    if (!state.isActive || !state.isListening || state.micStatus === 'error') {
+      state.userExplicitlyMutedGameVoice = false;
+      state.isActive = true;
       state.gameStealthMode = true;
-      startListening();
       syncTopbarAndPanels();
+      startListening();
     } else {
-      toggleWhisperPro({ stealth: true });
+      state.userExplicitlyMutedGameVoice = true;
+      state.isActive = false;
+      state.gameStealthMode = false;
+      stopListening();
+      syncTopbarAndPanels();
+    }
+  }
+
+  // Called when launching Quantum Divisor Game from a user click gesture!
+  function ensureListeningForGame() {
+    if (state.userExplicitlyMutedGameVoice) {
+      syncTopbarAndPanels();
+      return;
+    }
+    if (!state.isActive || !state.isListening) {
+      state.isActive = true;
+      state.gameStealthMode = true;
+      syncTopbarAndPanels();
+      startListening();
+    } else {
+      syncTopbarAndPanels();
     }
   }
 
@@ -2305,14 +2323,27 @@
 
     const btnMemo = document.getElementById('btnWisprToggleMemo');
     if (btnMemo) {
-      btnMemo.onclick = () => {
+      btnMemo.onclick = async () => {
         state.voiceMemo = !state.voiceMemo;
         savePrefs();
-        if (state.voiceMemo && state.isListening && micStream) {
-          startVoiceMemoRecording(micStream);
-          showWisprToast('🔴 Voice Memo Recording Started');
+        if (state.voiceMemo && state.isListening) {
+          try {
+            if (!micStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+              micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+            if (micStream) {
+              startVoiceMemoRecording(micStream);
+              showWisprToast('🔴 Voice Memo Recording Started');
+            }
+          } catch (_) {
+            showWisprToast('⚠️ Could not open Voice Memo recorder.');
+          }
         } else if (!state.voiceMemo) {
           stopVoiceMemoRecording();
+          if (micStream) {
+            micStream.getTracks().forEach((t) => t.stop());
+            micStream = null;
+          }
         }
         updateStudioUI();
       };
@@ -2443,6 +2474,7 @@
   window.WhisperFlowPro = {
     toggle: toggleWhisperPro,
     toggleForGame: toggleForGame,
+    ensureListeningForGame: ensureListeningForGame,
     start: startListening,
     stop: stopListening,
     minimize: setMinimized,

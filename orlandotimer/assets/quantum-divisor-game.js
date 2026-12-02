@@ -1009,9 +1009,14 @@
     const raw = transcript.trim();
     const text = normalizeSpeechDiction(raw);
 
-    // 0. Instant Direct Digits Check (Sub-0.05ms)
-    const digitMatches = text.match(/\b(\d+)\b/g);
-    if (digitMatches) {
+    // 0. Instant Direct Digits Check (Handles "12", "12:00", "12th", "$12", "6×2=12", "18.")
+    const digitMatches = [];
+    const digitRe = /(?:^|[^\d])(\d{1,3})(?:st|nd|rd|th)?(?=$|[^\d])/g;
+    let dm;
+    while ((dm = digitRe.exec(text)) !== null) {
+      digitMatches.push(dm[1]);
+    }
+    if (digitMatches.length > 0) {
       // 0A. Match active questTarget directly?
       for (const m of digitMatches) {
         const num = parseInt(m, 10);
@@ -1253,19 +1258,52 @@
     showVoiceFeedbackHUD(targetSphere.auditoryLabel, targetSphere.isAuditoryQuestTarget);
   }
 
+  function updateVoiceStatus(status, detailMsg = '') {
+    const subWrap = document.getElementById('qGameVoiceLiveSub');
+    const subText = document.getElementById('qGameVoiceLiveText');
+    if (!subWrap || !subText) return;
+
+    subWrap.classList.remove('is-live', 'is-hearing', 'is-error', 'is-off');
+    if (status === 'error') {
+      subWrap.style.display = 'inline-flex';
+      subWrap.classList.add('is-error');
+      subText.textContent = `⚠️ ${detailMsg || 'Mic Error'} — Tap to retry`;
+    } else if (status === 'hearing') {
+      subWrap.style.display = 'inline-flex';
+      subWrap.classList.add('is-hearing');
+      subText.textContent = detailMsg || '🗣️ Hearing your voice...';
+    } else if (status === 'live') {
+      subWrap.style.display = 'inline-flex';
+      subWrap.classList.add('is-live');
+      subText.textContent = detailMsg || '🟢 Mic Live — Say the next term!';
+    } else if (status === 'starting') {
+      subWrap.style.display = 'inline-flex';
+      subText.textContent = detailMsg || '🎙️ Connecting microphone...';
+    } else {
+      // Off: show subtle clickable prompt so the user immediately sees why mic is off and can tap to enable
+      subWrap.style.display = 'inline-flex';
+      subWrap.classList.add('is-off');
+      subText.textContent = '🎙️ Mic is OFF — Tap here (or Voice button) to speak answers';
+    }
+  }
+
   function updateLiveSubtitle(interimText) {
     const subWrap = document.getElementById('qGameVoiceLiveSub');
     const subText = document.getElementById('qGameVoiceLiveText');
     if (!subWrap || !subText) return;
-    const isProListening = !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isListening);
-    if (!isProListening) {
-      subWrap.style.display = 'none';
+    const wState = window.WhisperFlowPro && window.WhisperFlowPro.state;
+    if (!wState || !wState.isListening) {
+      updateVoiceStatus(wState && wState.micStatus === 'error' ? 'error' : 'off', wState ? wState.micError : '');
       return;
     }
     subWrap.style.display = 'inline-flex';
-    subText.textContent = interimText && interimText.trim()
-      ? `Hearing: "${interimText.trim().slice(-42)}"`
-      : 'Wispr Ultra Listening — Say the next term...';
+    if (interimText && interimText.trim()) {
+      subWrap.classList.remove('is-off', 'is-error');
+      subWrap.classList.add('is-hearing');
+      subText.textContent = `🗣️ Heard: "${interimText.trim().slice(-44)}"`;
+    } else {
+      updateVoiceStatus(wState.micStatus || 'live', wState.micError || '');
+    }
   }
 
   let voiceFeedbackTimer = null;
@@ -2229,10 +2267,13 @@
     initAudio();
     initSpheres();
     updateHUD();
-    syncVoiceButton();
-    if (window.WhisperFlowPro && typeof window.WhisperFlowPro.syncPanels === 'function') {
+    // Auto-activate live microphone right on launch click gesture (unless user explicitly muted voice!)
+    if (window.WhisperFlowPro && typeof window.WhisperFlowPro.ensureListeningForGame === 'function') {
+      window.WhisperFlowPro.ensureListeningForGame();
+    } else if (window.WhisperFlowPro && typeof window.WhisperFlowPro.syncPanels === 'function') {
       window.WhisperFlowPro.syncPanels();
     }
+    syncVoiceButton();
 
     const revModal = document.getElementById('qGameReviveModal');
     if (revModal) revModal.style.display = 'none';
@@ -2470,16 +2511,6 @@
     const vicCloseBtn = document.getElementById('qVictoryCloseBtn');
     if (vicCloseBtn) vicCloseBtn.addEventListener('click', exit);
 
-    const launcherBtns = document.querySelectorAll('[data-divisor-launch], .qgame-btn-launch, .qg-header-pill');
-    launcherBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const raw = btn.getAttribute('data-divisor-launch') || btn.getAttribute('data-divisor');
-        const divNum = parseInt(raw, 10) || 6;
-        launch(divNum);
-      });
-    });
-
     const tabBtns = document.querySelectorAll('.qg-tab-btn');
     tabBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -2504,6 +2535,20 @@
       });
     }
 
+    // Make the floating live status pill clickable to enable or retry microphone!
+    const liveSubPill = document.getElementById('qGameVoiceLiveSub');
+    if (liveSubPill) {
+      liveSubPill.addEventListener('click', () => {
+        if (window.WhisperFlowPro && typeof window.WhisperFlowPro.toggleForGame === 'function') {
+          const st = window.WhisperFlowPro.state;
+          if (!st.isActive || !st.isListening || st.micStatus === 'error') {
+            window.WhisperFlowPro.toggleForGame();
+            syncVoiceButton();
+          }
+        }
+      });
+    }
+
     const simBtn = document.getElementById('btnSimulateVoice');
     const simInp = document.getElementById('qGameVoiceSimInput');
     if (simBtn && simInp) {
@@ -2511,6 +2556,10 @@
         const val = simInp.value.trim();
         if (val) {
           handleSpokenTerm(val);
+        } else if (window.WhisperFlowPro && typeof window.WhisperFlowPro.toggleForGame === 'function') {
+          // If input is empty and user clicks "Speak", activate / toggle the live microphone!
+          window.WhisperFlowPro.toggleForGame();
+          syncVoiceButton();
         }
       };
       simBtn.addEventListener('click', doSim);
@@ -2537,8 +2586,9 @@
       });
     }
 
+    // Single delegated click listener for all Divisor launch buttons (eliminates duplicate double-launch!)
     document.addEventListener('click', (e) => {
-      const target = e.target.closest('[data-divisor-launch], .qgame-btn-launch');
+      const target = e.target.closest('[data-divisor-launch], .qgame-btn-launch, .qg-header-pill');
       if (target) {
         e.preventDefault();
         const divNum = parseInt(target.getAttribute('data-divisor-launch') || target.getAttribute('data-divisor'), 10) || 6;
@@ -2550,22 +2600,26 @@
   function syncVoiceButton() {
     const btn = document.getElementById('qGameVoiceToggleBtn');
     if (!btn) return;
-    const isProActive = !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isActive);
-    const isListening = !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isListening);
-    if (isProActive && isListening) {
-      btn.textContent = '🎙️ Voice: ON';
+    const wState = window.WhisperFlowPro && window.WhisperFlowPro.state;
+    const isProActive = !!(wState && wState.isActive);
+    const isListening = !!(wState && wState.isListening);
+    const micStatus = (wState && wState.micStatus) || 'off';
+
+    btn.classList.remove('active', 'is-error', 'is-off-cta');
+    if (micStatus === 'error') {
+      btn.textContent = '⚠️ Mic Error';
+      btn.classList.add('is-error');
+      btn.setAttribute('title', (wState && wState.micError) || 'Click to retry microphone');
+    } else if (isProActive && isListening) {
+      btn.textContent = micStatus === 'live' || micStatus === 'hearing' ? '🎙️ Voice: LIVE' : '🎙️ Voice: ON';
       btn.classList.add('active');
       btn.setAttribute('title', 'Wispr Flow Pro Ultra Active: Speak the next term to highlight it, or say "catch"!');
-    } else if (isProActive) {
-      btn.textContent = '🎙️ Voice: PAUSED';
-      btn.classList.remove('active');
-      btn.setAttribute('title', 'Click to resume Auditory Speech Recognition');
     } else {
       btn.textContent = '🎙️ Voice: OFF';
-      btn.classList.remove('active');
-      btn.setAttribute('title', 'Click to activate Wispr Flow Pro Ultra Auditory Recognition');
+      btn.classList.add('is-off-cta');
+      btn.setAttribute('title', 'Click to activate Wispr Flow Pro Ultra Microphone');
     }
-    updateLiveSubtitle('');
+    updateVoiceStatus(isListening ? micStatus : (micStatus === 'error' ? 'error' : 'off'), wState ? wState.micError : '');
   }
 
   if (document.readyState === 'loading') {
@@ -2581,6 +2635,7 @@
     processVoiceInput: handleSpokenTerm,
     processVoiceCandidates: processVoiceCandidates,
     updateLiveSubtitle: updateLiveSubtitle,
+    updateVoiceStatus: updateVoiceStatus,
     highlightAuditorySphere: highlightAuditorySphere,
     syncVoiceButton: syncVoiceButton,
     getCurrentQuestTarget: () => questTarget,
