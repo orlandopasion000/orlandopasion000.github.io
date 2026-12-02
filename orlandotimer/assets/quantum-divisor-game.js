@@ -1003,7 +1003,55 @@
     'isang daan': 100, 'daan': 100
   };
 
-  // 10x FASTER MULTI-TIER AUDITORY SPEECH PARSER (WITH COMPOUND NUMBER & PHONETIC FUZZY AI)
+  // ACTIVE-QUEST REAL-WORLD ASR CONFUSION MATRIX (Handles isolated single-word Google Speech mishearings!)
+  // Checked ONLY for the currently active questTarget so zero false positives occur on other terms.
+  const ACTIVE_QUEST_CONFUSIONS = {
+    12: /\b(?:twelve|twelfth|twelf|twelv|twelb|twell|twel|telve|tuwelb|twal|twalve|tell|towel|well|dwell|swell|valve|wealth|delve|quell|twirl|to\s+help|help|shelf|self|elf|bell|fell|shell|spell|one\s+two|1\s+2|dose|doce)\b/i,
+    14: /\b(?:fourteen|fourteenth|porteen|fourtin|purtin|fortin|for\s+teen|for\s+team|four\s+team|fortune|parting|one\s+four|1\s+4|katorse)\b/i,
+    16: /\b(?:sixteen|sixteenth|sikstin|sixtin|six\s+team|six\s+tin|six\s+thing|sick\s+teen|sex\s+teen|one\s+six|1\s+6|disisais)\b/i,
+    18: /\b(?:eighteen|eighteenth|eytin|aytin|eightin|eitin|a\s+team|a\s+teen|hey\s+team|hey\s+teen|eating|heating|meeting|beating|seating|acting|aging|eaten|haitian|a\s+thing|8\s+teen|8\s+10|eight\s+team|eight\s+teen|eight\s+ten|one\s+eight|1\s+8|disiotso)\b/i,
+    21: /\b(?:twenty[\s-]?one|2\s+1|two\s+one)\b/i,
+    24: /\b(?:twenty[\s-]?four|twenty[\s-]?for|20[\s-]?for|twin\s+before|2\s+4|two\s+four)\b/i,
+    26: /\b(?:twenty[\s-]?six|twenty[\s-]?sex|20[\s-]?sex|2\s+6|two\s+six)\b/i,
+    27: /\b(?:twenty[\s-]?seven|2\s+7|two\s+seven)\b/i,
+    28: /\b(?:twenty[\s-]?eight|twenty[\s-]?ate|20[\s-]?ate|2\s+8|two\s+eight)\b/i,
+    30: /\b(?:thirty|dirty|turdy|birdie|tirty|terty|3\s+0|three\s+zero|three\s+oh)\b/i,
+    32: /\b(?:thirty[\s-]?two|dirty[\s-]?two|thirty[\s-]?to|3\s+2|three\s+two)\b/i,
+    35: /\b(?:thirty[\s-]?five|dirty[\s-]?five|3\s+5|three\s+five)\b/i,
+    36: /\b(?:thirty[\s-]?six|dirty[\s-]?six|thirty[\s-]?sex|3\s+6|three\s+six)\b/i,
+    39: /\b(?:thirty[\s-]?nine|dirty[\s-]?nine|3\s+9|three\s+nine)\b/i,
+    40: /\b(?:forty|porty|potty|party|four\s+tea|for\s+tea|4\s+0|four\s+zero)\b/i,
+    42: /\b(?:forty[\s-]?two|porty[\s-]?two|forty[\s-]?to|for\s+tea\s+to|4\s+2|four\s+two)\b/i,
+    45: /\b(?:forty[\s-]?five|porty[\s-]?five|4\s+5|four\s+five)\b/i,
+    48: /\b(?:forty[\s-]?eight|porty[\s-]?eight|forty[\s-]?ate|4\s+8|four\s+eight)\b/i,
+    49: /\b(?:forty[\s-]?nine|porty[\s-]?nine|4\s+9|four\s+nine)\b/i,
+    52: /\b(?:fifty[\s-]?two|pipty[\s-]?two|fifty[\s-]?to|5\s+2|five\s+two)\b/i,
+    54: /\b(?:fifty[\s-]?four|pipty[\s-]?four|fifty[\s-]?for|5\s+4|five\s+four)\b/i,
+    56: /\b(?:fifty[\s-]?six|pipty[\s-]?six|fifty[\s-]?sex|5\s+6|five\s+six)\b/i,
+    60: /\b(?:sixty|siksti|six\s+tea|six\s+d|6\s+0|six\s+zero)\b/i,
+    63: /\b(?:sixty[\s-]?three|sixty[\s-]?tree|sixty[\s-]?free|6\s+3|six\s+three)\b/i,
+    64: /\b(?:sixty[\s-]?four|sixty[\s-]?for|6\s+4|six\s+four)\b/i,
+    65: /\b(?:sixty[\s-]?five|6\s+5|six\s+five)\b/i,
+    70: /\b(?:seventy|sebenti|seven\s+tea|7\s+0|seven\s+zero)\b/i,
+    72: /\b(?:seventy[\s-]?two|seventy[\s-]?to|7\s+2|seven\s+two)\b/i,
+    78: /\b(?:seventy[\s-]?eight|seventy[\s-]?ate|7\s+8|seven\s+eight)\b/i,
+    80: /\b(?:eighty|ayti|eyti|8\s+0|eight\s+zero)\b/i,
+    81: /\b(?:eighty[\s-]?one|8\s+1|eight\s+one)\b/i,
+    84: /\b(?:eighty[\s-]?four|eighty[\s-]?for|8\s+4|eight\s+four)\b/i,
+    90: /\b(?:ninety|nainti|9\s+0|nine\s+zero)\b/i,
+    91: /\b(?:ninety[\s-]?one|9\s+1|nine\s+one)\b/i,
+    96: /\b(?:ninety[\s-]?six|ninety[\s-]?sex|9\s+6|nine\s+six)\b/i,
+    104: /\b(?:1\s+0\s+4|one\s+zero\s+four|one\s+oh\s+four|10\s+four)\b/i,
+    108: /\b(?:1\s+0\s+8|one\s+zero\s+eight|one\s+oh\s+eight|10\s+eight|10\s+ate)\b/i,
+    117: /\b(?:1\s+1\s+7|one\s+one\s+seven|one\s+seventeen|1\s+17)\b/i,
+    120: /\b(?:1\s+2\s+0|one\s+two\s+zero|one\s+twenty|1\s+20)\b/i,
+    130: /\b(?:1\s+3\s+0|one\s+three\s+zero|one\s+thirty|1\s+30)\b/i
+  };
+
+  // Teen/Ty twin map: e.g., when questTarget=18 and 80 is NOT on board, hearing "80"/"eighty" resolves to 18!
+  const TEEN_TY_TWINS = { 14: 40, 16: 60, 18: 80, 40: 14, 60: 16, 80: 18 };
+
+  // 10x FASTER MULTI-TIER AUDITORY SPEECH PARSER (WITH ACTIVE-QUEST CONFUSION MATRIX & PHONETIC FUZZY AI)
   function parseNumberFromSpeech(transcript) {
     if (!transcript) return null;
     const raw = transcript.trim();
@@ -1017,7 +1065,12 @@
       digitMatches.push(dm[1]);
     }
     if (digitMatches.length > 0) {
-      // 0A. Match active questTarget directly?
+      // 0A. Match active questTarget directly (or split digits like "1 2" -> 12, "1 8" -> 18, "1 0 8" -> 108)?
+      const joinedNum = digitMatches.length >= 2 ? parseInt(digitMatches.join(''), 10) : NaN;
+      if (joinedNum === questTarget) {
+        const spec = DIVISOR_TARGET_PHONETICS[questTarget];
+        return { number: questTarget, label: spec ? spec.label : String(questTarget), isQuest: true };
+      }
       for (const m of digitMatches) {
         const num = parseInt(m, 10);
         if (num === questTarget) {
@@ -1025,7 +1078,17 @@
           return { number: questTarget, label: spec ? spec.label : String(questTarget), isQuest: true };
         }
       }
-      // 0B. Match another sphere currently on the cosmic canvas?
+      // 0B. Teen/Ty Acoustic Twin Disambiguation (e.g. heard "80" when questTarget=18 and 80 isn't on the board!)
+      const twin = TEEN_TY_TWINS[questTarget];
+      if (twin && !spheres.some(s => s.value === twin)) {
+        for (const m of digitMatches) {
+          if (parseInt(m, 10) === twin) {
+            const spec = DIVISOR_TARGET_PHONETICS[questTarget];
+            return { number: questTarget, label: spec ? spec.label : String(questTarget), isQuest: true };
+          }
+        }
+      }
+      // 0C. Match another sphere currently on the cosmic canvas?
       for (const m of digitMatches) {
         const num = parseInt(m, 10);
         if (!isNaN(num) && spheres.some(s => s.value === num)) {
@@ -1035,12 +1098,25 @@
       }
     }
 
-    // 1. Instant Quest Target Fast-Path (Sub-0.1ms priority lookup!)
+    // 1. Instant Quest Target Fast-Path (Exact Phonetics + Real-World Single-Word ASR Confusion Matrix!)
     if (questTarget && DIVISOR_TARGET_PHONETICS[questTarget]) {
       const qTargetSpec = DIVISOR_TARGET_PHONETICS[questTarget];
       for (const pat of qTargetSpec.patterns) {
         if (pat.test(text) || pat.test(raw)) {
           return { number: questTarget, label: qTargetSpec.label, isQuest: true };
+        }
+      }
+      const confPat = ACTIVE_QUEST_CONFUSIONS[questTarget];
+      if (confPat && (confPat.test(text) || confPat.test(raw))) {
+        return { number: questTarget, label: qTargetSpec.label, isQuest: true };
+      }
+      // Word-form Teen/Ty twin check (e.g. "eighty" when questTarget=18 and 80 is not on board!)
+      const twin = TEEN_TY_TWINS[questTarget];
+      if (twin && !spheres.some(s => s.value === twin) && DIVISOR_TARGET_PHONETICS[twin]) {
+        for (const tPat of DIVISOR_TARGET_PHONETICS[twin].patterns) {
+          if (tPat.test(text) || tPat.test(raw)) {
+            return { number: questTarget, label: qTargetSpec.label, isQuest: true };
+          }
         }
       }
     }
@@ -1240,10 +1316,15 @@
 
     // Reset previous auditory highlights on other spheres
     spheres.forEach(s => {
-      if (s !== targetSphere) s.auditoryHighlight = 0;
+      if (s !== targetSphere) {
+        s.auditoryHighlight = 0;
+        s.auditoryHighlightUntil = 0;
+      }
     });
 
-    targetSphere.auditoryHighlight = 240; // 4 seconds of radiant acoustic beacon
+    // Wall-clock 5 full seconds (consistent across 60Hz, 120Hz, and 144Hz screens!)
+    targetSphere.auditoryHighlightUntil = now + 5000;
+    targetSphere.auditoryHighlight = 300;
     targetSphere.auditoryLabel = spokenLabel || String(targetSphere.value);
     targetSphere.isAuditoryQuestTarget = isQuestTarget || (targetSphere.value === questTarget);
 
@@ -2129,8 +2210,16 @@
         s.y += s.vy * stasisFactor;
         s.rotation += s.rotSpeed * stasisFactor;
 
-        // Decrement auditory speech highlight timer
-        if (s.auditoryHighlight && s.auditoryHighlight > 0) {
+        // Wall-clock auditory speech highlight timer (exact 5 seconds on 60Hz/120Hz/144Hz!)
+        if (s.auditoryHighlightUntil && s.auditoryHighlightUntil > 0) {
+          const remMs = s.auditoryHighlightUntil - performance.now();
+          if (remMs <= 0) {
+            s.auditoryHighlight = 0;
+            s.auditoryHighlightUntil = 0;
+          } else {
+            s.auditoryHighlight = Math.ceil(remMs / 16.67);
+          }
+        } else if (s.auditoryHighlight && s.auditoryHighlight > 0) {
           s.auditoryHighlight--;
         }
 
@@ -2545,6 +2634,16 @@
             window.WhisperFlowPro.toggleForGame();
             syncVoiceButton();
           }
+        }
+      });
+    }
+
+    const micTestBtn = document.getElementById('btnGameMicTest');
+    if (micTestBtn) {
+      micTestBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (window.WhisperFlowPro && typeof window.WhisperFlowPro.openMicTest === 'function') {
+          window.WhisperFlowPro.openMicTest();
         }
       });
     }

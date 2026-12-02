@@ -80,6 +80,7 @@
     micStatus: 'off', // 'off' | 'starting' | 'live' | 'hearing' | 'error'
     micError: '',
     userExplicitlyMutedGameVoice: false,
+    diagLog: [],
     diction: 'auto', // Default to Universal Auto (All Accents)
     style: 'auto-polish', // 'auto-polish', 'academic', 'action', 'bullets', 'raw'
     commandMode: true,
@@ -1335,6 +1336,19 @@
   // ══════════════════════════════════════════════════════════════════════════
   // 8. CORE SPEECH RECOGNITION ENGINE (ZERO-LOCK, ANDROID-SAFE & N-BEST FUSION)
   // ══════════════════════════════════════════════════════════════════════════
+  let consecutiveNetErrors = 0;
+  let lastHeardTextAt = 0;
+  let healthyAudioTimer = null;
+
+  function logVoiceDiag(evt) {
+    state.diagLog.unshift(`[${getTimestamp()}] ${evt}`);
+    if (state.diagLog.length > 15) state.diagLog.pop();
+    const logEl = document.getElementById('wisprMicDiagLog');
+    if (logEl) {
+      logEl.innerHTML = state.diagLog.map((l) => `<div>${escapeHtml(l)}</div>`).join('');
+    }
+  }
+
   function notifyGameVoiceStatus(status, detailMsg) {
     state.micStatus = status;
     if (status === 'error') state.micError = detailMsg || 'Mic error';
@@ -1375,6 +1389,7 @@
     if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
       const msg = 'Microphone requires HTTPS (secure link)';
       state.isListening = false;
+      logVoiceDiag(`ERROR: ${msg}`);
       notifyGameVoiceStatus('error', msg);
       showWisprToast(`⚠️ ${msg}`);
       updateStudioUI();
@@ -1385,6 +1400,7 @@
     if (!SpeechRec) {
       const msg = 'Voice needs Google Chrome, Edge, or Safari';
       state.isListening = false;
+      logVoiceDiag(`ERROR: ${msg}`);
       notifyGameVoiceStatus('error', msg);
       showWisprToast(`⚠️ ${msg}`);
       updateStudioUI();
@@ -1395,11 +1411,17 @@
       clearTimeout(restartTimeout);
       restartTimeout = null;
     }
+    if (healthyAudioTimer) {
+      clearTimeout(healthyAudioTimer);
+      healthyAudioTimer = null;
+    }
 
     const isAndroid = /Android/i.test(navigator.userAgent || '');
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 
     state.isListening = true;
     restartAttempts = 0;
+    consecutiveNetErrors = 0;
     notifyGameVoiceStatus('starting', 'Connecting microphone...');
     updateStudioUI();
     startAudioVisualizer();
@@ -1416,42 +1438,64 @@
       } catch (_) {}
 
       recognition = new SpeechRec();
-      // Android Chrome stalls/loops on continuous=true; use rapid continuous auto-restart on Android!
-      recognition.continuous = !isAndroid;
+      // Android Chrome & iOS Safari stall on continuous=true; use rapid auto-restart on mobile!
+      recognition.continuous = !(isAndroid || isIOS);
       recognition.interimResults = true;
-      recognition.maxAlternatives = 5; // 5-Hypothesis N-Best Acoustic Fusion!
+      recognition.maxAlternatives = 5;
 
-      // Always default 'auto' to 'en-US' — universally installed on 100% of Android/Windows/iOS/Mac browsers!
-      recognition.lang = state.diction === 'auto' ? 'en-US' : state.diction;
+      // CRITICAL: Inside Quantum Divisor Game, ALWAYS force 'en-US' so stale fil-PH/en-PH localStorage
+      // never interferes with English math numbers ("12", "18", "24"...).
+      const gameActive = !!(window.QuantumDivisorGame && window.QuantumDivisorGame.isActive());
+      recognition.lang = gameActive ? 'en-US' : (state.diction === 'auto' ? 'en-US' : state.diction);
+      logVoiceDiag(`START lang=${recognition.lang} continuous=${recognition.continuous}`);
 
       recognition.onstart = () => {
-        restartAttempts = 0;
-        notifyGameVoiceStatus('live', 'Mic Live — Say the next term!');
-      };
-
-      recognition.onaudiostart = () => {
-        speechActivityLevel = Math.max(speechActivityLevel, 0.32);
-        notifyGameVoiceStatus('live', 'Mic Live — Speak clearly now!');
-      };
-
-      recognition.onsoundstart = () => {
-        speechActivityLevel = Math.max(speechActivityLevel, 0.62);
-      };
-
-      recognition.onspeechstart = () => {
-        speechActivityLevel = 0.95;
-        notifyGameVoiceStatus('hearing', 'Hearing your voice...');
-      };
-
-      recognition.onspeechend = () => {
-        speechActivityLevel = 0.28;
-        if (state.isListening) {
+        logVoiceDiag('onstart (engine initialized)');
+        // Never overwrite an active network error until audio actually starts!
+        if (consecutiveNetErrors === 0) {
           notifyGameVoiceStatus('live', 'Mic Live — Say the next term!');
         }
       };
 
+      recognition.onaudiostart = () => {
+        logVoiceDiag('onaudiostart (mic hardware capturing!)');
+        speechActivityLevel = Math.max(speechActivityLevel, 0.34);
+        if (consecutiveNetErrors === 0) {
+          notifyGameVoiceStatus('live', '🟢 Mic Live — Speak clearly now!');
+        }
+        if (healthyAudioTimer) clearTimeout(healthyAudioTimer);
+        healthyAudioTimer = setTimeout(() => {
+          restartAttempts = 0;
+          consecutiveNetErrors = 0;
+        }, 3500);
+      };
+
+      recognition.onsoundstart = () => {
+        logVoiceDiag('onsoundstart (sound detected)');
+        speechActivityLevel = Math.max(speechActivityLevel, 0.65);
+      };
+
+      recognition.onspeechstart = () => {
+        logVoiceDiag('onspeechstart (speech detected!)');
+        speechActivityLevel = 0.96;
+        consecutiveNetErrors = 0;
+        notifyGameVoiceStatus('hearing', '🗣️ Hearing your voice...');
+      };
+
+      recognition.onspeechend = () => {
+        logVoiceDiag('onspeechend');
+        speechActivityLevel = 0.26;
+        // Preserve the last heard words for 3.5 seconds instead of wiping them out immediately!
+        if (state.isListening && (Date.now() - lastHeardTextAt > 3500)) {
+          notifyGameVoiceStatus('live', '🟢 Mic Live — Say the next term!');
+        }
+      };
+
       recognition.onresult = (event) => {
-        speechActivityLevel = 1.0; // Surge waveform on live speech words!
+        speechActivityLevel = 1.0;
+        restartAttempts = 0;
+        consecutiveNetErrors = 0;
+
         let interimBest = '';
         let finalBest = '';
         let finalConf = 0.96;
@@ -1482,10 +1526,11 @@
           }
         }
 
-        // Also include combined phrase across current chunks in case user spoke "twenty" + "four" across adjacent results
         const combinedLive = (finalBest + ' ' + interimBest).trim();
         if (combinedLive) {
+          lastHeardTextAt = Date.now();
           gameCandidates.unshift({ text: combinedLive, confidence: 0.95, isFinal: !!finalBest.trim() });
+          logVoiceDiag(`onresult: "${combinedLive}" (${gameCandidates.length} alts)`);
         }
 
         state.interimText = interimBest;
@@ -1526,6 +1571,12 @@
 
       recognition.onerror = (e) => {
         const err = e && e.error ? e.error : 'unknown';
+        logVoiceDiag(`onerror: ${err}`);
+        if (healthyAudioTimer) {
+          clearTimeout(healthyAudioTimer);
+          healthyAudioTimer = null;
+        }
+
         if (err === 'not-allowed' || err === 'service-not-allowed') {
           state.isListening = false;
           stopAudioVisualizer();
@@ -1535,29 +1586,33 @@
         } else if (err === 'audio-capture') {
           state.isListening = false;
           stopAudioVisualizer();
-          notifyGameVoiceStatus('error', 'No Microphone Found — Check mic or headset');
+          notifyGameVoiceStatus('error', 'No Microphone Found — Tap 🔧 Mic Test to check');
           updateStudioUI();
-          showWisprToast('⚠️ No microphone detected. Check your mic/headset or type in the box.');
+          showWisprToast('⚠️ No microphone detected. Tap 🔧 Mic Test to check your mic.');
         } else if (err === 'network') {
-          notifyGameVoiceStatus('error', 'Speech Network Error — Check internet (Chrome Speech needs web)');
-          if (restartAttempts <= 1) {
-            showWisprToast('🌐 Speech service network error — Chrome Web Speech requires an active internet connection.');
+          consecutiveNetErrors++;
+          if (consecutiveNetErrors >= 3) {
+            state.isListening = false;
+            stopAudioVisualizer();
+            notifyGameVoiceStatus('error', 'Browser Speech Blocked/Offline — Use Google Chrome w/ Internet');
+            updateStudioUI();
+          } else {
+            notifyGameVoiceStatus('error', 'Speech Network Error — Retrying...');
           }
         } else if (err === 'language-not-supported') {
           state.diction = 'en-US';
           notifyGameVoiceStatus('live', 'Switched to en-US — Speak now!');
         }
-        // 'no-speech' and 'aborted' are normal idle pauses — let onend auto-restart seamlessly!
       };
 
       recognition.onend = () => {
+        logVoiceDiag('onend');
         if (!state.isListening) return;
-        // On Android (continuous=false) or normal no-speech timeout, restart smoothly without stalling
-        const isNetErr = state.micStatus === 'error';
+        const isNetErr = consecutiveNetErrors > 0;
         restartAttempts++;
         const delay = isNetErr
-          ? Math.min(4000, 1200 * restartAttempts)
-          : (isAndroid ? 70 : Math.min(800, 100 * Math.pow(1.4, Math.min(restartAttempts, 5))));
+          ? Math.min(3500, 1000 * consecutiveNetErrors)
+          : ((isAndroid || isIOS) ? 120 : Math.min(900, 120 * Math.pow(1.35, Math.min(restartAttempts, 5))));
         restartTimeout = setTimeout(() => {
           if (state.isListening) initRecInstance();
         }, delay);
@@ -1566,13 +1621,155 @@
       try {
         recognition.start();
       } catch (e) {
-        restartTimeout = setTimeout(initRecInstance, 300);
+        logVoiceDiag(`start() exception: ${e.message}`);
+        restartTimeout = setTimeout(initRecInstance, 350);
       }
     };
 
     initRecInstance();
     if (!state.gameStealthMode) {
       showWisprToast('🎙️ Wispr Flow Pro Ultra Active — Speak freely!');
+    }
+  }
+
+  // Live Hardware Mic Diagnostics Modal (Verifies physical mic volume, device name & raw ASR logs!)
+  let diagStream = null;
+  let diagAudioCtx = null;
+  let diagAnimId = null;
+
+  function closeMicDiagnosticsModal() {
+    if (diagAnimId) cancelAnimationFrame(diagAnimId);
+    diagAnimId = null;
+    if (diagStream) {
+      diagStream.getTracks().forEach((t) => t.stop());
+      diagStream = null;
+    }
+    if (diagAudioCtx) {
+      try { diagAudioCtx.close(); } catch (_) {}
+      diagAudioCtx = null;
+    }
+    const modal = document.getElementById('wisprMicDiagModal');
+    if (modal) modal.classList.remove('is-open');
+    // Seamlessly restart voice recognition if it was active
+    if (state.isActive && !state.isListening) {
+      startListening();
+    }
+  }
+
+  async function openMicDiagnosticsModal() {
+    // Pause SpeechRecognition briefly during live hardware dB test so Android/Bluetooth has zero contention!
+    const wasListening = state.isListening;
+    if (wasListening) {
+      if (recognition) {
+        try {
+          recognition.onend = null;
+          recognition.stop();
+        } catch (_) {}
+        recognition = null;
+      }
+      state.isListening = false;
+    }
+
+    let modal = document.getElementById('wisprMicDiagModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'wisprMicDiagModal';
+      modal.className = 'wispr-dict-backdrop';
+      document.body.appendChild(modal);
+    }
+
+    const ua = navigator.userAgent || '';
+    const isBrave = !!(navigator.brave && typeof navigator.brave.isBrave === 'function');
+    const browserLabel = isBrave ? 'Brave (Warning: blocks Google Web Speech!)'
+      : (/Edg\//i.test(ua) ? 'Microsoft Edge'
+      : (/Chrome/i.test(ua) ? 'Google Chrome'
+      : (/Safari/i.test(ua) ? 'Safari' : (/Firefox/i.test(ua) ? 'Firefox (No Web Speech API)' : 'Browser'))));
+    const hasSpeechAPI = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+    modal.innerHTML = `
+      <div class="wispr-dict-dialog wispr-library-dialog">
+        <div class="wispr-dict-header">
+          <h3>🔧 Wispr Live Microphone &amp; Voice Diagnostics</h3>
+          <button type="button" class="wispr-dict-close" id="btnCloseMicDiag">✕</button>
+        </div>
+        <div class="wispr-security-box">
+          <div class="wispr-sec-row">
+            <div><strong>Browser Engine</strong><small>${escapeHtml(browserLabel)}</small></div>
+            <span class="sec-status-tag ${hasSpeechAPI && !isBrave ? 'is-enc' : ''}">${hasSpeechAPI ? (isBrave ? '⚠️ BRAVE BLOCKS SPEECH' : '✅ SPEECH API READY') : '❌ NO SPEECH API'}</span>
+          </div>
+          <div class="wispr-sec-row">
+            <div><strong>Active Microphone Device</strong><small id="wisprDiagMicName">Checking microphone hardware...</small></div>
+            <span class="sec-status-tag" id="wisprDiagPermTag">CHECKING</span>
+          </div>
+          <div class="wispr-diag-meter-wrap">
+            <div class="wispr-diag-meter-label"><span>Real-Time Physical Mic Sound Level (Say "12" now!):</span> <strong id="wisprDiagDbVal">-- dB</strong></div>
+            <div class="wispr-diag-meter-track"><div class="wispr-diag-meter-fill" id="wisprDiagMeterFill"></div></div>
+          </div>
+          <div class="wispr-diag-log-wrap">
+            <strong style="font-size:11px;color:#94a3b8;">Recent Speech Engine Events:</strong>
+            <div class="wispr-diag-log" id="wisprMicDiagLog">${state.diagLog.length ? state.diagLog.map((l) => `<div>${escapeHtml(l)}</div>`).join('') : '<div>No events yet.</div>'}</div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn-dict-add" id="btnDiagDoneResume">✅ Done &amp; Resume Voice</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Mount inside fullscreen element if game is fullscreen!
+    const hostParent = document.fullscreenElement || document.body;
+    if (modal.parentElement !== hostParent) hostParent.appendChild(modal);
+    modal.classList.add('is-open');
+
+    document.getElementById('btnCloseMicDiag').onclick = closeMicDiagnosticsModal;
+    document.getElementById('btnDiagDoneResume').onclick = () => {
+      state.isActive = true;
+      state.userExplicitlyMutedGameVoice = false;
+      closeMicDiagnosticsModal();
+    };
+    modal.onclick = (e) => { if (e.target === modal) closeMicDiagnosticsModal(); };
+
+    // Test real hardware mic level via getUserMedia
+    const micNameEl = document.getElementById('wisprDiagMicName');
+    const permTag = document.getElementById('wisprDiagPermTag');
+    const meterFill = document.getElementById('wisprDiagMeterFill');
+    const dbValEl = document.getElementById('wisprDiagDbVal');
+
+    try {
+      diagStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const track = diagStream.getAudioTracks()[0];
+      if (micNameEl) micNameEl.textContent = track && track.label ? track.label : 'System Default Microphone';
+      if (permTag) {
+        permTag.textContent = '✅ MIC GRANTED';
+        permTag.classList.add('is-enc');
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      diagAudioCtx = new AC();
+      const src = diagAudioCtx.createMediaStreamSource(diagStream);
+      const an = diagAudioCtx.createAnalyser();
+      an.fftSize = 256;
+      src.connect(an);
+      const buf = new Uint8Array(an.fftSize);
+      const tick = () => {
+        if (!diagStream) return;
+        an.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const n = (buf[i] - 128) / 128;
+          sum += n * n;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        const pct = Math.min(100, Math.round(rms * 360));
+        const db = Math.max(-60, Math.round(20 * Math.log10(Math.max(rms, 0.001))));
+        if (meterFill) meterFill.style.width = `${pct}%`;
+        if (dbValEl) dbValEl.textContent = pct > 8 ? `🔊 ${db} dB (HEARD!)` : `${db} dB (Silent)`;
+        diagAnimId = requestAnimationFrame(tick);
+      };
+      diagAnimId = requestAnimationFrame(tick);
+    } catch (err) {
+      if (micNameEl) micNameEl.textContent = `Blocked or missing (${err.name}: ${err.message})`;
+      if (permTag) permTag.textContent = '❌ MIC BLOCKED';
+      if (dbValEl) dbValEl.textContent = 'No Mic Access';
     }
   }
 
@@ -1652,6 +1849,10 @@
       state.gameStealthMode = true;
       syncTopbarAndPanels();
       startListening();
+    } else if (recognition && recognition.lang !== 'en-US') {
+      // Restart seamlessly in en-US for English math number accuracy
+      try { recognition.stop(); } catch (_) {}
+      syncTopbarAndPanels();
     } else {
       syncTopbarAndPanels();
     }
@@ -2475,6 +2676,7 @@
     toggle: toggleWhisperPro,
     toggleForGame: toggleForGame,
     ensureListeningForGame: ensureListeningForGame,
+    openMicTest: openMicDiagnosticsModal,
     start: startListening,
     stop: stopListening,
     minimize: setMinimized,

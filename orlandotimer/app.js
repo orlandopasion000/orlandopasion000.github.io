@@ -5040,7 +5040,7 @@
   // Service Worker Registration (scoped strictly to /orlandotimer/ so root index.html is never affected)
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => {
-      const swPath = location.pathname.includes('/orlandotimer') ? '/orlandotimer/sw.js?v=30.2' : 'sw.js?v=30.2';
+      const swPath = location.pathname.includes('/orlandotimer') ? '/orlandotimer/sw.js?v=55' : 'sw.js?v=55';
       const swOpts = location.pathname.includes('/orlandotimer') ? { scope: '/orlandotimer/' } : {};
       navigator.serviceWorker.register(swPath, swOpts).then(reg => {
         try { reg.update(); } catch (e) {}
