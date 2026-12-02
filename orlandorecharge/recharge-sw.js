@@ -1,5 +1,5 @@
 /* OrlandoRecharge · Offline-First Service Worker (PWA Ready) */
-var CACHE_NAME = 'recharge-v101';
+var CACHE_NAME = 'recharge-v102';
 var ASSETS = [
   './',
   './index.html',
