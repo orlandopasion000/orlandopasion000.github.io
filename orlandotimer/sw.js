@@ -3,7 +3,7 @@
  * Enables ultra-fast offline caching & PWA installation
  */
 
-const CACHE_NAME = 'orlandotimer-v52';
+const CACHE_NAME = 'orlandotimer-v53';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',

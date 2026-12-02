@@ -7469,8 +7469,8 @@ body.zen-mode .standalone-subapp-dock {
   top: 0;
   left: 0;
   right: 0;
-  height: 44px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 4px 10px;
   background: linear-gradient(180deg, rgba(3, 7, 18, 0.94) 0%, rgba(3, 7, 18, 0.78) 100%);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -7478,25 +7478,42 @@ body.zen-mode .standalone-subapp-dock {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
   z-index: 20;
   pointer-events: auto;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
 }
 
 .qg-hud-left,
+.qg-hud-center,
 .qg-actions-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
-.qg-hud-center {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 1;
-  min-width: 0;
+@media (max-width: 1380px) {
+  .qg-voice-sim-input {
+    width: 82px !important;
+  }
+  .qg-voice-sim-input:focus {
+    width: 112px !important;
+  }
+  .qg-metric-badge {
+    padding: 2px 6px !important;
+    font-size: 10.5px !important;
+  }
+  .qg-hud-btn {
+    padding: 2px 7px !important;
+    font-size: 10.5px !important;
+  }
+  .qg-quest-badge {
+    padding: 2px 8px !important;
+    font-size: 11px !important;
+  }
 }
 
 .qg-compact-badge {
@@ -8748,4 +8765,637 @@ body.zen-mode .standalone-subapp-dock {
 .wispr-toast-notice.show {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* ==========================================================================
+   WISPR FLOW PRO ULTRA — UPGRADED TELEMETRY, FLOATING PILL, MEMOS, VAULT & GAME DOCK
+   ========================================================================== */
+.wispr-pro-tag {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  margin-left: 2px;
+}
+
+.wispr-vad-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+}
+
+.wispr-vad-badge .vad-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #64748b;
+  transition: all 0.2s ease;
+}
+
+.wispr-vad-badge.is-speaking {
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.14);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.35);
+}
+
+.wispr-vad-badge.is-speaking .vad-dot {
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+.wispr-telemetry-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+.wispr-metric-sep {
+  color: #475569;
+  font-size: 11px;
+}
+
+.wispr-metric-chip {
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.wispr-metric-chip.conf {
+  color: #34d399;
+}
+
+.btn-wispr-min {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-wispr-min:hover {
+  background: rgba(56, 189, 248, 0.24);
+  color: #ffffff;
+}
+
+.wispr-toggle-pill.is-highlighted {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+}
+
+button.wispr-vault-badge {
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+button.wispr-vault-badge:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+
+.wispr-speaker-pill {
+  background: rgba(168, 85, 247, 0.14);
+  border-color: rgba(168, 85, 247, 0.38);
+  color: #d8b4fe;
+  margin-left: auto;
+}
+
+.wispr-speaker-pill:hover {
+  background: rgba(168, 85, 247, 0.28);
+  color: #ffffff;
+}
+
+/* Stream Preview + Quick Test Bar */
+.wispr-stream-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wispr-stream-preview {
+  flex: 1 1 280px;
+}
+
+.interim-polished {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.wispr-quick-sim {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  padding: 3px 4px 3px 10px;
+  flex: 0 1 340px;
+  max-width: 100%;
+}
+
+.wispr-sim-input {
+  background: transparent;
+  border: none;
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 11.5px;
+  width: 245px;
+  max-width: 100%;
+  outline: none;
+}
+
+.wispr-sim-input::placeholder {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.wispr-sim-btn {
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  border: none;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.wispr-sim-btn:hover {
+  filter: brightness(1.15);
+  transform: scale(1.03);
+}
+
+/* Recorded Voice Memos Strip */
+.wispr-memos-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.wispr-memo-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.memo-badge {
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.memo-audio-el {
+  height: 28px;
+  flex: 1 1 200px;
+}
+
+.memo-dl-btn,
+.memo-del-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.memo-dl-btn:hover {
+  background: rgba(56, 189, 248, 0.25);
+}
+
+.memo-del-btn:hover {
+  background: rgba(239, 68, 68, 0.3);
+}
+
+/* Mic PTT Hint & AI Footer Actions */
+.wispr-mic-btn-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-wispr-mic.is-live {
+  background: rgba(244, 63, 94, 0.32);
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.65);
+  animation: recPulse 1.8s infinite ease-in-out;
+}
+
+.wispr-ptt-hint {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.wispr-ptt-hint kbd {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: #e2e8f0;
+  font-family: monospace;
+  font-size: 10px;
+}
+
+.wispr-ai-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wispr-act-ai {
+  background: rgba(99, 102, 241, 0.15);
+  border-color: rgba(129, 140, 248, 0.4);
+  color: #c7d2fe;
+}
+
+.wispr-act-ai:hover {
+  background: rgba(99, 102, 241, 0.32);
+  border-color: #818cf8;
+  color: #ffffff;
+}
+
+.wispr-act-save {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
+.wispr-act-save:hover {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: #34d399;
+  color: #ffffff;
+}
+
+/* Iconic Wispr Flow Pro Floating Mini Pill (Bottom Center) */
+.wispr-floating-pill {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(90px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(6, 10, 20, 0.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  border-radius: 9999px;
+  padding: 8px 14px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85), 0 0 24px rgba(244, 63, 94, 0.28);
+  max-width: min(92vw, 620px);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+}
+
+.wispr-floating-pill.is-visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.wfp-pill-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 18px;
+}
+
+.wfp-bar {
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #38bdf8 0%, #f43f5e 100%);
+  transition: height 0.08s ease;
+}
+
+.wfp-pill-text {
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 320px;
+}
+
+.wfp-pill-badge {
+  background: rgba(99, 102, 241, 0.22);
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  color: #a5b4fc;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  letter-spacing: 0.6px;
+}
+
+.wfp-pill-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  transition: all 0.18s ease;
+}
+
+.wfp-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.wfp-pill-off:hover {
+  background: rgba(239, 68, 68, 0.35);
+  border-color: #ef4444;
+}
+
+/* Tabbed Pro Library Modal (Dictionary, Snippets, Vault, AES-256 Security) */
+.wispr-library-dialog {
+  max-width: 600px;
+}
+
+.wispr-modal-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+}
+
+.wispr-mtab {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wispr-mtab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.wispr-mtab.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.28));
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.wispr-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wispr-snippet-form textarea {
+  flex: 1 1 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 8px 12px;
+  outline: none;
+  resize: vertical;
+}
+
+.wispr-snip-row .snip-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.snip-preview {
+  color: #94a3b8;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wispr-vault-top {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wispr-vault-search {
+  flex: 1 1 200px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #ffffff;
+  padding: 8px 12px;
+  font-size: 12px;
+  outline: none;
+}
+
+.wispr-vault-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.vault-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vault-item-main strong {
+  color: #f8fafc;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vault-item-main small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.vault-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vault-load-btn {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #7dd3fc;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vault-load-btn:hover {
+  background: rgba(56, 189, 248, 0.3);
+  color: #ffffff;
+}
+
+.wispr-empty-state {
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  padding: 20px 10px;
+}
+
+.wispr-security-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wispr-sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.wispr-sec-row strong {
+  display: block;
+  color: #f1f5f9;
+  font-size: 12.5px;
+}
+
+.wispr-sec-row small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.sec-status-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.sec-status-tag.is-enc {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+/* Quantum Divisor Game Zero-Overflow Floating Voice Dock */
+.qg-voice-floating-dock {
+  position: fixed;
+  top: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+  max-width: 92vw;
+}
+
+.qg-voice-floating-dock > * {
+  pointer-events: auto;
+}
+
+.qg-voice-live-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(6, 12, 24, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+.qg-mini-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+
+.qg-mini-wave i {
+  display: block;
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #34d399 0%, #38bdf8 100%);
+  transition: height 0.08s ease;
 }

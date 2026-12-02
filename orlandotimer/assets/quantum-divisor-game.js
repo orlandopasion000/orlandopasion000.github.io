@@ -717,7 +717,7 @@
     }
   };
 
-  // Normalizes accented speech, regional ESL pronunciations, and conversational math prefixes
+  // Normalizes accented speech, regional ESL pronunciations, Web Speech homophones & math prefixes
   function normalizeSpeechDiction(rawText) {
     if (!rawText) return '';
     let text = rawText.toLowerCase().trim();
@@ -726,20 +726,38 @@
     text = text.replace(/\b(?:the\s+)?(?:answer|result|solution|value|sagot)\s+(?:is|equals|to|\:|\=)?\s*/gi, ' ');
     text = text.replace(/\b(?:next\s+term|next\s+number|next\s+one|next|sunod)\s+(?:is|equals|\:|\=)?\s*/gi, ' next ');
     text = text.replace(/\b(?:it\s+is|it\'s|its|equal\s+to|equals|is)\s+/gi, ' ');
-    text = text.replace(/\b(?:find|locate|catch|point\s+to|show\s+me)\s+/gi, ' ');
+    text = text.replace(/\b(?:find|locate|point\s+to|show\s+me)\s+/gi, ' ');
+    text = text.replace(/\b(?:um+|uh+|ah+|hmm+)\b/gi, ' ');
 
-    // 2. Normalize ESL & regional English accent phonetics
-    // Thirty / Forty / Fifty / Sixty / Seventy / Eighty / Ninety
-    text = text.replace(/\b(?:dirty|tirty|terty|turty|dirti)\b/gi, 'thirty');
-    text = text.replace(/\b(?:porty|fourty|poti|potee|fawty)\b/gi, 'forty');
+    // 2. Web Speech API Multi-Word Homophones for ESL Accents (Critical for real microphones!)
+    text = text.replace(/\b(?:a\s+team|a\s+teen|hey\s+team|eating|haitian|eight\s+team)\b/gi, 'eighteen');
+    text = text.replace(/\b(?:for\s+teen|for\s+team|four\s+team|fortune|parting)\b/gi, 'fourteen');
+    text = text.replace(/\b(?:six\s+team|six\s+tin|six\s+thing|sick\s+teen|sex\s+teen)\b/gi, 'sixteen');
+    text = text.replace(/\b(?:four\s+tea|for\s+tea|for\s+the)\b/gi, 'forty');
+    text = text.replace(/\b(?:pip\s+tea|fifth\s+tea)\b/gi, 'fifty');
+    text = text.replace(/\b(?:six\s+tea|six\s+d|six\s+dee)\b/gi, 'sixty');
+    text = text.replace(/\b(?:seven\s+tea|seben\s+tea)\b/gi, 'seventy');
+    text = text.replace(/\b(?:eight\s+tea|a\s+tea|hey\s+tea)\b/gi, 'eighty');
+    text = text.replace(/\b(?:nine\s+tea|night\s+tea)\b/gi, 'ninety');
+
+    // Hundreds shorthand ("one oh eight" -> "one hundred eight", "a hundred and four" -> "one hundred four")
+    text = text.replace(/\b(?:one|1|wan)\s+(?:oh|o|zero)\s+(four|por|4)\b/gi, 'one hundred four');
+    text = text.replace(/\b(?:one|1|wan)\s+(?:oh|o|zero)\s+(eight|eyt|ate|8)\b/gi, 'one hundred eight');
+    text = text.replace(/\b(?:a|one|wan)\s+(?:hundred|handred|hundrid)\s+(?:and\s+)?/gi, 'one hundred ');
+    text = text.replace(/\b(?:hundred|handred)\s+and\s+/gi, 'one hundred ');
+    text = text.replace(/\b1\s+(17|20|30)\b/g, '1$1');
+
+    // 3. Normalize ESL & regional English accent phonetics
+    text = text.replace(/\b(?:dirty|turdy|birdie|tirty|terty|turty|dirti|thirty)\b/gi, 'thirty');
+    text = text.replace(/\b(?:porty|fourty|poti|potee|potty|party|fawty)\b/gi, 'forty');
     text = text.replace(/\b(?:pipty|piptee|fipti|fiptee)\b/gi, 'fifty');
     text = text.replace(/\b(?:siksti|sixti|sikste)\b/gi, 'sixty');
     text = text.replace(/\b(?:sebenti|seventi|sebenty|seventee)\b/gi, 'seventy');
-    text = text.replace(/\b(?:ayti|eyti|eyty|ayty|eiti|eightee)\b/gi, 'eighty');
+    text = text.replace(/\b(?:ayti|eyti|eyty|ayty|eiti|eightee|ady)\b/gi, 'eighty');
     text = text.replace(/\b(?:nainti|nineti|naynti|nintee)\b/gi, 'ninety');
 
     // Teens & Units
-    text = text.replace(/\b(?:twelv|twelf|twelb|twell|twel)\b/gi, 'twelve');
+    text = text.replace(/\b(?:twelv|twelf|twelb|twell|twel|telve|dwell|well)\b/gi, 'twelve');
     text = text.replace(/\b(?:dirteen|tirteen|tertin|durtin)\b/gi, 'thirteen');
     text = text.replace(/\b(?:porteen|fourtin|purtin|fortin)\b/gi, 'fourteen');
     text = text.replace(/\b(?:piptin|fiftin|pipteen)\b/gi, 'fifteen');
@@ -748,14 +766,174 @@
     text = text.replace(/\b(?:eytin|aytin|eightin|eitin)\b/gi, 'eighteen');
     text = text.replace(/\b(?:naintin|ninetin|nayntin)\b/gi, 'nineteen');
 
+    text = text.replace(/\b(?:wan)\b/gi, 'one');
+    text = text.replace(/\b(?:tu)\b/gi, 'two');
     text = text.replace(/\b(?:tree|tri|trii)\b/gi, 'three');
     text = text.replace(/\b(?:por|pore|fur)\b/gi, 'four');
     text = text.replace(/\b(?:payb|pive|faiv)\b/gi, 'five');
+    text = text.replace(/\b(?:siks|sicks|sex)\b/gi, 'six');
     text = text.replace(/\b(?:seben|sebin|sevn)\b/gi, 'seven');
     text = text.replace(/\b(?:eyt|ate|ayt)\b/gi, 'eight');
-    text = text.replace(/\b(?:handred|hundrid|wan\s+handred)\b/gi, 'hundred');
+    text = text.replace(/\b(?:handred|hundrid)\b/gi, 'hundred');
 
-    return text.trim();
+    // Contextual unit homophones right after tens/hundred ("forty to" -> "forty two", "twenty for" -> "twenty four", "sixty free" -> "sixty three")
+    text = text.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s+(?:to|too)\b/gi, '$1 two');
+    text = text.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s+for\b/gi, '$1 four');
+    text = text.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s+free\b/gi, '$1 three');
+    text = text.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s+won\b/gi, '$1 one');
+    text = text.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)\s+ate\b/gi, '$1 eight');
+
+    return text.replace(/\s{2,}/g, ' ').trim();
+  }
+
+  // Dynamic Compound English Number Parser (Handles any spoken 0-999 phrase cleanly!)
+  const EN_UNITS = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+    ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+    seventeen: 17, eighteen: 18, nineteen: 19
+  };
+  const EN_TENS = {
+    twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90
+  };
+
+  function parseSpokenEnglishNumber(normText) {
+    if (!normText) return null;
+    const tokens = normText.replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+    let current = 0;
+    let foundAny = false;
+    const foundNumbers = [];
+
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (tok === 'and') continue;
+
+      if (tok === 'hundred') {
+        current = (foundAny && current > 0 ? current : 1) * 100;
+        foundAny = true;
+      } else if (EN_TENS[tok] !== undefined) {
+        if (foundAny && current < 100 && current > 0) {
+          // Handle "one twenty" -> 120 or "one thirty" -> 130
+          if (current === 1) {
+            current = 100 + EN_TENS[tok];
+          } else {
+            foundNumbers.push(current);
+            current = EN_TENS[tok];
+          }
+        } else {
+          current += EN_TENS[tok];
+        }
+        foundAny = true;
+      } else if (EN_UNITS[tok] !== undefined) {
+        const u = EN_UNITS[tok];
+        if (foundAny && current === 1 && u >= 10) {
+          // Handle "one seventeen" -> 117
+          current = 100 + u;
+        } else if (foundAny && (current % 10 === 0) && u < 10) {
+          current += u;
+        } else if (foundAny) {
+          foundNumbers.push(current);
+          current = u;
+        } else {
+          current = u;
+        }
+        foundAny = true;
+      } else {
+        if (foundAny) {
+          foundNumbers.push(current);
+          current = 0;
+          foundAny = false;
+        }
+      }
+    }
+    if (foundAny) foundNumbers.push(current);
+    return foundNumbers.length > 0 ? foundNumbers : null;
+  }
+
+  // Acoustic Phonetic Signature + Levenshtein Fuzzy Scorer for Extreme Accent Resilience
+  const NUMBER_CANONICAL_WORDS = {
+    12: 'twelve', 14: 'fourteen', 16: 'sixteen', 18: 'eighteen',
+    21: 'twenty one', 24: 'twenty four', 26: 'twenty six', 27: 'twenty seven', 28: 'twenty eight',
+    30: 'thirty', 32: 'thirty two', 35: 'thirty five', 36: 'thirty six', 39: 'thirty nine',
+    40: 'forty', 42: 'forty two', 45: 'forty five', 48: 'forty eight', 49: 'forty nine',
+    52: 'fifty two', 54: 'fifty four', 56: 'fifty six',
+    60: 'sixty', 63: 'sixty three', 64: 'sixty four', 65: 'sixty five',
+    70: 'seventy', 72: 'seventy two', 78: 'seventy eight',
+    80: 'eighty', 81: 'eighty one', 84: 'eighty four',
+    90: 'ninety', 91: 'ninety one', 96: 'ninety six',
+    104: 'one hundred four', 108: 'one hundred eight', 117: 'one hundred seventeen',
+    120: 'one hundred twenty', 130: 'one hundred thirty'
+  };
+
+  function phoneticCode(str) {
+    return (str || '')
+      .toLowerCase()
+      .replace(/[^a-z]/g, '')
+      .replace(/ph/g, 'f')
+      .replace(/th/g, 't')
+      .replace(/[vw]/g, 'f')
+      .replace(/[bp]/g, 'p')
+      .replace(/[dt]/g, 't')
+      .replace(/[ckqg]/g, 'k')
+      .replace(/[sz]/g, 's')
+      .replace(/(.)\1+/g, '$1')
+      .replace(/[aeiouy]/g, '');
+  }
+
+  function levenshteinDist(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let cur = [i];
+      for (let j = 1; j <= b.length; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        cur[j] = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+      }
+      for (let j = 0; j <= b.length; j++) prev[j] = cur[j];
+    }
+    return prev[b.length];
+  }
+
+  function fuzzyMatchOnBoardSphere(normText) {
+    if (!normText || normText.length < 3) return null;
+    const spokenCode = phoneticCode(normText);
+    if (spokenCode.length < 2) return null;
+
+    // Prioritize questTarget first, then active divisor multiples on board
+    const candidates = [];
+    const qSphere = spheres.find(s => s.value === questTarget);
+    if (qSphere) candidates.push(qSphere);
+    spheres.forEach(s => {
+      if (s.value !== questTarget && s.value % currentDivisor === 0) candidates.push(s);
+    });
+
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (const s of candidates) {
+      const canonical = NUMBER_CANONICAL_WORDS[s.value];
+      if (!canonical) continue;
+      const targetCode = phoneticCode(canonical);
+      if (!targetCode) continue;
+
+      const dist = levenshteinDist(spokenCode, targetCode);
+      const maxLen = Math.max(spokenCode.length, targetCode.length);
+      const sim = 1 - dist / maxLen;
+      const bonus = s.value === questTarget ? 0.08 : 0;
+
+      if (sim + bonus >= 0.78 && sim + bonus > bestScore) {
+        bestScore = sim + bonus;
+        const spec = DIVISOR_TARGET_PHONETICS[s.value];
+        bestMatch = {
+          number: s.value,
+          label: spec ? spec.label : `${s.value} (${canonical.toUpperCase()})`,
+          isQuest: s.value === questTarget
+        };
+      }
+    }
+
+    return bestMatch;
   }
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -825,7 +1003,7 @@
     'isang daan': 100, 'daan': 100
   };
 
-  // 10x FASTER MULTI-TIER AUDITORY SPEECH PARSER
+  // 10x FASTER MULTI-TIER AUDITORY SPEECH PARSER (WITH COMPOUND NUMBER & PHONETIC FUZZY AI)
   function parseNumberFromSpeech(transcript) {
     if (!transcript) return null;
     const raw = transcript.trim();
@@ -838,14 +1016,16 @@
       for (const m of digitMatches) {
         const num = parseInt(m, 10);
         if (num === questTarget) {
-          return { number: questTarget, label: String(questTarget), isQuest: true };
+          const spec = DIVISOR_TARGET_PHONETICS[questTarget];
+          return { number: questTarget, label: spec ? spec.label : String(questTarget), isQuest: true };
         }
       }
       // 0B. Match another sphere currently on the cosmic canvas?
       for (const m of digitMatches) {
         const num = parseInt(m, 10);
         if (!isNaN(num) && spheres.some(s => s.value === num)) {
-          return { number: num, label: String(num), isQuest: num === questTarget };
+          const spec = DIVISOR_TARGET_PHONETICS[num];
+          return { number: num, label: spec ? spec.label : String(num), isQuest: num === questTarget };
         }
       }
     }
@@ -879,7 +1059,7 @@
     const cfg = GAME_CONFIGS[currentDivisor];
     if (cfg && cfg.targetMultiples) {
       for (const val of cfg.targetMultiples) {
-        if (val === questTarget) continue; // Already tested in step 1
+        if (val === questTarget) continue;
         const spec = DIVISOR_TARGET_PHONETICS[val];
         if (spec) {
           for (const pat of spec.patterns) {
@@ -891,7 +1071,22 @@
       }
     }
 
-    // 5. Global Phonetic Target Multiples (Across all divisors)
+    // 5. Dynamic Compound English Number Parser (Handles any 0-999 spoken phrase!)
+    const compoundNums = parseSpokenEnglishNumber(text);
+    if (compoundNums) {
+      if (compoundNums.includes(questTarget)) {
+        const spec = DIVISOR_TARGET_PHONETICS[questTarget];
+        return { number: questTarget, label: spec ? spec.label : String(questTarget), isQuest: true };
+      }
+      for (const n of compoundNums) {
+        if (spheres.some(s => s.value === n)) {
+          const spec = DIVISOR_TARGET_PHONETICS[n];
+          return { number: n, label: spec ? spec.label : String(n), isQuest: n === questTarget };
+        }
+      }
+    }
+
+    // 6. Global Phonetic Target Multiples (Across all divisors)
     for (const valStr in DIVISOR_TARGET_PHONETICS) {
       const val = Number(valStr);
       if (val === questTarget) continue;
@@ -903,7 +1098,7 @@
       }
     }
 
-    // 6. Comprehensive Word-to-Number Fallback (Handles non-multiples/distractors on board)
+    // 7. Comprehensive Word-to-Number Fallback (Tagalog + English distractors)
     const sortedWords = Object.keys(WORD_TO_NUMBER).sort((a, b) => b.length - a.length);
     for (const w of sortedWords) {
       const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]?");
@@ -914,29 +1109,119 @@
       }
     }
 
+    // 8. Acoustic Phonetic Fuzzy Matcher (Ultimate fallback for heavy regional accents!)
+    const fuzzy = fuzzyMatchOnBoardSphere(text);
+    if (fuzzy) return fuzzy;
+
     return null;
+  }
+
+  let lastAuditoryVal = null;
+  let lastAuditoryChimeAt = 0;
+
+  function handleInGameVoiceCommand(spokenText) {
+    const clean = (spokenText || '').trim().toLowerCase();
+    // Hands-free Catch of currently highlighted sphere!
+    if (/^(?:catch|catch it|absorb|absorb it|got it|yes|boom|grab|grab it)$/.test(clean)) {
+      const highlighted = spheres.find(s => s.auditoryHighlight > 0);
+      if (highlighted) {
+        targetedSphere = highlighted;
+        cursor.x = highlighted.x;
+        cursor.y = highlighted.y;
+        triggerRemoteAbsorption();
+        return true;
+      }
+    }
+    // Switch Divisor Level by Voice ("divisor 8", "switch to 12")
+    const switchMatch = clean.match(/^(?:switch to|divisor|level|game)\s+(6|7|8|9|12|13)$/);
+    if (switchMatch) {
+      const d = parseInt(switchMatch[1], 10);
+      if (GAME_CONFIGS[d] && d !== currentDivisor) {
+        launch(d);
+        return true;
+      }
+    }
+    // Toggle Wisdom Vision
+    if (/^(?:vision|wisdom vision|digit sum|parity)$/.test(clean)) {
+      cycleWisdomVision();
+      return true;
+    }
+    return false;
   }
 
   function handleSpokenTerm(spokenText) {
     if (!activeGame || gameCleared || gamePaused) return false;
+    if (!spokenText || !spokenText.trim()) return false;
+
+    // Check in-game hands-free commands first ("catch", "divisor 8", "vision")
+    if (handleInGameVoiceCommand(spokenText)) return true;
+
     const parsed = parseNumberFromSpeech(spokenText);
     if (!parsed) return false;
 
     const targetVal = parsed.number;
-    // Find sphere with this value on the current board
     const matched = spheres.find(s => s.value === targetVal);
     if (matched) {
       highlightAuditorySphere(matched, parsed.label || String(targetVal), parsed.isQuest);
       return true;
     }
 
-    // If spoken value matches questTarget, highlight questTarget
     if (targetVal === questTarget) {
       const qSphere = spheres.find(s => s.value === questTarget);
       if (qSphere) {
-        highlightAuditorySphere(qSphere, String(questTarget), true);
+        highlightAuditorySphere(qSphere, parsed.label || String(questTarget), true);
         return true;
       }
+    }
+
+    return false;
+  }
+
+  // N-BEST MULTI-HYPOTHESIS PROCESSOR (Receives ALL 5 Web Speech API alternatives simultaneously!)
+  function processVoiceCandidates(candidates) {
+    if (!activeGame || gameCleared || gamePaused) return false;
+    if (!Array.isArray(candidates) || candidates.length === 0) return false;
+
+    // Pass 0: Check hands-free catch / switch command on top hypothesis
+    if (handleInGameVoiceCommand(candidates[0].text)) return true;
+
+    // Build expanded snippets (full phrase + trailing 2-3 words for zero-latency mid-sentence lock)
+    const testStrings = [];
+    for (const c of candidates) {
+      if (!c || !c.text) continue;
+      const t = c.text.trim();
+      if (!t) continue;
+      testStrings.push(t);
+      const toks = t.split(/\s+/);
+      if (toks.length >= 2) testStrings.push(toks.slice(-2).join(' '));
+      if (toks.length >= 3) testStrings.push(toks.slice(-3).join(' '));
+    }
+
+    // Pass 1: Prioritize ANY hypothesis matching active questTarget!
+    let bestNonQuest = null;
+    for (const phrase of testStrings) {
+      const parsed = parseNumberFromSpeech(phrase);
+      if (!parsed) continue;
+      if (parsed.number === questTarget) {
+        const qSphere = spheres.find(s => s.value === questTarget);
+        if (qSphere) {
+          highlightAuditorySphere(qSphere, parsed.label || String(questTarget), true);
+          return true;
+        }
+      } else if (!bestNonQuest) {
+        const other = spheres.find(s => s.value === parsed.number);
+        if (other) bestNonQuest = { sphere: other, parsed };
+      }
+    }
+
+    // Pass 2: Highlight best non-quest sphere spoken
+    if (bestNonQuest) {
+      highlightAuditorySphere(
+        bestNonQuest.sphere,
+        bestNonQuest.parsed.label || String(bestNonQuest.parsed.number),
+        false
+      );
+      return true;
     }
 
     return false;
@@ -945,18 +1230,42 @@
   function highlightAuditorySphere(targetSphere, spokenLabel = '', isQuestTarget = false) {
     if (!targetSphere) return;
 
-    // Reset previous auditory highlights
-    spheres.forEach(s => { s.auditoryHighlight = 0; });
+    const now = performance.now();
+    const isSameSphere = (lastAuditoryVal === targetSphere.value && targetSphere.auditoryHighlight > 0);
+
+    // Reset previous auditory highlights on other spheres
+    spheres.forEach(s => {
+      if (s !== targetSphere) s.auditoryHighlight = 0;
+    });
 
     targetSphere.auditoryHighlight = 240; // 4 seconds of radiant acoustic beacon
     targetSphere.auditoryLabel = spokenLabel || String(targetSphere.value);
     targetSphere.isAuditoryQuestTarget = isQuestTarget || (targetSphere.value === questTarget);
 
-    // Play joyful auditory recognition chime
-    playAuditoryChime();
+    // Anti-spam chime cooldown: always chime on new sphere, throttle repeats for same sphere
+    if (!isSameSphere || (now - lastAuditoryChimeAt > 1400)) {
+      playAuditoryChime();
+      lastAuditoryChimeAt = now;
+    }
+    lastAuditoryVal = targetSphere.value;
 
-    // Show feedback banner in HUD
+    // Show floating zero-overflow feedback banner
     showVoiceFeedbackHUD(targetSphere.auditoryLabel, targetSphere.isAuditoryQuestTarget);
+  }
+
+  function updateLiveSubtitle(interimText) {
+    const subWrap = document.getElementById('qGameVoiceLiveSub');
+    const subText = document.getElementById('qGameVoiceLiveText');
+    if (!subWrap || !subText) return;
+    const isProListening = !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isListening);
+    if (!isProListening) {
+      subWrap.style.display = 'none';
+      return;
+    }
+    subWrap.style.display = 'inline-flex';
+    subText.textContent = interimText && interimText.trim()
+      ? `Hearing: "${interimText.trim().slice(-42)}"`
+      : 'Wispr Ultra Listening — Say the next term...';
   }
 
   let voiceFeedbackTimer = null;
@@ -981,7 +1290,7 @@
           fb.style.display = 'none';
           fb.classList.remove('pulse');
         }
-      }, 3500);
+      }, 3600);
     }
   }
 
@@ -1921,6 +2230,9 @@
     initSpheres();
     updateHUD();
     syncVoiceButton();
+    if (window.WhisperFlowPro && typeof window.WhisperFlowPro.syncPanels === 'function') {
+      window.WhisperFlowPro.syncPanels();
+    }
 
     const revModal = document.getElementById('qGameReviveModal');
     if (revModal) revModal.style.display = 'none';
@@ -1947,6 +2259,9 @@
     if (revModal) revModal.style.display = 'none';
     const vicModal = document.getElementById('qDivisorVictoryModal');
     if (vicModal) vicModal.style.display = 'none';
+    if (window.WhisperFlowPro && typeof window.WhisperFlowPro.syncPanels === 'function') {
+      window.WhisperFlowPro.syncPanels();
+    }
   }
 
   function resizeCanvas() {
@@ -2178,8 +2493,12 @@
     const voiceBtn = document.getElementById('qGameVoiceToggleBtn');
     if (voiceBtn) {
       voiceBtn.addEventListener('click', () => {
-        if (window.WhisperFlowPro && typeof window.WhisperFlowPro.toggle === 'function') {
-          window.WhisperFlowPro.toggle();
+        if (window.WhisperFlowPro) {
+          if (typeof window.WhisperFlowPro.toggleForGame === 'function') {
+            window.WhisperFlowPro.toggleForGame();
+          } else if (typeof window.WhisperFlowPro.toggle === 'function') {
+            window.WhisperFlowPro.toggle();
+          }
           syncVoiceButton();
         }
       });
@@ -2232,15 +2551,21 @@
     const btn = document.getElementById('qGameVoiceToggleBtn');
     if (!btn) return;
     const isProActive = !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isActive);
-    if (isProActive) {
+    const isListening = !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isListening);
+    if (isProActive && isListening) {
       btn.textContent = '🎙️ Voice: ON';
       btn.classList.add('active');
-      btn.setAttribute('title', 'Auditory Voice Active: Speak the next term to highlight it!');
+      btn.setAttribute('title', 'Wispr Flow Pro Ultra Active: Speak the next term to highlight it, or say "catch"!');
+    } else if (isProActive) {
+      btn.textContent = '🎙️ Voice: PAUSED';
+      btn.classList.remove('active');
+      btn.setAttribute('title', 'Click to resume Auditory Speech Recognition');
     } else {
       btn.textContent = '🎙️ Voice: OFF';
       btn.classList.remove('active');
-      btn.setAttribute('title', 'Click to activate Auditory Speech Recognition');
+      btn.setAttribute('title', 'Click to activate Wispr Flow Pro Ultra Auditory Recognition');
     }
+    updateLiveSubtitle('');
   }
 
   if (document.readyState === 'loading') {
@@ -2254,6 +2579,8 @@
     exit: exit,
     isActive: () => !!activeGame,
     processVoiceInput: handleSpokenTerm,
+    processVoiceCandidates: processVoiceCandidates,
+    updateLiveSubtitle: updateLiveSubtitle,
     highlightAuditorySphere: highlightAuditorySphere,
     syncVoiceButton: syncVoiceButton,
     getCurrentQuestTarget: () => questTarget,

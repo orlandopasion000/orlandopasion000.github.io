@@ -573,25 +573,30 @@
     </header>
 
     <!-- ════════════════════════════════════════════════════════════════════
-         WHISPER FLOW PRO STUDIO (EXECUTIVE MULTI-DICTION SPEECH & NOTETAKER)
+         WHISPER FLOW PRO STUDIO (ULTIMATE MULTI-DICTION AI VOICE RECOGNITION)
          ════════════════════════════════════════════════════════════════════ -->
     <div id="whisperFlowStudio" class="whisper-flow-studio" aria-hidden="true">
       <div class="wispr-studio-inner">
-        <!-- 1. Header Bar: Brand Pill, Live Dictation, Real-Time Waveform & Flow Counter -->
+        <!-- 1. Header Bar: Brand Pill, Live Dictation, Real-Time Waveform, Telemetry & Hide -->
         <div class="wispr-studio-header">
           <div class="wispr-brand-group">
             <div class="wispr-brand-pill">
               <span class="wispr-mic-icon">🎙️</span>
               <span class="wispr-brand-title">WISPR FLOW PRO</span>
+              <span class="wispr-pro-tag">ULTRA</span>
             </div>
             <div class="wispr-live-pill" id="wisprLivePill">
               <span class="rec-dot"></span>
-              <span>LIVE DICTATION · UNLIMITED WORDS</span>
+              <span>LIVE DICTATION · UNLIMITED FLOW</span>
+            </div>
+            <div class="wispr-vad-badge" id="wisprVadBadge" title="Real-Time Voice Activity & Microphone Signal Telemetry">
+              <span class="vad-dot"></span>
+              <span id="wisprVadLabel">MIC READY</span>
             </div>
           </div>
 
-          <!-- Real-Time Waveform Visualizer -->
-          <div class="wispr-waveform" id="wisprWaveform" title="Real-Time Audio Frequency Stream">
+          <!-- Real-Time 16-Bar Neon Spectrum Waveform Visualizer -->
+          <div class="wispr-waveform" id="wisprWaveform" title="Real-Time Studio DSP Audio Frequency Stream">
             <span class="wispr-bar"></span>
             <span class="wispr-bar"></span>
             <span class="wispr-bar"></span>
@@ -611,73 +616,93 @@
           </div>
 
           <div class="wispr-header-right">
-            <span class="wispr-metrics" id="wisprWordCount">0 words · Unlimited Flow</span>
-            <button type="button" class="btn-wispr-hide" id="btnHideWhisperStudio" title="Hide Studio (Ctrl+Shift+W)">✕ Hide</button>
+            <div class="wispr-telemetry-strip">
+              <span class="wispr-metrics" id="wisprWordCount">0 words</span>
+              <span class="wispr-metric-sep">·</span>
+              <span class="wispr-metric-chip" id="wisprWpmChip" title="Speaking Speed (Words Per Minute)">0 WPM</span>
+              <span class="wispr-metric-sep">·</span>
+              <span class="wispr-metric-chip conf" id="wisprConfChip" title="Multi-Hypothesis Recognition Confidence">99% AI</span>
+            </div>
+            <button type="button" class="btn-wispr-min" id="btnMinimizeWhisperStudio" title="Minimize to Floating Flow Pill (Keeps Listening!)">▬ Pill</button>
+            <button type="button" class="btn-wispr-hide" id="btnHideWhisperStudio" title="Turn Off & Hide Studio (Ctrl+Shift+W)">✕ Off</button>
           </div>
         </div>
 
-        <!-- 2. Formatting Style & Multi-Diction Selector Row -->
+        <!-- 2. Formatting Style & Universal Multi-Diction Selector Row -->
         <div class="wispr-controls-row">
           <div class="wispr-styles-group">
             <span class="wispr-row-label">Style:</span>
-            <button type="button" class="wispr-style-btn active" data-style="auto-polish" title="Clean filler words, capitalization and punctuation">✨ Auto-Polish</button>
-            <button type="button" class="wispr-style-btn" data-style="academic" title="DepEd and Academic formal memo wording">🎓 Academic / DepEd</button>
-            <button type="button" class="wispr-style-btn" data-style="action" title="Convert phrases to action item checkboxes">⚡ Action Task</button>
-            <button type="button" class="wispr-style-btn" data-style="raw" title="Verbatim transcription without alterations">💬 Raw</button>
+            <button type="button" class="wispr-style-btn active" data-style="auto-polish" title="AI Backtracking, filler cleanup, smart punctuation, times & numbers">✨ Auto-Polish</button>
+            <button type="button" class="wispr-style-btn" data-style="academic" title="DepEd & Academic formal memo wording, expanded contractions">🎓 Academic / DepEd</button>
+            <button type="button" class="wispr-style-btn" data-style="action" title="Convert speech into crisp checkbox action items">⚡ Action Task</button>
+            <button type="button" class="wispr-style-btn" data-style="bullets" title="Automatically structure speech into clean bullet lists">📋 Bullet List</button>
+            <button type="button" class="wispr-style-btn" data-style="raw" title="Pure verbatim transcription without alterations">💬 Raw</button>
           </div>
 
           <div class="wispr-diction-group">
             <label for="wisprDictionSelect" class="wispr-row-label">Diction:</label>
             <div class="wispr-select-wrap">
-              <select id="wisprDictionSelect" class="wispr-diction-select" title="Multi-Diction & Accent Recognition Engine">
-                <option value="en-US">🇺🇸 American (en-US)</option>
-                <option value="fil-PH">🇵🇭 Filipino / Taglish (fil-PH)</option>
+              <select id="wisprDictionSelect" class="wispr-diction-select" title="Universal Multi-Diction & Accent Recognition Engine (5-Best N-Hypothesis)">
+                <option value="auto">🌐 Universal Auto (All Accents)</option>
+                <option value="en-US">🇺🇸 American English (en-US)</option>
                 <option value="en-PH">🇵🇭 Philippine English (en-PH)</option>
-                <option value="en-GB">🇬🇧 British (en-GB)</option>
-                <option value="auto">🌐 Multi-Lingual Auto</option>
+                <option value="fil-PH">🇵🇭 Filipino / Taglish (fil-PH)</option>
+                <option value="en-GB">🇬🇧 British English (en-GB)</option>
+                <option value="en-AU">🇦🇺 Australian English (en-AU)</option>
+                <option value="en-IN">🇮🇳 Indian English (en-IN)</option>
+                <option value="en-SG">🇸🇬 Singapore English (en-SG)</option>
+                <option value="en-CA">🇨🇦 Canadian English (en-CA)</option>
+                <option value="es-ES">🇪🇸 Spanish (es-ES)</option>
               </select>
             </div>
           </div>
         </div>
 
-        <!-- 3. Pro Toggles (Command Mode, Auto-Add, Voice Memo, Teach Word) -->
+        <!-- 3. Pro Capabilities Row (Commands, Auto-Add, Whisper Mode, Voice Memo, Library, Vault) -->
         <div class="wispr-toggles-row">
-          <button type="button" class="wispr-toggle-pill" id="btnWisprToggleCmd" title="Execute voice commands for timer and arcade">
+          <button type="button" class="wispr-toggle-pill" id="btnWisprToggleCmd" title="Execute 20+ voice commands for timer, arcade, and notes">
             🗣️ Command Mode: <span class="pill-on">ON</span>
           </button>
-          <button type="button" class="wispr-toggle-pill" id="btnWisprToggleAuto" title="Automatically append finished sentences to note">
-            ⚡ Auto-Add: <span class="pill-on">ON</span>
+          <button type="button" class="wispr-toggle-pill" id="btnWisprToggleAuto" title="Automatically flow polished sentences into notepad or focused inputs">
+            ⚡ Auto-Flow: <span class="pill-on">ON</span>
           </button>
-          <button type="button" class="wispr-toggle-pill" id="btnWisprToggleMemo" title="Record raw voice audio memo">
+          <button type="button" class="wispr-toggle-pill" id="btnWisprToggleWhisper" title="Quiet Voice Gain Boost & Soft Limiter for libraries or quiet rooms">
+            🤫 Whisper Mode: <span class="pill-off">OFF</span>
+          </button>
+          <button type="button" class="wispr-toggle-pill" id="btnWisprToggleMemo" title="Record live studio audio memos with instant playback & download">
             🔊 Voice Memo: <span class="pill-off">OFF</span>
           </button>
-          <button type="button" class="wispr-toggle-pill" id="btnWisprTeachWord" title="Teach custom acronyms, teacher names, or phonetic replacements">
-            📑 + Teach Word (15)
+          <button type="button" class="wispr-toggle-pill" id="btnWisprTeachWord" title="Open Pro Library: Personal Dictionary, Voice Snippets, Meetings & Security">
+            📑 Library &amp; Snippets (15)
           </button>
-          <span class="wispr-vault-badge" title="Local Private Encrypted Storage">🔒 AES-256 Vault: Private &amp; Local</span>
+          <button type="button" class="wispr-vault-badge" id="btnWisprVaultOpen" title="Open Unlimited Meeting Vault & AES-256-GCM Privacy Security">
+            🔒 AES-256 Vault · <span id="wisprVaultCount">0</span> Saved
+          </button>
         </div>
 
-        <!-- 4. Voice Commands Hints Banner -->
+        <!-- 4. Intelligent Voice Commands & Backtracking Hint Banner -->
         <div class="wispr-cmd-hint-banner" id="wisprCmdHint">
-          💡 Voice Commands: Say <em>"timer 25m"</em>, <em>"start timer"</em>, <em>"pause"</em>, <em>"game 6"</em>, <em>"fullscreen"</em>, <em>"supernova"</em>...
+          💡 <strong>Pro AI Active:</strong> Auto-corrects mid-sentence (<em>"wait actually..."</em>, <em>"scratch that"</em>) · Commands: <em>"timer 25m"</em>, <em>"start"</em>, <em>"pause"</em>, <em>"game 6"</em>, <em>"summarize"</em>, <em>"my signature"</em>
         </div>
 
-        <!-- 5. 10 Voice Commands Quick Chips -->
+        <!-- 5. Voice Commands Quick Chips -->
         <div class="wispr-cmd-chips-row">
-          <span class="wispr-cmd-chips-title">⚡ 10 VOICE COMMANDS:</span>
-          <button type="button" class="wispr-cmd-chip" data-cmd="start timer" title="Start timer">⏱️ Timers</button>
-          <button type="button" class="wispr-cmd-chip" data-cmd="game 6" title="Launch Divisor 6 Arcade">🎯 Divisor 6</button>
-          <button type="button" class="wispr-cmd-chip" data-cmd="game 8" title="Launch Divisor 8 Arcade">☄️ Divisor 8</button>
+          <span class="wispr-cmd-chips-title">⚡ VOICE COMMANDS:</span>
+          <button type="button" class="wispr-cmd-chip" data-cmd="start timer" title="Start timer">⏱️ Start</button>
+          <button type="button" class="wispr-cmd-chip" data-cmd="pause timer" title="Pause timer">⏸️ Pause</button>
+          <button type="button" class="wispr-cmd-chip" data-cmd="timer 25 minutes" title="Set & start 25m timer">🍅 25m</button>
+          <button type="button" class="wispr-cmd-chip" data-cmd="game 6" title="Launch Divisor 6 Arcade">🎯 Game 6</button>
+          <button type="button" class="wispr-cmd-chip" data-cmd="game 8" title="Launch Divisor 8 Arcade">☄️ Game 8</button>
           <button type="button" class="wispr-cmd-chip" data-cmd="supernova" title="Erupt Supernova Shockwave">💥 Supernova</button>
           <button type="button" class="wispr-cmd-chip" data-cmd="breathing" title="Start Resonance Breathing">🧘 Breathing</button>
           <button type="button" class="wispr-cmd-chip" data-cmd="fullscreen" title="Toggle Fullscreen">⛶ Fullscreen</button>
           <button type="button" class="wispr-cmd-chip" data-cmd="search" title="Open Spotlight Command Palette">🔍 Search</button>
-          <button type="button" class="wispr-cmd-chip" data-cmd="sound" title="Toggle sound">🔊 Sound</button>
-          <button type="button" class="wispr-cmd-chip" data-cmd="reset timer" title="Reset timer">🔄 Reset</button>
-          <button type="button" class="wispr-cmd-chip" data-cmd="meeting note" title="Add meeting note timestamp">📑 Sticky Note</button>
+          <button type="button" class="wispr-cmd-chip" data-cmd="sound" title="Toggle Mechanical Watch Tick Sound">🔊 Sound</button>
+          <button type="button" class="wispr-cmd-chip" data-cmd="zen mode" title="Toggle Zen Immersion Mode">🌌 Zen</button>
+          <button type="button" class="wispr-cmd-chip" data-cmd="meeting note" title="Insert timestamped meeting pin">📑 Pin Note</button>
         </div>
 
-        <!-- 6. Quick Task Templates -->
+        <!-- 6. Quick Task Templates & Speaker Tags -->
         <div class="wispr-tpl-row">
           <span class="wispr-tpl-label">Quick task:</span>
           <button type="button" class="wispr-tpl-pill" data-tpl="print">Print</button>
@@ -688,40 +713,77 @@
           <button type="button" class="wispr-tpl-pill" data-tpl="st">ST</button>
           <button type="button" class="wispr-tpl-pill" data-tpl="exam">Exam</button>
           <button type="button" class="wispr-tpl-pill" data-tpl="meeting">Meeting</button>
-          <button type="button" class="wispr-tpl-pill" data-tpl="custom">+ Template</button>
+          <button type="button" class="wispr-tpl-pill wispr-speaker-pill" id="btnWisprSpeakerTag" title="Insert timestamped Speaker Tag (cycles Teacher / Student / Speaker)">👤 + Speaker</button>
         </div>
 
-        <!-- 7. Smart Dictation Workspace & Pro Notepad -->
+        <!-- 7. Smart Dictation Workspace, Live N-Best Stream & Pro Notepad -->
         <div class="wispr-workspace">
-          <!-- Real-Time Interim Stream Preview -->
-          <div class="wispr-stream-preview" id="wisprLiveStream">
-            <span class="interim-idle">Listening continuously (Unlimited Flow)...</span>
+          <!-- Real-Time Interim Stream Preview + Quick Test Bar -->
+          <div class="wispr-stream-bar">
+            <div class="wispr-stream-preview" id="wisprLiveStream">
+              <span class="interim-idle">Listening continuously with 5-Hypothesis AI Fusion (Unlimited Flow)...</span>
+            </div>
+            <div class="wispr-quick-sim" title="Test AI polishing, backtracking, snippets, or voice commands instantly">
+              <input type="text" id="wisprSimInput" class="wispr-sim-input" placeholder='Test voice (e.g. "um timer 5m" or "Monday wait actually Tuesday")...'>
+              <button type="button" id="btnWisprSimRun" class="wispr-sim-btn">⚡ Run</button>
+            </div>
           </div>
 
           <!-- Smart Notepad Area -->
           <div class="wispr-notepad-wrap">
-            <textarea id="wisprNotePad" class="wispr-notepad" placeholder="Whisper Flow Pro Smart Notepad — Dictate speeches, meeting minutes, lesson plans, or questions..."></textarea>
+            <textarea id="wisprNotePad" class="wispr-notepad" placeholder="Wispr Flow Pro Ultra Smart Notepad — Speak naturally! Self-corrects ('wait actually...'), expands voice snippets ('my signature'), formats lists, and executes 20+ horology commands..."></textarea>
           </div>
+
+          <!-- Recorded Voice Memos Strip (Visible when memos recorded) -->
+          <div class="wispr-memos-strip" id="wisprMemosStrip" style="display:none;"></div>
 
           <!-- Studio Footer Controls -->
           <div class="wispr-workspace-footer">
             <div class="wispr-mic-btn-wrap">
-              <button type="button" class="btn-wispr-mic" id="btnWisprMicToggle" title="Toggle Dictation Mic">
+              <button type="button" class="btn-wispr-mic" id="btnWisprMicToggle" title="Click to Pause/Resume · Hold Alt+Space for Push-to-Talk">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                   <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                   <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
                 </svg>
               </button>
+              <span class="wispr-ptt-hint" title="Hold Alt+Space anytime to push-to-talk">Hold <kbd>Alt+Space</kbd> PTT</span>
             </div>
+
+            <div class="wispr-ai-actions">
+              <button type="button" class="wispr-act-btn wispr-act-ai" id="btnWisprPolishAll" title="Re-polish entire note with AI Backtracking, Dictionary & active Style">✨ Polish All</button>
+              <button type="button" class="wispr-act-btn wispr-act-ai" id="btnWisprSummarize" title="Generate Executive Summary & Action Checklist from current note">🧠 Summarize</button>
+              <button type="button" class="wispr-act-btn" id="btnWisprUndo" title="Undo last dictated phrase (or say 'scratch that')">↩️ Undo</button>
+              <button type="button" class="wispr-act-btn wispr-act-save" id="btnWisprSaveVault" title="Save session to Unlimited Meeting Vault">💾 Save Session</button>
+            </div>
+
             <div class="wispr-footer-actions">
               <button type="button" class="wispr-act-btn" id="btnWisprCopy" title="Copy to clipboard">📋 Copy</button>
-              <button type="button" class="wispr-act-btn" id="btnWisprExportMd" title="Export as Markdown .md file">📥 Export .MD</button>
-              <button type="button" class="wispr-act-btn" id="btnWisprExportTxt" title="Export as Plain Text .txt file">📄 Export .TXT</button>
+              <button type="button" class="wispr-act-btn" id="btnWisprExportMd" title="Export as Markdown .md file">📥 .MD</button>
+              <button type="button" class="wispr-act-btn" id="btnWisprExportTxt" title="Export as Plain Text .txt file">📄 .TXT</button>
               <button type="button" class="wispr-act-btn wispr-act-clear" id="btnWisprClear" title="Clear notes">🗑️ Clear</button>
             </div>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Iconic Wispr Flow Pro Floating Mini Pill (Visible when ON & Studio Minimized) -->
+    <div id="wisprFloatingPill" class="wispr-floating-pill" aria-hidden="true">
+      <div class="wfp-pill-wave" id="wisprMiniWaveform">
+        <span class="wfp-bar"></span>
+        <span class="wfp-bar"></span>
+        <span class="wfp-bar"></span>
+        <span class="wfp-bar"></span>
+        <span class="wfp-bar"></span>
+        <span class="wfp-bar"></span>
+        <span class="wfp-bar"></span>
+        <span class="wfp-bar"></span>
+      </div>
+      <span class="wfp-pill-text" id="wisprMiniTranscript">Wispr Flow Pro · Listening...</span>
+      <span class="wfp-pill-badge" id="wisprMiniModeBadge">FLOW</span>
+      <button type="button" class="wfp-pill-btn" id="btnWfpMiniPause" title="Pause/Resume Mic">⏸️</button>
+      <button type="button" class="wfp-pill-btn" id="btnWfpMiniExpand" title="Open Full Wispr Flow Pro Studio">🎛️</button>
+      <button type="button" class="wfp-pill-btn wfp-pill-off" id="btnWfpMiniOff" title="Turn Off Whisper Flow Pro">✕</button>
     </div>
 
     <!-- MIDDLE SECTION: VERY BIG TIMER APP WITH THREE TABS -->
@@ -1482,22 +1544,16 @@
           <span class="qg-shield-icon active" id="qShield2">🛡️</span>
           <span class="qg-shield-icon active" id="qShield3">🛡️</span>
         </div>
-        <!-- Auditory Voice Recognition Feedback Banner -->
-        <div class="qg-voice-feedback-pill" id="qGameVoiceFeedback" style="display:none;" title="Auditory Voice Speech Recognized">
-          <span class="voice-mic-icon">🎙️</span>
-          <span id="qGameVoiceFeedbackText">Heard: "12" ➔ Highlighted!</span>
-          <button type="button" class="qg-voice-absorb-btn" id="btnVoiceAbsorb" title="Click to catch highlighted number">⚡ Catch</button>
-        </div>
         <!-- Auditory Voice Speech Sim & Input (For Speaking Practice, Accessibility & Verification) -->
         <div class="qg-voice-sim-box" id="qGameVoiceSimBox" title="Speak or type next term to highlight">
-          <input type="text" id="qGameVoiceSimInput" class="qg-voice-sim-input" placeholder="Say next term (12, labing-walo)..." aria-label="Spoken Term Input">
+          <input type="text" id="qGameVoiceSimInput" class="qg-voice-sim-input" placeholder="Say next term (12, thirty, 48)..." aria-label="Spoken Term Input">
           <button type="button" class="qg-voice-sim-btn" id="btnSimulateVoice" title="Simulate speaking term">🗣️ Speak</button>
         </div>
       </div>
 
       <!-- Right: Compact Metrics & Action Buttons -->
       <div class="qg-actions-right">
-        <button type="button" class="qg-hud-btn qg-voice-toggle-btn" id="qGameVoiceToggleBtn" title="Toggle Auditory Speech Recognition (Speak the next term to highlight it!)">🎙️ Voice: OFF</button>
+        <button type="button" class="qg-hud-btn qg-voice-toggle-btn" id="qGameVoiceToggleBtn" title="Toggle Wispr Flow Pro Ultra Auditory Speech Recognition (Speak the next term to highlight it!)">🎙️ Voice: OFF</button>
         <div class="qg-metric-badge" title="Current Score">
           <span>Score:</span> <strong id="qGameScoreVal">0</strong>
         </div>
@@ -1513,6 +1569,21 @@
         <button type="button" class="qg-hud-btn qg-btn-close" id="qGameCloseBtn" title="Exit Game (Esc)">✕</button>
       </div>
     </header>
+
+    <!-- Floating Zero-Overflow Auditory Voice HUD Dock (Below Top Bar) -->
+    <div class="qg-voice-floating-dock" id="qGameVoiceDock">
+      <div class="qg-voice-live-sub" id="qGameVoiceLiveSub" style="display:none;">
+        <span class="qg-mini-wave" id="qGameMiniWave">
+          <i></i><i></i><i></i><i></i><i></i>
+        </span>
+        <span id="qGameVoiceLiveText">Wispr Ultra Listening — Say the next term...</span>
+      </div>
+      <div class="qg-voice-feedback-pill" id="qGameVoiceFeedback" style="display:none;" title="Auditory Voice Speech Recognized">
+        <span class="voice-mic-icon">🎙️</span>
+        <span id="qGameVoiceFeedbackText">Heard: "12" ➔ Highlighted!</span>
+        <button type="button" class="qg-voice-absorb-btn" id="btnVoiceAbsorb" title="Click (or say 'catch') to absorb highlighted number">⚡ Catch</button>
+      </div>
+    </div>
 
     <!-- Educational Remainder Toast Alert (Feature 4) -->
     <div class="qg-remainder-toast" id="qGameRemainderToast" style="display:none;" role="alert">
@@ -1618,8 +1689,8 @@
   <script src="assets/relative-time.js"></script>
   <script src="assets/qrcode.min.js"></script>
   <script src="app.js?v=31.0"></script>
-  <script src="assets/quantum-divisor-game.js?v=9.0"></script>
-  <script src="assets/whisper-flow-pro.js?v=1.0"></script>
+  <script src="assets/quantum-divisor-game.js?v=10.0"></script>
+  <script src="assets/whisper-flow-pro.js?v=2.0"></script>
 
 </body>
 </html>
