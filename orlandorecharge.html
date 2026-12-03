@@ -5902,7 +5902,8 @@ var current=null,onDone=null,mode=null;
 
 function target(){return muted?0:volume}
 function initAudio(){
-  if(ac||!AC)return;
+  if(ac && ac.state !== "closed")return ac;
+  if(!AC)return null;
   try{
     ac=new AC({latencyHint:"interactive"});
     master=ac.createGain();
@@ -5917,13 +5918,14 @@ function initAudio(){
     master.connect(audioAnalyser);
     audioAnalyser.connect(ac.destination);
 
-    initAmbientEngine();
     if(ac.state==="suspended"){
       ac.resume().catch(function(){});
     }
   }catch(e){}
   updateAudioBadge();
+  return ac;
 }
+window.getSharedAudioContext=function(){return initAudio();};
 
 /* ── ENGRAVED SONG CHOREOGRAPHY PROFILES (10 Specific Tracks) ── */
 var SONG_CHOREOGRAPHY = {
@@ -6167,15 +6169,29 @@ function getAudioBeatTelemetry(){
 
   return _audioTelemetryCache;
 }
+var _audioPrimed=false;
+function primeAudioHardware(){
+  if(_audioPrimed||!ac||ac.state!=="running")return;
+  try{
+    var b=ac.createBuffer(1,1,ac.sampleRate);
+    var s=ac.createBufferSource();
+    s.buffer=b;
+    s.connect(ac.destination);
+    s.start(0);
+    _audioPrimed=true;
+  }catch(e){}
+}
 function unlock(){
   initAudio();
   if(ac&&ac.state!=="running"){
     ac.resume().then(function(){
+      primeAudioHardware();
       updateAudioBadge();
       prepare();
       if(armed) startAudioKeepAlive();
     }).catch(function(){});
   }else{
+    primeAudioHardware();
     updateAudioBadge();
     prepare();
     if(armed) startAudioKeepAlive();
@@ -6285,11 +6301,13 @@ function stopSong(){
   stopAllAudio();
 }
 
-/* ───────── SONG PLAYER ENGINE (On-Demand Lazy Load: Zero Startup Network Congestion or ERR_CACHE_OPERATION_NOT_SUPPORTED) ───────── */
+/* ───────── SONG PLAYER ENGINE (Zero-Latency RAM Pre-Decode + Multi-Tier Cache) ───────── */
+var VICTORY_SONG_IDX = 3; // "OKAY!" by Forrest Frank
+
 function getSongAudioElement(song){
   if(!songAudioCache[song.file]){
     var el = new Audio();
-    el.preload = "none";
+    el.preload = "auto";
     el.src = song.file;
     songAudioCache[song.file] = el;
   }
@@ -6298,6 +6316,7 @@ function getSongAudioElement(song){
 
 var loading={};
 function fetchSongBuffer(i){
+  if(raw[i]) return Promise.resolve(raw[i]);
   if(loading[i]) return loading[i];
   var s = SONGS[i];
   if(!s) return Promise.reject(new Error("invalid song"));
@@ -6309,7 +6328,9 @@ function fetchSongBuffer(i){
 }
 function idx(song){return SONGS.indexOf(song)}
 function decode(i){
-  if(bufs[i])return bufs[i];
+  if(i < 0 || i >= SONGS.length) return Promise.reject(new Error("invalid index"));
+  if(ready[i]) return Promise.resolve(ready[i]);
+  if(bufs[i]) return bufs[i];
   initAudio();
   var pr=fetchSongBuffer(i).then(function(){
     if(!raw[i]||!ac)throw new Error("not loaded");
@@ -6319,15 +6340,58 @@ function decode(i){
   pr.then(function(buf){if(bufs[i]===pr)ready[i]=buf}).catch(function(){if(bufs[i]===pr)delete bufs[i]});
   return pr;
 }
-function prepare(){
-  if(!ac || ac.state !== "running") return;
-  var targetSong = current || queued;
-  if (targetSong) {
-    var ti = idx(targetSong);
-    if (ti >= 0 && !ready[ti] && !bufs[ti]) {
+function warmSongIndices(indices){
+  indices.forEach(function(ti){
+    if(typeof ti === "number" && ti >= 0 && ti < SONGS.length && !ready[ti] && !bufs[ti]){
       decode(ti).catch(function(){});
     }
+  });
+}
+function preloadPrioritySongs(){
+  var targets=[];
+  var curSong = current || queued;
+  if(curSong) targets.push(idx(curSong));
+  targets.push(VICTORY_SONG_IDX);
+  try { targets.push(peekIdx()); } catch(e){}
+  warmSongIndices(targets);
+  window._orAudioDebug = function(){
+    return {
+      acState: ac ? ac.state : "none",
+      readyCount: Object.keys(ready).length,
+      readyIndices: Object.keys(ready).map(Number),
+      readyVictory: !!ready[VICTORY_SONG_IDX],
+      queuedIdx: queued ? idx(queued) : -1,
+      readyQueued: !!(queued && ready[idx(queued)]),
+      currentIdx: current ? idx(current) : -1,
+      curSrcActive: !!curSrc,
+      fallbackActive: !!(fallback && !fallback.paused)
+    };
+  };
+}
+var _bgWarmStarted=false;
+function warmAllSongsBackground(){
+  if(_bgWarmStarted) return;
+  _bgWarmStarted=true;
+  var cursor=0;
+  function pump(){
+    var batch=[];
+    while(cursor < SONGS.length && batch.length < 2){
+      if(!ready[cursor] && !bufs[cursor]) batch.push(cursor);
+      cursor++;
+    }
+    if(!batch.length) return;
+    Promise.all(batch.map(function(i){ return decode(i).catch(function(){}); })).then(function(){
+      if(cursor < SONGS.length) setTimeout(pump, 180);
+    });
   }
+  setTimeout(pump, 250);
+}
+window.warmGameAudio = function(){
+  initAudio();
+  preloadPrioritySongs();
+};
+function prepare(){
+  preloadPrioritySongs();
 }
 function startBuf(buf){
   if(alarmWatchdogTimer){
@@ -6337,10 +6401,10 @@ function startBuf(buf){
   stopSyntheticChime();
   hideOvUnmuteBanner();
 
-  var src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+.005,d=buf.duration;
+  var src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+.001,d=buf.duration;
   src.buffer=buf;src.connect(g);g.connect(master);
   g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(1,t+.04);
+  g.gain.linearRampToValueAtTime(1,t+.015);
   g.gain.setValueAtTime(1,Math.max(t+.05,t+d-1.5));
   g.gain.linearRampToValueAtTime(0,t+d);
   src.onended=function(){if(src===curSrc)finished()};
@@ -6401,21 +6465,75 @@ function playSong(song,done,m){
   stopAllAudio();
   var token = ++audioPlayToken;
   current=song;onDone=done||null;mode=m||"test";
-  unlock();
-  if(ac&&ac.state==="suspended"){
-    ac.resume().catch(function(){});
-  }
-  // Temporarily mute keep-alive audio while music is playing to prevent iOS thread congestion
+  initAudio();
+  // Temporarily pause keep-alive audio while music is playing to prevent iOS thread congestion
   if(keepAliveAudio){
     try { keepAliveAudio.pause(); } catch(e){}
   }
   var i=idx(song);
-  if(ac&&ac.state==="running"&&ready[i]){
-    startBuf(ready[i]);
+  if(ac && ready[i]){
+    if(ac.state==="running"){
+      primeAudioHardware();
+      startBuf(ready[i]);
+    } else {
+      var settledA=false;
+      var fbTimerA=setTimeout(function(){
+        if(!settledA && audioPlayToken===token && !curSrc && current===song){
+          settledA=true;
+          startFallback(song, token);
+        }
+      }, 220);
+      ac.resume().then(function(){
+        if(settledA || audioPlayToken!==token || current!==song) return;
+        clearTimeout(fbTimerA);
+        settledA=true;
+        primeAudioHardware();
+        startBuf(ready[i]);
+        updateAudioBadge();
+        prepare();
+        if(armed) startAudioKeepAlive();
+      }).catch(function(){
+        if(!settledA && audioPlayToken===token && current===song){
+          clearTimeout(fbTimerA);
+          settledA=true;
+          startFallback(song, token);
+        }
+      });
+    }
+  } else if(ac && (raw[i] || loading[i] || bufs[i])){
+    if(ac.state==="suspended") ac.resume().catch(function(){});
+    var settledB=false;
+    var fbTimerB=setTimeout(function(){
+      if(!settledB && audioPlayToken===token && !curSrc && current===song){
+        settledB=true;
+        startFallback(song, token);
+      }
+    }, 350);
+    decode(i).then(function(buf){
+      if(settledB || audioPlayToken!==token || current!==song) return;
+      var startWhenRunning=function(){
+        if(settledB || audioPlayToken!==token || current!==song) return;
+        clearTimeout(fbTimerB);
+        settledB=true;
+        primeAudioHardware();
+        startBuf(buf);
+      };
+      if(ac.state==="running") startWhenRunning();
+      else ac.resume().then(startWhenRunning).catch(function(){});
+    }).catch(function(){
+      if(!settledB && audioPlayToken===token && current===song){
+        clearTimeout(fbTimerB);
+        settledB=true;
+        startFallback(song, token);
+      }
+    });
   } else {
+    unlock();
     startFallback(song, token);
+    if(i >= 0) decode(i).catch(function(){});
   }
   showSong();
+  warmSongIndices([VICTORY_SONG_IDX, (function(){try{return peekIdx();}catch(e){return -1;}})()]);
 }
 function finished(){
   var cb=onDone;curSrc=curFade=null;current=null;onDone=null;mode=null;showSong();
@@ -8456,10 +8574,7 @@ function startAudioKeepAlive() {
     if (current || ringing !== -1) return;
 
     // 1. Web Audio Engine Keep-Alive with continuous non-zero sub-audible oscillator (15 Hz)
-    if (!ac && (window.AudioContext || window.webkitAudioContext)) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      ac = new AC({ latencyHint: "interactive" });
-    }
+    initAudio();
     if (ac) {
       if (ac.state === 'suspended') {
         ac.resume().catch(function(){});
@@ -9141,6 +9256,8 @@ try { queued = nextSong(); } catch(e){}
 try { renderList(); } catch(e){}
 try { showVol(); } catch(e){}
 try { showSong(); } catch(e){}
+try { preloadPrioritySongs(); } catch(e){}
+try { warmAllSongsBackground(); } catch(e){}
 try { setStatus(); } catch(e){}
 try { updatePresetSelectorUI(); } catch(e){}
 try { updatePresetDaysBadge(); } catch(e){}
@@ -13455,7 +13572,9 @@ try { checkUrlHashRoutine(); } catch(e){}
   window.syncGameMusicBtn = syncGameMusicBtn;
 
   function initAudioCtx() {
-    if (typeof ac !== "undefined" && ac && ac.state !== "closed") {
+    if (typeof window.getSharedAudioContext === "function") {
+      audioCtx = window.getSharedAudioContext();
+    } else if (typeof ac !== "undefined" && ac && ac.state !== "closed") {
       audioCtx = ac;
     } else if (!audioCtx) {
       try {
@@ -13549,9 +13668,16 @@ try { checkUrlHashRoutine(); } catch(e){}
   }
 
   function playVictorySoundtrack() {
+    // 1. Trigger Synchronized Celebratory Song FIRST (stopAllAudio inside playSong clears prior sound cleanly)
+    try {
+      if (typeof playSong === "function" && typeof SONGS !== "undefined" && SONGS.length > 3) {
+        playSong(SONGS[3], null, "test"); // "OKAY!" by Forrest Frank
+      }
+    } catch(e){}
+
+    // 2. Layer Deep Sub-bass Shockwave Impact Boom & Celestial Fanfare on the shared running AudioContext
     initAudioCtx();
     if (audioCtx) {
-      // 1. Deep Sub-bass Shockwave Impact Boom
       try {
         var boom = audioCtx.createOscillator();
         var boomG = audioCtx.createGain();
@@ -13566,7 +13692,7 @@ try { checkUrlHashRoutine(); } catch(e){}
         boom.stop(audioCtx.currentTime + 0.80);
       } catch(e){}
 
-      // 2. High-Tech Shimmer Fanfare Chord (C Major 9th Celestial Triumph)
+      // High-Tech Shimmer Fanfare Chord (C Major 9th Celestial Triumph)
       var notes = [
         { f: 523.25, t: 0.00, d: 0.70 },
         { f: 659.25, t: 0.08, d: 0.75 },
@@ -13591,13 +13717,6 @@ try { checkUrlHashRoutine(); } catch(e){}
         } catch(e){}
       });
     }
-
-    // 3. Play Synchronized Celebratory Song
-    try {
-      if (typeof playSong === "function" && typeof SONGS !== "undefined" && SONGS.length > 3) {
-        playSong(SONGS[3]); // "OKAY!" by Forrest Frank
-      }
-    } catch(e){}
     syncGameMusicBtn();
   }
 
@@ -13857,6 +13976,7 @@ try { checkUrlHashRoutine(); } catch(e){}
   function restartGame() {
     if (typeof stopSong === "function") stopSong();
     stopLockAudio();
+    if (typeof window.warmGameAudio === "function") window.warmGameAudio();
     isWon = false;
     isGameOver = false;
     remainingTime = TOTAL_TIME;
@@ -13959,6 +14079,7 @@ try { checkUrlHashRoutine(); } catch(e){}
 
     resize();
     initAudioCtx();
+    if (typeof window.warmGameAudio === "function") window.warmGameAudio();
 
     // 1. Instant Universe Transition (1.35s cinematic ease-in-out S-curve fade of surroundings)
     var onb = document.getElementById("onboardingModal");
@@ -15717,7 +15838,7 @@ try { checkUrlHashRoutine(); } catch(e){}
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('recharge-sw.js?v=recharge-v102', { scope: './' }).catch(function() {});
+        navigator.serviceWorker.register('recharge-sw.js?v=recharge-v103', { scope: './' }).catch(function() {});
       });
     }
   </script>
@@ -15998,10 +16119,12 @@ try { checkUrlHashRoutine(); } catch(e){}
     // ── FEATURE 6A: SYNTHESIZED WEB AUDIO HAPTICS ENGINE ──
     var hapticCtx = null;
     function getHapticCtx() {
-      if (!hapticCtx) {
+      if (typeof window.getSharedAudioContext === 'function') {
+        hapticCtx = window.getSharedAudioContext();
+      } else if (!hapticCtx) {
         var AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) {
-          try { hapticCtx = new AudioContext(); } catch(e) {}
+          try { hapticCtx = new AudioContext({ latencyHint: 'interactive' }); } catch(e) {}
         }
       }
       if (hapticCtx && hapticCtx.state === 'suspended') {

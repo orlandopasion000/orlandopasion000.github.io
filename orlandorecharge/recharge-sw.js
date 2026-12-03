@@ -1,5 +1,6 @@
 /* OrlandoRecharge · Offline-First Service Worker (PWA Ready) */
-var CACHE_NAME = 'recharge-v102';
+var CACHE_NAME = 'recharge-v103';
+var AUDIO_CACHE = 'recharge-audio-v1';
 var ASSETS = [
   './',
   './index.html',
@@ -44,8 +45,9 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(
-        keys.filter(function (k) { return k !== CACHE_NAME && (k.indexOf('orlandorecharge-') === 0 || k.indexOf('recharge-') === 0); })
-            .map(function (k) { return caches.delete(k); })
+        keys.filter(function (k) {
+          return k !== CACHE_NAME && k !== AUDIO_CACHE && (k.indexOf('orlandorecharge-') === 0 || k.indexOf('recharge-') === 0);
+        }).map(function (k) { return caches.delete(k); })
       );
     })
   );
@@ -55,17 +57,34 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
   var url = event.request.url || '';
-  
-  // 1. Never intercept non-HTTP schemes or Range/Audio media streams (prevents ERR_CACHE_OPERATION_NOT_SUPPORTED on MP3s)
+
+  // 1. Never intercept non-HTTP schemes or Range requests (prevents ERR_CACHE_OPERATION_NOT_SUPPORTED on HTTP 206)
   if (!url.startsWith('http://') && !url.startsWith('https://')) return;
-  if (event.request.headers.get('range') || url.indexOf('.mp3') !== -1 || event.request.destination === 'audio') {
+  if (event.request.headers.get('range')) {
+    return;
+  }
+
+  // 2. Full MP3 clip requests: Cache-First in persistent AUDIO_CACHE for instant zero-delay playback
+  if (url.indexOf('.mp3') !== -1) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE).then(function (cache) {
+        return cache.match(event.request).then(function (cached) {
+          if (cached) return cached;
+          return fetch(event.request).then(function (res) {
+            if (res && res.ok && res.status === 200 && res.type !== 'opaque') {
+              cache.put(event.request, res.clone()).catch(function () {});
+            }
+            return res;
+          });
+        });
+      })
+    );
     return;
   }
 
   event.respondWith(
     fetch(event.request)
       .then(function (res) {
-        // 2. Never cache Partial Content (HTTP 206) or non-200 responses
         if (!res || !res.ok || res.status !== 200 || res.type === 'opaque') {
           return res;
         }
