@@ -3796,16 +3796,16 @@ li:hover .card-icon-badge {
 .qgame-btn-zen{background:linear-gradient(135deg,rgba(6,52,44,.82) 0%,rgba(12,30,36,.78) 100%) !important;border:1px solid rgba(52,211,153,.45) !important;color:#a7f3d0 !important;box-shadow:0 2px 10px rgba(0,0,0,.28),0 0 12px rgba(52,211,153,.20) !important}
 .qgame-btn-zen:hover{background:linear-gradient(135deg,rgba(10,82,68,.92) 0%,rgba(16,46,56,.88) 100%) !important;border-color:#34d399 !important;color:#ffffff !important;box-shadow:0 4px 18px rgba(0,0,0,.45),0 0 18px rgba(52,211,153,.50) !important;transform:translateY(-1px)}
 
-.sanctuary-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px auto 0;padding:10px 14px;max-width:1120px;border-radius:16px;background:rgba(12,17,29,.62);border:1px solid rgba(56,189,248,.22);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.sanctuary-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 0;padding:8px 12px;width:100%;border-radius:14px;background:rgba(12,17,29,.58);border:1px solid rgba(56,189,248,.18)}
 .sanc-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .sanc-label{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;margin-right:4px;display:inline-flex;align-items:center;gap:5px}
 .sanc-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.72);color:#cbd5e1;font-size:.78rem;font-weight:700;cursor:pointer;font-family:var(--sans);transition:all .18s ease}
 .sanc-pill:hover{border-color:rgba(93,232,160,.65);color:#ffffff}
 .sanc-pill.active{background:rgba(16,185,129,.20);border-color:#5de8a0;color:#d1fae5;box-shadow:0 0 12px rgba(93,232,160,.25)}
-.sanc-pill.amber-on{background:rgba(217,119,6,.28);border-color:#f59e0b;color:#fef3c7;box-shadow:0 0 14px rgba(245,158,11,.35)}
+.sanc-pill.amber-on,.pill-btn.amber-on{background:rgba(217,119,6,.28) !important;border-color:#f59e0b !important;color:#fef3c7 !important;box-shadow:0 0 14px rgba(245,158,11,.35) !important}
 .sanc-vol{width:72px;accent-color:#5de8a0;cursor:pointer}
 
-.ritual-card{display:none;max-width:1120px;margin:12px auto 0;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(12,32,28,.82) 0%,rgba(12,18,30,.86) 100%);border:1px solid rgba(93,232,160,.38);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.ritual-card{display:none;width:100%;margin:4px 0 0;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(12,32,28,.82) 0%,rgba(12,18,30,.86) 100%);border:1px solid rgba(93,232,160,.38);box-shadow:0 8px 26px rgba(0,0,0,.32)}
 .ritual-card.open{display:block}
 .ritual-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .ritual-title{font-size:1rem;font-weight:800;color:#86efac;display:inline-flex;align-items:center;gap:8px}
@@ -4982,66 +4982,6 @@ body.light-theme .highlight-card .dist-icon{
     </div>
   </section>
 
-  <!-- 1B. SANCTUARY RELAXATION BAR & AFTERNOON TRANSITION RITUAL -->
-  <div class="sanctuary-bar" id="sanctuaryBar" role="region" aria-label="Relaxation Sanctuary Controls">
-    <div class="sanc-group">
-      <span class="sanc-label">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#5de8a0" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        <span>Soundscape</span>
-      </span>
-      <button type="button" class="sanc-pill active" data-sound="off">Off</button>
-      <button type="button" class="sanc-pill" data-sound="brown">Brown Noise</button>
-      <button type="button" class="sanc-pill" data-sound="rain">Soft Rain</button>
-      <button type="button" class="sanc-pill" data-sound="bowl">Singing Bowl</button>
-      <input type="range" class="sanc-vol" id="sancSoundVol" min="5" max="100" value="45" title="Soundscape Volume" aria-label="Soundscape Volume">
-    </div>
-    <div class="sanc-group">
-      <button type="button" class="sanc-pill" id="btnToggleRitualCard" title="2:00 PM / 4:21 PM Post-Class Recovery Checklist">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#5de8a0" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
-        <span>Afternoon Ritual</span>
-        <span id="sancRitualProgress">0/3</span>
-      </button>
-      <button type="button" class="sanc-pill" id="btnOpenBrainDump" title="8:00 PM Shutdown — Tomorrow's Top 3 Tasks">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#d9b95c" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <span>Top 3 Tomorrow</span>
-      </button>
-      <button type="button" class="sanc-pill" id="btnToggleAmberMode" title="8:30 PM Screen-Free Ultra-Dim Warm Amber Night Lamp Mode">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <span id="amberModeLabel">Warm Amber</span>
-      </button>
-    </div>
-  </div>
-
-  <div class="ritual-card" id="ritualCard" role="region" aria-label="Afternoon Transition & Recovery Ritual">
-    <div class="ritual-head">
-      <div>
-        <div class="ritual-title">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5de8a0" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-          <span>Post-Class Transition &amp; Nervous System Reset (2:00 PM / 4:21 PM)</span>
-        </div>
-        <div class="ritual-sub">Close teaching mode deliberately so your mind rests without carrying school stress home.</div>
-      </div>
-      <div class="sanc-group">
-        <button type="button" class="sanc-pill" id="btnRitualEnterRest">Open Guided Breathing &amp; NSDR</button>
-        <button type="button" class="sanc-pill" id="btnRitualDismiss" title="Minimize card for today">Hide</button>
-      </div>
-    </div>
-    <div class="ritual-steps" id="ritualStepsGrid">
-      <button type="button" class="ritual-step" data-step="0">
-        <span class="ritual-check"></span>
-        <span>1. Hydrate &amp; step away from school papers/tabs (5–10 min)</span>
-      </button>
-      <button type="button" class="ritual-step" data-step="1">
-        <span class="ritual-check"></span>
-        <span>2. Shoulder, jaw &amp; neck decompression stretch</span>
-      </button>
-      <button type="button" class="ritual-step" data-step="2">
-        <span class="ritual-check"></span>
-        <span>3. 3 physiological sighs or 10-min eyes-closed NSDR</span>
-      </button>
-    </div>
-  </div>
-
   <!-- 2. RECHARGE COMMAND CONSOLE (Compressed, Transparent, Collapsible) -->
   <div class="command-console minimized" id="controlsConsole">
     <!-- Console Status Header (Always Visible, 38px, High-Tech Micro-Bar) -->
@@ -5116,6 +5056,10 @@ body.light-theme .highlight-card .dist-icon{
             <span id="themeModeIcon"><svg class="modern-icon modern-icon-gold" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span>
             <span id="themeModeLabel">Dark</span>
           </button>
+          <button class="pill-btn" id="btnToggleAmberMode" title="8:30 PM Screen-Free Ultra-Dim Warm Amber Night Lamp Mode">
+            <svg class="modern-icon" viewBox="0 0 24 24" style="stroke:#fbbf24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path><circle cx="17" cy="7" r="1.5" fill="#fbbf24" stroke="none"></circle></svg>
+            <span id="amberModeLabel">Warm Amber</span>
+          </button>
           <button class="pill-btn" id="tourBtn" title="First-Run Walkthrough & Help">
             <svg class="modern-icon modern-icon-cyan" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
             <span>Tour &amp; Help</span>
@@ -5123,6 +5067,63 @@ body.light-theme .highlight-card .dist-icon{
           <button class="pill-btn" id="antigravityFxBtn" title="Toggle Antigravity Particle Deflector Effect (Cursor Repulsion)">
             <svg class="modern-icon modern-icon-cyan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="3.5"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
             <span>FX: <b id="antigravityFxLabel">Antigravity On</b></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2B: Relaxation Sanctuary & Yiruma-Style Piano inside Collapsible Controls -->
+      <div class="sanctuary-bar" id="sanctuaryBar" role="region" aria-label="Relaxation Sanctuary Controls">
+        <div class="sanc-group">
+          <span class="sanc-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#5de8a0" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span>Soundscape</span>
+          </span>
+          <button type="button" class="sanc-pill active" data-sound="off">Off</button>
+          <button type="button" class="sanc-pill" data-sound="brown">Brown Noise</button>
+          <button type="button" class="sanc-pill" data-sound="rain">Soft Rain</button>
+          <button type="button" class="sanc-pill" data-sound="piano">Piano</button>
+          <button type="button" class="sanc-pill" id="pianoTrackBtn" style="display:none" title="Switch Yiruma-Style &amp; Grand Piano Piece">◈ River of Light (Yiruma)</button>
+          <input type="range" class="sanc-vol" id="sancSoundVol" min="5" max="100" value="45" title="Soundscape Volume" aria-label="Soundscape Volume">
+        </div>
+        <div class="sanc-group">
+          <button type="button" class="sanc-pill" id="btnToggleRitualCard" title="2:00 PM / 4:21 PM Post-Class Recovery Checklist">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#5de8a0" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+            <span>Afternoon Ritual</span>
+            <span id="sancRitualProgress">0/3</span>
+          </button>
+          <button type="button" class="sanc-pill" id="btnOpenBrainDump" title="8:00 PM Shutdown — Tomorrow's Top 3 Tasks">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#d9b95c" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Top 3 Tomorrow</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ritual-card" id="ritualCard" role="region" aria-label="Afternoon Transition & Recovery Ritual">
+        <div class="ritual-head">
+          <div>
+            <div class="ritual-title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#5de8a0" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+              <span>Post-Class Transition &amp; Nervous System Reset (2:00 PM / 4:21 PM)</span>
+            </div>
+            <div class="ritual-sub">Close teaching mode deliberately so your mind rests without carrying school stress home.</div>
+          </div>
+          <div class="sanc-group">
+            <button type="button" class="sanc-pill" id="btnRitualEnterRest">Open Guided Breathing &amp; NSDR</button>
+            <button type="button" class="sanc-pill" id="btnRitualDismiss" title="Minimize card for today">Hide</button>
+          </div>
+        </div>
+        <div class="ritual-steps" id="ritualStepsGrid">
+          <button type="button" class="ritual-step" data-step="0">
+            <span class="ritual-check"></span>
+            <span>1. Hydrate &amp; step away from school papers/tabs (5–10 min)</span>
+          </button>
+          <button type="button" class="ritual-step" data-step="1">
+            <span class="ritual-check"></span>
+            <span>2. Shoulder, jaw &amp; neck decompression stretch</span>
+          </button>
+          <button type="button" class="ritual-step" data-step="2">
+            <span class="ritual-check"></span>
+            <span>3. 3 physiological sighs or 10-min eyes-closed NSDR</span>
           </button>
         </div>
       </div>
@@ -5541,7 +5542,8 @@ body.light-theme .highlight-card .dist-icon{
       <button type="button" class="sanc-pill active" data-sound="off">Off</button>
       <button type="button" class="sanc-pill" data-sound="brown">Brown</button>
       <button type="button" class="sanc-pill" data-sound="rain">Rain</button>
-      <button type="button" class="sanc-pill" data-sound="bowl">Bowl</button>
+      <button type="button" class="sanc-pill" data-sound="piano">Piano</button>
+      <button type="button" class="sanc-pill" id="restPianoTrackBtn" style="display:none">◈ River of Light (Yiruma)</button>
       <button type="button" class="sanc-pill" id="btnRestAmberToggle">Amber</button>
     </div>
   </div>
@@ -16143,7 +16145,7 @@ try { checkUrlHashRoutine(); } catch(e){}
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('recharge-sw.js?v=recharge-v104', { scope: './' }).catch(function() {});
+        navigator.serviceWorker.register('recharge-sw.js?v=recharge-v105', { scope: './' }).catch(function() {});
       });
     }
   </script>
@@ -16612,12 +16614,12 @@ try { checkUrlHashRoutine(); } catch(e){}
   </script>
 
   <!-- ══════════════════════════════════════════════════════════════
-       ORLANDORECHARGE RELAXATION SANCTUARY & PROCEDURAL SOUNDSCAPE ENGINE
-       - Synthesized Brown Noise / Soft Rain / Singing Bowl (0 KB downloads)
+       ORLANDORECHARGE RELAXATION SANCTUARY & YIRUMA-STYLE PIANO ENGINE
+       - Synthesized Brown Noise / Soft Rain + Concert & Yiruma-Style Felt Piano
        - Guided Breathing Halo (Physiological Sigh, 4-7-8, Box 4-4-4-4)
-       - 10m / 15m / 20m NSDR Power Nap Countdown with Gentle Wake Chime
-       - Afternoon Transition Checklist (2:00 PM / 4:21 PM window)
-       - 8:00 PM Top 3 Tomorrow Brain Dump + 8:30 PM Warm Amber Mode
+       - 10m / 15m / 20m NSDR Power Nap Countdown with Soft Felt Piano Chime
+       - Afternoon Transition Checklist (inside Collapsible Controls)
+       - 8:00 PM Top 3 Tomorrow Brain Dump + 8:30 PM Warm Amber beside Dark
        ══════════════════════════════════════════════════════════════ -->
   <script id="orlandoRelaxSanctuaryEngine">
   (function() {
@@ -16625,13 +16627,88 @@ try { checkUrlHashRoutine(); } catch(e){}
 
     function byId(id) { return document.getElementById(id); }
 
-    /* ── 1. PROCEDURAL WEB AUDIO SOUNDSCAPE ENGINE ── */
+    /* ── 1. PROCEDURAL SOUNDSCAPE + CONCERT & YIRUMA-STYLE FELT PIANO ENGINE ── */
     var RelaxSoundEngine = (function() {
       var mode = "off";
       var vol = 0.45;
       var gainNode = null;
+      var pianoFilter = null;
+      var delayNode = null;
       var activeNodes = [];
       var lfoTimer = null;
+      var pianoSeqTimer = null;
+      var pianoMp3El = null;
+      var pianoTrackIdx = 0;
+
+      function midiToHz(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      // 4 Soothing Piano Pieces: 3 Yiruma-style minimalist felt-piano compositions + real sounds/piano.mp3
+      var PIANO_TRACKS = [
+        {
+          id: "yiruma-river",
+          label: "River of Light (Yiruma Style)",
+          type: "synth",
+          stepMs: 440, // ~68 BPM 8th-note lyric flow in A Major (F#m7 - Dmaj7 - A - E)
+          seq: [
+            // Bar 1: F#m7 (F#2 C#3 F#3 + A4 B4 C#5 A4)
+            [42, 0.42, 1.8], [49, 0.34, 1.4], [54, 0.36, 1.4], [69, 0.62, 1.8],
+            [71, 0.56, 1.2], [73, 0.68, 2.2], [69, 0.52, 1.5], [64, 0.48, 1.6],
+            // Bar 2: Dmaj7 (D2 A2 D3 F#3 + A4 C#5 D5 C#5)
+            [38, 0.44, 1.9], [45, 0.34, 1.4], [50, 0.36, 1.4], [69, 0.60, 1.8],
+            [73, 0.58, 1.4], [74, 0.68, 2.2], [73, 0.54, 1.6], [69, 0.48, 1.6],
+            // Bar 3: A Major (A2 E3 A3 C#4 + E5 C#5 B4 A4)
+            [45, 0.44, 1.9], [52, 0.35, 1.4], [57, 0.36, 1.4], [76, 0.70, 2.1],
+            [73, 0.60, 1.5], [71, 0.58, 1.8], [69, 0.55, 2.0], [64, 0.46, 1.6],
+            // Bar 4: E Major (E2 B2 E3 G#3 + B4 C#5 B4 G#4)
+            [40, 0.42, 1.9], [47, 0.34, 1.4], [52, 0.35, 1.4], [71, 0.62, 1.8],
+            [73, 0.56, 1.4], [71, 0.60, 2.0], [68, 0.52, 2.0], [64, 0.44, 1.6]
+          ]
+        },
+        {
+          id: "yiruma-rain",
+          label: "After the Rain (Yiruma Style)",
+          type: "synth",
+          stepMs: 470, // ~64 BPM 8th-note in F Minor / Ab Major
+          seq: [
+            // Fm7 (F2 C3 F3 + Ab4 C5 Eb5 C5)
+            [41, 0.40, 1.9], [48, 0.34, 1.4], [53, 0.36, 1.4], [68, 0.58, 1.8],
+            [72, 0.62, 1.6], [75, 0.68, 2.2], [72, 0.54, 1.6], [67, 0.46, 1.5],
+            // Dbmaj7 (Db2 Ab2 Db3 + F4 Ab4 Bb4 Ab4)
+            [37, 0.42, 1.9], [44, 0.34, 1.4], [49, 0.35, 1.4], [65, 0.56, 1.8],
+            [68, 0.58, 1.4], [70, 0.64, 2.1], [68, 0.52, 1.8], [65, 0.44, 1.5],
+            // Ab Major (Ab2 Eb3 Ab3 + C5 Eb5 F5 Eb5)
+            [44, 0.42, 1.9], [51, 0.35, 1.4], [56, 0.36, 1.4], [72, 0.64, 1.8],
+            [75, 0.66, 1.6], [77, 0.70, 2.2], [75, 0.56, 1.8], [72, 0.48, 1.6],
+            // Eb Major (Eb2 Bb2 Eb3 + G4 Bb4 C5 Bb4)
+            [39, 0.40, 1.9], [46, 0.33, 1.4], [51, 0.34, 1.4], [67, 0.58, 1.8],
+            [70, 0.58, 1.6], [72, 0.62, 2.0], [70, 0.54, 2.0], [67, 0.45, 1.6]
+          ]
+        },
+        {
+          id: "yiruma-twilight",
+          label: "Quiet Twilight (Yiruma Style)",
+          type: "synth",
+          stepMs: 500, // 60 BPM nocturnal minimalist C / Am
+          seq: [
+            // Am9 (A2 E3 B3 + C5 E5 B4)
+            [45, 0.42, 2.0], [52, 0.34, 1.6], [59, 0.36, 1.8], [72, 0.62, 2.1], [76, 0.66, 2.3], [71, 0.54, 2.0],
+            // Fmaj7 (F2 C3 E3 + A4 C5 E5)
+            [41, 0.42, 2.0], [48, 0.34, 1.6], [52, 0.35, 1.8], [69, 0.58, 2.0], [72, 0.62, 2.2], [76, 0.56, 2.0],
+            // Cmaj7 (C2 G2 B2 + E4 G4 B4)
+            [36, 0.44, 2.0], [43, 0.34, 1.6], [47, 0.35, 1.8], [64, 0.56, 2.0], [67, 0.60, 2.2], [71, 0.54, 2.0],
+            // G6 (G2 D3 B3 + D5 G4 A4)
+            [43, 0.42, 2.0], [50, 0.34, 1.6], [59, 0.35, 1.8], [74, 0.64, 2.1], [67, 0.56, 2.0], [69, 0.52, 2.2]
+          ]
+        },
+        {
+          id: "studio-grand",
+          label: "Studio Grand Piano",
+          type: "mp3",
+          src: "sounds/piano.mp3"
+        }
+      ];
 
       function getCtx() {
         if (typeof window.getSharedAudioContext === "function") return window.getSharedAudioContext();
@@ -16640,11 +16717,17 @@ try { checkUrlHashRoutine(); } catch(e){}
 
       function stopNodes() {
         if (lfoTimer) { clearInterval(lfoTimer); lfoTimer = null; }
+        if (pianoSeqTimer) { clearInterval(pianoSeqTimer); pianoSeqTimer = null; }
+        if (pianoMp3El) {
+          try { pianoMp3El.pause(); pianoMp3El.currentTime = 0; } catch (e) {}
+        }
         activeNodes.forEach(function(n) {
           try { if (typeof n.stop === "function") n.stop(); } catch (e) {}
           try { if (typeof n.disconnect === "function") n.disconnect(); } catch (e) {}
         });
         activeNodes = [];
+        pianoFilter = null;
+        delayNode = null;
         if (gainNode) {
           try { gainNode.disconnect(); } catch (e) {}
           gainNode = null;
@@ -16675,26 +16758,112 @@ try { checkUrlHashRoutine(); } catch(e){}
         return buf;
       }
 
+      function playFeltPianoNote(ctx, midi, vel, durSec, dest) {
+        try {
+          var f = midiToHz(midi);
+          var t0 = ctx.currentTime + 0.01;
+          var noteGain = ctx.createGain();
+          noteGain.gain.setValueAtTime(0.0008, t0);
+          noteGain.gain.linearRampToValueAtTime(vel * 0.28, t0 + 0.022);
+          noteGain.gain.exponentialRampToValueAtTime(vel * 0.09, t0 + durSec * 0.45);
+          noteGain.gain.exponentialRampToValueAtTime(0.0004, t0 + durSec);
+
+          var o1 = ctx.createOscillator();
+          o1.type = "sine";
+          o1.frequency.setValueAtTime(f, t0);
+
+          var o2 = ctx.createOscillator();
+          var g2 = ctx.createGain();
+          o2.type = "triangle";
+          o2.frequency.setValueAtTime(f * 2, t0);
+          g2.gain.value = 0.22;
+
+          var o3 = ctx.createOscillator();
+          var g3 = ctx.createGain();
+          o3.type = "sine";
+          o3.frequency.setValueAtTime(f * 3, t0);
+          g3.gain.value = 0.06;
+
+          o1.connect(noteGain);
+          o2.connect(g2); g2.connect(noteGain);
+          o3.connect(g3); g3.connect(noteGain);
+          noteGain.connect(dest);
+
+          o1.start(t0); o2.start(t0); o3.start(t0);
+          o1.stop(t0 + durSec + 0.05);
+          o2.stop(t0 + durSec + 0.05);
+          o3.stop(t0 + durSec + 0.05);
+        } catch (e) {}
+      }
+
       function playMode(nextMode) {
         mode = nextMode || "off";
         stopNodes();
         syncButtons();
         if (mode === "off") return;
 
-        var ctx = getCtx();
-        if (!ctx) return;
-        if (ctx.state === "suspended") ctx.resume().catch(function(){});
+        if (mode === "piano") {
+          var tr = PIANO_TRACKS[pianoTrackIdx] || PIANO_TRACKS[0];
+          if (tr.type === "mp3") {
+            if (!pianoMp3El) {
+              pianoMp3El = new Audio(tr.src);
+              pianoMp3El.loop = true;
+              pianoMp3El.preload = "auto";
+            }
+            pianoMp3El.volume = Math.max(0.05, Math.min(1, vol * 0.85));
+            pianoMp3El.play().catch(function() {});
+            return;
+          }
 
-        gainNode = ctx.createGain();
-        gainNode.gain.setValueAtTime(0.001, ctx.currentTime);
-        gainNode.gain.linearRampToValueAtTime(vol * 0.55, ctx.currentTime + 0.35);
-        gainNode.connect(ctx.destination);
+          var ctx = getCtx();
+          if (!ctx) return;
+          if (ctx.state === "suspended") ctx.resume().catch(function(){});
+
+          gainNode = ctx.createGain();
+          gainNode.gain.setValueAtTime(0.001, ctx.currentTime);
+          gainNode.gain.linearRampToValueAtTime(vol * 0.90, ctx.currentTime + 0.25);
+          gainNode.connect(ctx.destination);
+
+          pianoFilter = ctx.createBiquadFilter();
+          pianoFilter.type = "lowpass";
+          pianoFilter.frequency.value = 1750;
+          pianoFilter.connect(gainNode);
+
+          delayNode = ctx.createDelay(1.0);
+          delayNode.delayTime.value = 0.26;
+          var fb = ctx.createGain();
+          fb.gain.value = 0.26;
+          delayNode.connect(fb);
+          fb.connect(pianoFilter);
+          pianoFilter.connect(delayNode);
+          activeNodes.push(pianoFilter, delayNode, fb);
+
+          var step = 0;
+          var playNext = function() {
+            if (mode !== "piano" || !pianoFilter) return;
+            var n = tr.seq[step % tr.seq.length];
+            step++;
+            playFeltPianoNote(ctx, n[0], n[1], n[2], pianoFilter);
+          };
+          playNext();
+          pianoSeqTimer = setInterval(playNext, tr.stepMs);
+          return;
+        }
+
+        var ctx2 = getCtx();
+        if (!ctx2) return;
+        if (ctx2.state === "suspended") ctx2.resume().catch(function(){});
+
+        gainNode = ctx2.createGain();
+        gainNode.gain.setValueAtTime(0.001, ctx2.currentTime);
+        gainNode.gain.linearRampToValueAtTime(vol * 0.55, ctx2.currentTime + 0.35);
+        gainNode.connect(ctx2.destination);
 
         if (mode === "brown" || mode === "rain") {
-          var src = ctx.createBufferSource();
-          src.buffer = createNoiseBuffer(ctx, mode === "brown");
+          var src = ctx2.createBufferSource();
+          src.buffer = createNoiseBuffer(ctx2, mode === "brown");
           src.loop = true;
-          var filt = ctx.createBiquadFilter();
+          var filt = ctx2.createBiquadFilter();
           if (mode === "brown") {
             filt.type = "lowpass";
             filt.frequency.value = 340;
@@ -16712,48 +16881,27 @@ try { checkUrlHashRoutine(); } catch(e){}
               if (!gainNode || mode !== "rain") return;
               var t = Date.now() * 0.0009;
               var targetG = vol * (0.42 + Math.sin(t) * 0.12);
-              try { gainNode.gain.setTargetAtTime(targetG, ctx.currentTime, 0.25); } catch (e) {}
+              try { gainNode.gain.setTargetAtTime(targetG, ctx2.currentTime, 0.25); } catch (e) {}
             }, 350);
           }
-        } else if (mode === "bowl") {
-          [174, 261, 348].forEach(function(freq, idx) {
-            var osc = ctx.createOscillator();
-            var g = ctx.createGain();
-            osc.type = "sine";
-            osc.frequency.value = freq;
-            g.gain.value = (idx === 0) ? 0.32 : (idx === 1 ? 0.16 : 0.08);
-            osc.connect(g);
-            g.connect(gainNode);
-            osc.start();
-            activeNodes.push(osc, g);
-          });
-          lfoTimer = setInterval(function() {
-            if (!gainNode || mode !== "bowl") return;
-            var targetG = vol * (0.36 + Math.sin(Date.now() * 0.00055) * 0.14);
-            try { gainNode.gain.setTargetAtTime(targetG, ctx.currentTime, 0.3); } catch (e) {}
-          }, 300);
         }
       }
 
-      function playChimeTone(freqs) {
+      function cyclePianoTrack() {
+        pianoTrackIdx = (pianoTrackIdx + 1) % PIANO_TRACKS.length;
+        syncButtons();
+        if (mode === "piano") playMode("piano");
+      }
+
+      function playChimeTone(midis) {
         var ctx = getCtx();
         if (!ctx) return;
         if (ctx.state === "suspended") ctx.resume().catch(function(){});
-        freqs.forEach(function(freq, idx) {
-          try {
-            var osc = ctx.createOscillator();
-            var g = ctx.createGain();
-            var t0 = ctx.currentTime + idx * 0.14;
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(freq, t0);
-            g.gain.setValueAtTime(0.001, t0);
-            g.gain.linearRampToValueAtTime(0.14, t0 + 0.04);
-            g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.35);
-            osc.connect(g);
-            g.connect(ctx.destination);
-            osc.start(t0);
-            osc.stop(t0 + 1.4);
-          } catch (e) {}
+        midis.forEach(function(freqOrMidi, idx) {
+          var midi = freqOrMidi < 128 ? freqOrMidi : Math.round(69 + 12 * Math.log(freqOrMidi / 440) / Math.LN2);
+          setTimeout(function() {
+            playFeltPianoNote(ctx, midi, 0.52, 1.6, ctx.destination);
+          }, idx * 160);
         });
       }
 
@@ -16761,16 +16909,29 @@ try { checkUrlHashRoutine(); } catch(e){}
         document.querySelectorAll("[data-sound]").forEach(function(btn) {
           btn.classList.toggle("active", btn.getAttribute("data-sound") === mode);
         });
+        var tr = PIANO_TRACKS[pianoTrackIdx] || PIANO_TRACKS[0];
+        var label = "◈ " + tr.label;
+        ["pianoTrackBtn", "restPianoTrackBtn"].forEach(function(id) {
+          var el = byId(id);
+          if (!el) return;
+          el.style.display = (mode === "piano") ? "inline-flex" : "none";
+          el.textContent = label;
+          el.classList.toggle("active", mode === "piano");
+        });
       }
 
       return {
         setMode: playMode,
         getMode: function() { return mode; },
+        cyclePianoTrack: cyclePianoTrack,
         setVolume: function(v) {
           vol = Math.max(0.02, Math.min(1, v));
+          if (pianoMp3El && !pianoMp3El.paused) {
+            pianoMp3El.volume = Math.max(0.05, Math.min(1, vol * 0.85));
+          }
           var ctx = getCtx();
           if (gainNode && ctx) {
-            try { gainNode.gain.setTargetAtTime(vol * 0.55, ctx.currentTime, 0.08); } catch (e) {}
+            try { gainNode.gain.setTargetAtTime(vol * (mode === "piano" ? 0.90 : 0.55), ctx.currentTime, 0.08); } catch (e) {}
           }
         },
         playChime: playChimeTone,
@@ -16783,6 +16944,15 @@ try { checkUrlHashRoutine(); } catch(e){}
         e.stopPropagation();
         RelaxSoundEngine.setMode(btn.getAttribute("data-sound"));
       });
+    });
+    ["pianoTrackBtn", "restPianoTrackBtn"].forEach(function(id) {
+      var el = byId(id);
+      if (el) {
+        el.addEventListener("click", function(e) {
+          e.stopPropagation();
+          RelaxSoundEngine.cyclePianoTrack();
+        });
+      }
     });
     if (byId("sancSoundVol")) {
       byId("sancSoundVol").addEventListener("input", function() {
@@ -17030,10 +17200,16 @@ try { checkUrlHashRoutine(); } catch(e){}
     });
 
     function setAmberMode(enabled) {
+      if (enabled) document.body.classList.remove("light-theme");
       document.body.classList.toggle("amber-night-mode", !!enabled);
       if (byId("btnToggleAmberMode")) byId("btnToggleAmberMode").classList.toggle("amber-on", !!enabled);
       if (byId("btnRestAmberToggle")) byId("btnRestAmberToggle").classList.toggle("amber-on", !!enabled);
       if (byId("amberModeLabel")) byId("amberModeLabel").textContent = enabled ? "Amber On" : "Warm Amber";
+    }
+    if (byId("themeModeBtn")) {
+      byId("themeModeBtn").addEventListener("click", function() {
+        if (document.body.classList.contains("amber-night-mode")) setAmberMode(false);
+      });
     }
 
     function toggleAmberMode() {
