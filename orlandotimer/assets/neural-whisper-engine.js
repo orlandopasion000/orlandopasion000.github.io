@@ -1,23 +1,26 @@
 /**
- * ORLANDO NEURAL WHISPER ENGINE — Real Local AI Speech Capture + Adaptive 16kHz VAD
- * Bridges browser Microphone hardware (getUserMedia + Web Audio DSP) to OpenAI Whisper Web Worker.
+ * ORLANDO NEURAL WHISPER ENGINE v2 — Ultra-Sensitive Vocal DSP + 16kHz Adaptive VAD
+ * Bridges browser Microphone hardware (getUserMedia + 120Hz Vocal High-Pass + Ultra-AGC)
+ * directly to the Divisor-Focused OpenAI Whisper Web Worker.
  *
- * Key Guarantees:
- * 1. Works in 100% of browsers (Chrome, Edge, Brave, Firefox, Safari, Antigravity WebView, Android, Offline!)
- * 2. Real physical microphone hardware volume meter (RMS + dB) so user sees live mic response immediately
- * 3. 320ms circular pre-speech ring buffer so opening consonants ("tw-", "f-", "s-") are NEVER clipped
- * 4. Adaptive room noise floor + Whisper Quiet Mode high-sensitivity gain support
- * 5. Automatic DC-offset removal + peak normalization (-1 dBFS) for studio clarity on cheap/far mics
- * 6. Fast Game Mode endpointing (300ms post-speech silence -> ~150-300ms Whisper decode) & continuous Studio Mode
+ * Ultra-Sensitivity Upgrades (Multiples of 6, 7, 8, 9, 12, 13):
+ * 1. 120Hz IIR High-Pass Speech Filter eliminates AC hum / electric fan rumble before VAD so fans NEVER deafen the mic!
+ * 2. Ultra-Sensitive Vocal Trigger (minStart = 0.0032, startMult = 1.55, minVoicedMs = 55ms, 400ms pre-roll ring buffer)
+ *    catches even soft/whispered or rapid-fire "12", "18", "24", "36", "104", "117", "130"!
+ * 3. Fast Game Endpointing (220ms post-speech silence) for immediate response!
+ * 4. Studio Ultra-AGC Normalizer (peak floor 0.0020, up to 65x clean boost + soft tanh limiter) lifts whispers to -1 dBFS!
+ * 5. Zero-Drop Latest-Clip Queue: never discards your newest spoken multiple while Whisper decodes the previous clip!
+ * 6. Live Divisor Context (`setDivisorContext(divisor, questTarget)`) feeds Whisper's neural logit bias processor!
  */
 
 (function () {
   'use strict';
 
   const TARGET_SR = 16000;
-  const PRE_ROLL_SAMPLES = Math.round(TARGET_SR * 0.34); // 340ms pre-speech ring buffer
+  const PRE_ROLL_SAMPLES = Math.round(TARGET_SR * 0.40); // 400ms pre-speech ring buffer (never clips "tw-", "f-", "s-", "th-")
+  const HP_ALPHA = 1 / (1 + (2 * Math.PI * 120) / TARGET_SR); // ~0.9550 (120Hz vocal high-pass filter)
 
-  // Pure DSP Utilities (also exported for 1000x automated stress testing!)
+  // Pure DSP Utilities (also exported for 2,000x+ automated stress testing!)
   function downsampleTo16k(inputFloat32, inputSampleRate) {
     if (!inputFloat32 || inputFloat32.length === 0) return new Float32Array(0);
     if (inputSampleRate === TARGET_SR) return new Float32Array(inputFloat32);
@@ -37,11 +40,32 @@
     return out;
   }
 
+  // 120Hz first-order IIR high-pass filter: cuts fan/AC/DC rumble while keeping 100% of speech formants & consonants
+  function highPassSpeechFilter(samples, state = { prevX: 0, prevY: 0, initialized: false }) {
+    if (!samples || samples.length === 0) return new Float32Array(0);
+    const out = new Float32Array(samples.length);
+    // Initialize prevX to first sample on startup to eliminate DC-step transient spike!
+    let px = state.initialized ? (state.prevX || 0) : samples[0];
+    let py = state.initialized ? (state.prevY || 0) : 0;
+    state.initialized = true;
+    for (let i = 0; i < samples.length; i++) {
+      const x = samples[i];
+      const y = HP_ALPHA * (py + x - px);
+      out[i] = y;
+      px = x;
+      py = y;
+    }
+    state.prevX = px;
+    state.prevY = py;
+    return out;
+  }
+
+  // Ultra-AGC Normalizer with DC removal + up to 65x quiet-voice lift + soft tanh ceiling
   function normalizePcmClip(samples) {
     if (!samples || samples.length === 0) return new Float32Array(0);
     const out = new Float32Array(samples.length);
 
-    // 1. Compute & remove DC offset
+    // 1. Remove DC offset
     let mean = 0;
     for (let i = 0; i < samples.length; i++) mean += samples[i];
     mean /= samples.length;
@@ -54,11 +78,17 @@
       if (av > peak) peak = av;
     }
 
-    // 2. Peak normalize to 0.85 (-1.4 dBFS) ONLY if real signal exists (lifts soft/distant voices cleanly!)
-    if (peak > 0.012) {
-      const gain = Math.min(30.0, 0.85 / peak);
+    // 2. Ultra-sensitive peak normalize to 0.88 (-1.1 dBFS) for even whispered/distant voices (peak > 0.0020)
+    if (peak > 0.0020) {
+      const gain = Math.min(65.0, 0.88 / peak);
       for (let i = 0; i < out.length; i++) {
-        out[i] = Math.max(-1, Math.min(1, out[i] * gain));
+        const boosted = out[i] * gain;
+        // Soft-knee limiter above 0.85 prevents digital clipping distortion
+        if (Math.abs(boosted) > 0.85) {
+          out[i] = Math.sign(boosted) * (0.85 + 0.14 * Math.tanh((Math.abs(boosted) - 0.85) / 0.15));
+        } else {
+          out[i] = boosted;
+        }
       }
     }
     return out;
@@ -86,7 +116,7 @@
     return out;
   }
 
-  // Main Neural Whisper Controller
+  // Main Ultra-Sensitive Neural Whisper Controller
   class NeuralWhisperEngine {
     constructor() {
       this.worker = null;
@@ -97,7 +127,9 @@
 
       this.isRunning = false;
       this.mode = 'game'; // 'game' | 'studio'
-      this.whisperQuietMode = false;
+      this.whisperQuietMode = true; // Ultra-sensitive by default!
+      this.activeDivisor = 6;
+      this.activeQuestTarget = 12;
 
       this.micStream = null;
       this.audioCtx = null;
@@ -105,6 +137,9 @@
       this.processorNode = null;
       this.muteGain = null;
       this.activeMicLabel = '';
+
+      // Vocal High-Pass Filter continuous state
+      this.hpState = { prevX: 0, prevY: 0 };
 
       // VAD & Ring Buffer state
       this.preRoll = new Float32Array(PRE_ROLL_SAMPLES);
@@ -117,9 +152,12 @@
       this.silenceMs = 0;
       this.inSpeech = false;
       this.utterancePeakRms = 0;
-      this.noiseFloor = 0.008;
+      this.noiseFloor = 0.003;
       this.warmupChunks = 0;
+
+      // Zero-drop single-active + latest-queued worker dispatcher
       this.pendingJobs = 0;
+      this.queuedClip = null;
       this.jobCounter = 0;
       this.pendingResolveMap = new Map();
 
@@ -138,18 +176,23 @@
       if (this.callbacks.onLog) this.callbacks.onLog(msg);
     }
 
+    setDivisorContext(divisor, questTarget) {
+      if (divisor) this.activeDivisor = Number(divisor) || 6;
+      if (questTarget) this.activeQuestTarget = Number(questTarget) || (this.activeDivisor * 2);
+    }
+
     getWorkerUrl() {
       try {
-        return new URL('assets/whisper-worker.js', document.baseURI).href;
+        return new URL('assets/whisper-worker.js?v=2.0', document.baseURI).href;
       } catch (_) {
-        return 'assets/whisper-worker.js';
+        return 'assets/whisper-worker.js?v=2.0';
       }
     }
 
     ensureWorker() {
       if (this.worker) return this.worker;
       const url = this.getWorkerUrl();
-      this.log(`Creating Neural Whisper Worker: ${url}`);
+      this.log(`Creating Neural Whisper Worker v2: ${url}`);
       this.worker = new Worker(url, { type: 'module' });
 
       this.worker.onmessage = (ev) => {
@@ -166,8 +209,9 @@
           this.modelLoading = false;
           this.loadProgress = 100;
           this.loadError = '';
-          this.log('OpenAI Whisper-tiny.en ONNX READY (100% Local)');
+          this.log(`OpenAI Whisper-tiny.en ONNX READY (37-multiple bias: ${msg.biasedTokens || 0} tokens)`);
           if (this.callbacks.onStatus) this.callbacks.onStatus('ready', 'Whisper AI Ready');
+          this.drainQueuedClip();
         } else if (msg.type === 'result') {
           this.pendingJobs = Math.max(0, this.pendingJobs - 1);
           const resolver = this.pendingResolveMap.get(msg.id);
@@ -176,17 +220,19 @@
             resolver(msg);
           }
           if (msg.text) {
-            this.log(`Whisper AI (${msg.latencyMs}ms): "${msg.text}"`);
+            this.log(`Whisper AI (${msg.latencyMs}ms, bias=${!!msg.biased}): "${msg.text}"`);
             if (this.callbacks.onTranscript) {
               this.callbacks.onTranscript(msg.text, {
                 rawText: msg.rawText,
                 latencyMs: msg.latencyMs,
-                mode: msg.mode
+                mode: msg.mode,
+                biased: !!msg.biased
               });
             }
           } else {
             this.log(`Whisper AI (${msg.latencyMs}ms): [filtered silence]`);
           }
+          this.drainQueuedClip();
         } else if (msg.type === 'error') {
           this.pendingJobs = Math.max(0, this.pendingJobs - 1);
           const resolver = msg.id ? this.pendingResolveMap.get(msg.id) : null;
@@ -200,6 +246,7 @@
           }
           this.log(`Worker ERROR (${msg.stage}): ${msg.message}`);
           if (this.callbacks.onError) this.callbacks.onError(msg.stage || 'worker', msg.message || 'Unknown error');
+          this.drainQueuedClip();
         }
       };
 
@@ -222,21 +269,40 @@
       w.postMessage({ type: 'init' });
     }
 
-    // Directly transcribe any 16kHz Float32Array (useful for automated real-audio testing & clip replay!)
-    transcribePcm(float32Audio16k, mode = 'game', peakRms = 0.25) {
+    dispatchClipToWorker(normalizedAudio, mode, peakRms, divisor, questTarget, resolver = null) {
+      const w = this.ensureWorker();
+      const id = ++this.jobCounter;
+      this.pendingJobs++;
+      if (resolver) this.pendingResolveMap.set(id, resolver);
+      if (this.callbacks.onStatus && this.isRunning && this.modelReady) {
+        this.callbacks.onStatus('decoding', '⚡ Whisper AI decoding...');
+      }
+      w.postMessage({
+        type: 'transcribe',
+        id,
+        mode,
+        peakRms,
+        divisor: divisor || this.activeDivisor,
+        questTarget: questTarget || this.activeQuestTarget,
+        audio: normalizedAudio
+      }, [normalizedAudio.buffer]);
+    }
+
+    drainQueuedClip() {
+      if (!this.isRunning || !this.queuedClip || this.pendingJobs >= 1) return;
+      const next = this.queuedClip;
+      this.queuedClip = null;
+      this.dispatchClipToWorker(next.audio, next.mode, next.peakRms, next.divisor, next.questTarget);
+    }
+
+    // Directly transcribe any 16kHz Float32Array (supports optional { divisor, questTarget } neural bias!)
+    transcribePcm(float32Audio16k, mode = 'game', peakRms = 0.25, context = {}) {
       return new Promise((resolve) => {
-        const w = this.ensureWorker();
-        const id = ++this.jobCounter;
-        const normalized = normalizePcmClip(float32Audio16k);
-        this.pendingJobs++;
-        this.pendingResolveMap.set(id, resolve);
-        w.postMessage({
-          type: 'transcribe',
-          id,
-          mode,
-          peakRms,
-          audio: normalized
-        }, [normalized.buffer]);
+        const filtered = highPassSpeechFilter(float32Audio16k, { prevX: 0, prevY: 0 });
+        const normalized = normalizePcmClip(filtered);
+        const div = context.divisor !== undefined ? context.divisor : this.activeDivisor;
+        const qt = context.questTarget !== undefined ? context.questTarget : this.activeQuestTarget;
+        this.dispatchClipToWorker(normalized, mode, peakRms, div, qt, resolve);
       });
     }
 
@@ -262,12 +328,13 @@
     flushUtterance() {
       if (this.speechChunks.length === 0) return;
 
-      const minVoicedMs = this.mode === 'game' ? 120 : 180;
+      // Ultra-sensitive short-number minimum (55ms catches crisp rapid "12", "14", "16", "18"!)
+      const minVoicedMs = this.mode === 'game' ? 55 : 140;
       const chunks = this.speechChunks;
       const peakRms = this.utterancePeakRms;
       const voicedMs = this.voicedMs;
 
-      // Reset capture buffers cleanly for the next utterance
+      // Reset capture buffers immediately for the next utterance
       this.speechChunks = [];
       this.speechSampleCount = 0;
       this.voicedMs = 0;
@@ -277,18 +344,12 @@
 
       if (voicedMs < minVoicedMs) return;
 
-      // Reject pure ambient room hum bursts without wasting a Whisper decode cycle
-      const minPeakGuard = Math.max(this.whisperQuietMode ? 0.009 : 0.012, this.noiseFloor * 1.65);
+      // Ultra-low energy guard: lets quiet whispers through while filtering dead mic static
+      const minPeakGuard = Math.max(0.0030, this.noiseFloor * 1.25);
       if (peakRms < minPeakGuard) return;
 
-      // Prevent backlog pileup on slower CPUs
-      if (this.pendingJobs >= 3) {
-        this.log('Skipping busy frame (Whisper worker catching up)');
-        return;
-      }
-
       const rawClip = concatFloat32(chunks);
-      // Whisper works best with at least 0.45s of audio (pad tiny isolated clips with slight trailing silence)
+      // Ensure at least 0.45s clip length for optimal Whisper mel-spectrogram framing
       let padded = rawClip;
       if (rawClip.length < 7200) {
         padded = new Float32Array(7200);
@@ -296,24 +357,27 @@
       }
 
       const normalized = normalizePcmClip(padded);
-      if (this.callbacks.onStatus) {
-        this.callbacks.onStatus('decoding', '⚡ Decoding speech...');
+
+      // Zero-drop latest-clip queue: if Whisper worker is busy, hold latest clip for instant dispatch next!
+      if (this.pendingJobs >= 1) {
+        this.queuedClip = {
+          audio: normalized,
+          mode: this.mode,
+          peakRms,
+          divisor: this.activeDivisor,
+          questTarget: this.activeQuestTarget
+        };
+        return;
       }
-      const w = this.ensureWorker();
-      const id = ++this.jobCounter;
-      this.pendingJobs++;
-      w.postMessage({
-        type: 'transcribe',
-        id,
-        mode: this.mode,
-        peakRms,
-        audio: normalized
-      }, [normalized.buffer]);
+
+      this.dispatchClipToWorker(normalized, this.mode, peakRms, this.activeDivisor, this.activeQuestTarget);
     }
 
     async start(options = {}) {
       this.mode = options.mode || 'game';
-      this.whisperQuietMode = !!options.whisperQuietMode;
+      this.whisperQuietMode = options.whisperQuietMode !== undefined ? !!options.whisperQuietMode : true;
+      if (options.divisor) this.activeDivisor = Number(options.divisor);
+      if (options.questTarget) this.activeQuestTarget = Number(options.questTarget);
       if (options.callbacks) {
         this.callbacks = Object.assign({}, this.callbacks, options.callbacks);
       }
@@ -324,16 +388,16 @@
         return false;
       }
 
-      // Stop any existing stream first cleanly
-      this.stop();
+      this.stop(false);
       this.isRunning = true;
+      this.queuedClip = null;
 
       // Start loading/warming the OpenAI Whisper Worker immediately in parallel with mic open!
       this.preloadModel();
 
       try {
         if (this.callbacks.onStatus) {
-          this.callbacks.onStatus('starting', 'Opening microphone...');
+          this.callbacks.onStatus('starting', 'Opening ultra-sensitive mic...');
         }
         this.micStream = await navigator.mediaDevices.getUserMedia({
           audio: {
@@ -352,7 +416,7 @@
 
         const track = this.micStream.getAudioTracks()[0];
         this.activeMicLabel = (track && track.label) || 'Default Microphone';
-        this.log(`Mic opened: ${this.activeMicLabel}`);
+        this.log(`Mic opened (MAX sensitivity): ${this.activeMicLabel}`);
 
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         this.audioCtx = new AudioContextClass();
@@ -363,12 +427,13 @@
         const nativeSr = this.audioCtx.sampleRate || 48000;
         this.sourceNode = this.audioCtx.createMediaStreamSource(this.micStream);
 
-        // 2048 frames @ 48kHz = ~42ms latency per audio chunk
+        // 2048 frames @ 48kHz = ~42ms latency per audio frame
         this.processorNode = this.audioCtx.createScriptProcessor(2048, 1, 1);
         this.muteGain = this.audioCtx.createGain();
-        this.muteGain.gain.value = 0; // Never feed mic back to speakers!
+        this.muteGain.gain.value = 0;
 
-        // Reset VAD calibration
+        // Reset continuous filter + VAD calibration
+        this.hpState = { prevX: 0, prevY: 0 };
         this.preRoll.fill(0);
         this.preRollWritePos = 0;
         this.preRollFilled = false;
@@ -377,44 +442,49 @@
         this.voicedMs = 0;
         this.silenceMs = 0;
         this.inSpeech = false;
-        this.noiseFloor = 0.008;
-        this.warmupChunks = 6; // ~250ms ambient room calibration before triggering VAD
+        this.noiseFloor = 0.003;
+        this.warmupChunks = 5; // ~210ms fast ambient vocal-band calibration
 
         this.processorNode.onaudioprocess = (ev) => {
           if (!this.isRunning) return;
           const input = ev.inputBuffer.getChannelData(0);
-          const samples16k = downsampleTo16k(input, nativeSr);
-          const chunkMs = (samples16k.length / TARGET_SR) * 1000;
-          const rms = computeRms(samples16k);
-          const db = Math.max(-60, Math.round(20 * Math.log10(Math.max(rms, 0.001))));
+          const raw16k = downsampleTo16k(input, nativeSr);
+          // 120Hz vocal high-pass removes AC/fan rumble BEFORE VAD energy calculation!
+          const vocal16k = highPassSpeechFilter(raw16k, this.hpState);
+          const chunkMs = (vocal16k.length / TARGET_SR) * 1000;
+          const rms = computeRms(vocal16k);
+          const db = Math.max(-60, Math.round(20 * Math.log10(Math.max(rms, 0.0005))));
 
-          // Initial 250ms ambient noise calibration so electric fans/mic pop never false-trigger
+          // Fast 210ms ambient vocal-band calibration
           if (this.warmupChunks > 0) {
             this.warmupChunks--;
-            this.noiseFloor = this.warmupChunks === 5
-              ? Math.max(0.003, Math.min(0.05, rms))
-              : Math.max(0.003, Math.min(0.05, this.noiseFloor * 0.65 + rms * 0.35));
-            this.pushPreRoll(samples16k);
+            const floorCap = this.mode === 'game' ? 0.020 : 0.035;
+            this.noiseFloor = this.warmupChunks === 4
+              ? Math.max(0.0015, Math.min(floorCap, rms))
+              : Math.max(0.0015, Math.min(floorCap, this.noiseFloor * 0.6 + rms * 0.4));
+            this.pushPreRoll(vocal16k);
             if (this.callbacks.onLevel) {
               this.callbacks.onLevel(rms, db, false, this.activeMicLabel);
             }
             return;
           }
 
-          // Dual-threshold hysteresis VAD calibrated against room ambient noise
-          const startMult = this.whisperQuietMode ? 1.85 : 2.35;
-          const keepMult = this.whisperQuietMode ? 1.35 : 1.55;
-          const minStart = this.whisperQuietMode ? 0.008 : 0.012;
-          const minKeep = this.whisperQuietMode ? 0.005 : 0.007;
+          // MAX-SENSITIVITY dual-threshold hysteresis VAD for Game Mode (catches whispers + soft consonants!)
+          const isGame = this.mode === 'game';
+          const startMult = isGame ? 1.55 : (this.whisperQuietMode ? 1.75 : 2.10);
+          const keepMult = isGame ? 1.20 : 1.35;
+          const minStart = isGame ? 0.0032 : (this.whisperQuietMode ? 0.006 : 0.010);
+          const minKeep = isGame ? 0.0020 : 0.004;
           const startThresh = Math.max(minStart, this.noiseFloor * startMult);
           const keepThresh = Math.max(minKeep, this.noiseFloor * keepMult);
           const isVoiced = this.inSpeech ? (rms > keepThresh) : (rms > startThresh);
 
           if (!this.inSpeech) {
-            // Smooth asymmetric noise floor tracker (rises slowly, adapts down quickly)
-            const alpha = rms > this.noiseFloor ? 0.04 : 0.10;
-            this.noiseFloor = Math.max(0.003, Math.min(0.055, this.noiseFloor * (1 - alpha) + rms * alpha));
-            this.pushPreRoll(samples16k);
+            // Minimum-tracking adaptive floor (tracks down quickly, rises very slowly, capped at 0.020 in Game Mode!)
+            const floorCap = isGame ? 0.020 : 0.035;
+            const alpha = rms < this.noiseFloor ? 0.14 : 0.025;
+            this.noiseFloor = Math.max(0.0015, Math.min(floorCap, this.noiseFloor * (1 - alpha) + rms * alpha));
+            this.pushPreRoll(vocal16k);
 
             if (isVoiced) {
               this.inSpeech = true;
@@ -422,15 +492,15 @@
               this.silenceMs = 0;
               this.utterancePeakRms = rms;
               const pre = this.readPreRoll();
-              this.speechChunks = [pre, samples16k];
-              this.speechSampleCount = pre.length + samples16k.length;
+              this.speechChunks = [pre, vocal16k];
+              this.speechSampleCount = pre.length + vocal16k.length;
               if (this.callbacks.onStatus && this.modelReady) {
                 this.callbacks.onStatus('hearing', '🗣️ Hearing your voice...');
               }
             }
           } else {
-            this.speechChunks.push(samples16k);
-            this.speechSampleCount += samples16k.length;
+            this.speechChunks.push(vocal16k);
+            this.speechSampleCount += vocal16k.length;
             if (rms > this.utterancePeakRms) this.utterancePeakRms = rms;
 
             if (isVoiced) {
@@ -440,8 +510,9 @@
               this.silenceMs += chunkMs;
             }
 
-            const endSilenceTarget = this.mode === 'game' ? 300 : 680;
-            const maxUtteranceSamples = this.mode === 'game' ? TARGET_SR * 2.6 : TARGET_SR * 10.0;
+            // Snappy 220ms post-speech endpointing in Game Mode!
+            const endSilenceTarget = isGame ? 220 : 620;
+            const maxUtteranceSamples = isGame ? TARGET_SR * 2.4 : TARGET_SR * 10.0;
 
             if (this.silenceMs >= endSilenceTarget || this.speechSampleCount >= maxUtteranceSamples) {
               this.flushUtterance();
@@ -461,7 +532,7 @@
           this.callbacks.onStatus(
             this.modelReady ? 'live' : 'loading',
             this.modelReady
-              ? '🟢 Neural Whisper AI Live — Speak clearly!'
+              ? '🟢 Whisper AI MAX Sensitivity — Say the next multiple!'
               : `🧠 Loading Local Whisper AI (${this.loadProgress}%)...`
           );
         }
@@ -482,7 +553,8 @@
 
     stop(flushPending = false) {
       this.isRunning = false;
-      if (flushPending && this.inSpeech && this.voicedMs >= 160) {
+      this.queuedClip = null;
+      if (flushPending && this.inSpeech && this.voicedMs >= 100) {
         this.flushUtterance();
       }
       this.inSpeech = false;
@@ -523,10 +595,11 @@
     }
   }
 
-  // Export singleton + pure DSP functions for verification
+  // Export singleton + pure DSP functions for stress testing
   window.OrlandoNeuralWhisper = new NeuralWhisperEngine();
   window.OrlandoNeuralWhisperDSP = {
     downsampleTo16k,
+    highPassSpeechFilter,
     normalizePcmClip,
     computeRms,
     concatFloat32,

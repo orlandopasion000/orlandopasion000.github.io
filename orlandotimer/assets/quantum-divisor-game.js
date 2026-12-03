@@ -896,16 +896,25 @@
   }
 
   function fuzzyMatchOnBoardSphere(normText) {
-    if (!normText || normText.length < 3) return null;
-    const spokenCode = phoneticCode(normText);
-    if (spokenCode.length < 2) return null;
+    if (!normText || normText.length < 2) return null;
 
-    // Prioritize questTarget first, then active divisor multiples on board
+    // Build sliding 1, 2, and 3-word windows (+ full phrase) so filler words never dilute phonetic scores
+    const words = normText.replace(/[^a-z0-9\s-]/g, ' ').replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+    const windows = new Set([normText.trim()]);
+    for (let i = 0; i < words.length; i++) {
+      windows.add(words[i]);
+      if (i + 1 < words.length) windows.add(`${words[i]} ${words[i + 1]}`);
+      if (i + 2 < words.length) windows.add(`${words[i]} ${words[i + 1]} ${words[i + 2]}`);
+    }
+
+    // Focus strictly on multiples of 6, 7, 8, 9, 12, and 13 currently on the board (questTarget first!)
     const candidates = [];
     const qSphere = spheres.find(s => s.value === questTarget);
     if (qSphere) candidates.push(qSphere);
     spheres.forEach(s => {
-      if (s.value !== questTarget && s.value % currentDivisor === 0) candidates.push(s);
+      if (s.value !== questTarget && s.value % currentDivisor === 0 && NUMBER_CANONICAL_WORDS[s.value]) {
+        candidates.push(s);
+      }
     });
 
     let bestMatch = null;
@@ -914,22 +923,45 @@
     for (const s of candidates) {
       const canonical = NUMBER_CANONICAL_WORDS[s.value];
       if (!canonical) continue;
+      const targetRaw = canonical.replace(/[^a-z]/g, '');
       const targetCode = phoneticCode(canonical);
       if (!targetCode) continue;
 
-      const dist = levenshteinDist(spokenCode, targetCode);
-      const maxLen = Math.max(spokenCode.length, targetCode.length);
-      const sim = 1 - dist / maxLen;
-      const bonus = s.value === questTarget ? 0.08 : 0;
+      const isQuest = s.value === questTarget;
+      const threshold = isQuest ? 0.62 : 0.72;
+      const bonus = isQuest ? 0.10 : 0;
 
-      if (sim + bonus >= 0.78 && sim + bonus > bestScore) {
-        bestScore = sim + bonus;
-        const spec = DIVISOR_TARGET_PHONETICS[s.value];
-        bestMatch = {
-          number: s.value,
-          label: spec ? spec.label : `${s.value} (${canonical.toUpperCase()})`,
-          isQuest: s.value === questTarget
-        };
+      for (const win of windows) {
+        if (!win || win.length < 3) continue;
+        const winRaw = win.replace(/[^a-z]/g, '');
+        const winCode = phoneticCode(win);
+        if (winRaw.length < 3 && winCode.length < 2) continue;
+
+        let sim = 0;
+        if (winCode.length >= 2) {
+          const dCode = levenshteinDist(winCode, targetCode);
+          sim = Math.max(sim, 1 - dCode / Math.max(winCode.length, targetCode.length));
+        }
+        if (winRaw.length >= 3) {
+          const dRaw = levenshteinDist(winRaw, targetRaw);
+          sim = Math.max(sim, 1 - dRaw / Math.max(winRaw.length, targetRaw.length));
+        }
+        // Clipped-prefix credit ONLY for genuine cutoffs (1-2 missing trailing letters, NEVER hijacking complete tens like "thirty" -> 30!)
+        const isCompleteNumberWord = EN_TENS[win] !== undefined || EN_UNITS[win] !== undefined;
+        if (!isCompleteNumberWord && winRaw.length >= 4 && winRaw.length >= targetRaw.length - 2 && targetRaw.startsWith(winRaw)) {
+          sim = Math.max(sim, 0.90);
+        }
+
+        const score = sim + bonus;
+        if (score >= threshold && score > bestScore) {
+          bestScore = score;
+          const spec = DIVISOR_TARGET_PHONETICS[s.value];
+          bestMatch = {
+            number: s.value,
+            label: spec ? spec.label : `${s.value} (${canonical.toUpperCase()})`,
+            isQuest
+          };
+        }
       }
     }
 
@@ -1003,53 +1035,75 @@
     'isang daan': 100, 'daan': 100
   };
 
-  // ACTIVE-QUEST REAL-WORLD ASR CONFUSION MATRIX (Handles isolated single-word Google Speech mishearings!)
-  // Checked ONLY for the currently active questTarget so zero false positives occur on other terms.
+  // ACTIVE-QUEST & 37-MULTIPLE ULTRA-SENSITIVE ASR CONFUSION MATRIX (Divisors 6, 7, 8, 9, 12, 13!)
   const ACTIVE_QUEST_CONFUSIONS = {
-    12: /\b(?:twelve|twelfth|twelf|twelv|twelb|twell|twel|telve|tuwelb|twal|twalve|tell|towel|well|dwell|swell|valve|wealth|delve|quell|twirl|to\s+help|help|shelf|self|elf|bell|fell|shell|spell|one\s+two|1\s+2|dose|doce)\b/i,
-    14: /\b(?:fourteen|fourteenth|porteen|fourtin|purtin|fortin|for\s+teen|for\s+team|four\s+team|fortune|parting|one\s+four|1\s+4|katorse)\b/i,
-    16: /\b(?:sixteen|sixteenth|sikstin|sixtin|six\s+team|six\s+tin|six\s+thing|sick\s+teen|sex\s+teen|one\s+six|1\s+6|disisais)\b/i,
+    12: /\b(?:twelve|twelfth|twelf|twelv|twelb|twell|twel|telve|tuwelb|twal|twalve|tell|towel|well|dwell|swell|valve|wealth|delve|quell|twirl|troll|toil|to\s+well|to\s+help|to\s+hell|help|shelf|self|elf|bell|fell|shell|spell|one\s+two|1\s+2|dose|doce)\b/i,
+    14: /\b(?:fourteen|fourteenth|porteen|fourtin|purtin|fortin|for\s+teen|for\s+team|four\s+team|fortune|parting|folding|faulting|porting|one\s+four|1\s+4|katorse)\b/i,
+    16: /\b(?:sixteen|sixteenth|sikstin|sixtin|six\s+team|six\s+tin|six\s+thing|sick\s+teen|sick\s+team|sex\s+teen|succeed|one\s+six|1\s+6|disisais)\b/i,
     18: /\b(?:eighteen|eighteenth|eytin|aytin|eightin|eitin|a\s+team|a\s+teen|hey\s+team|hey\s+teen|eating|heating|meeting|beating|seating|acting|aging|eaten|haitian|a\s+thing|8\s+teen|8\s+10|eight\s+team|eight\s+teen|eight\s+ten|one\s+eight|1\s+8|disiotso)\b/i,
-    21: /\b(?:twenty[\s-]?one|2\s+1|two\s+one)\b/i,
-    24: /\b(?:twenty[\s-]?four|twenty[\s-]?for|20[\s-]?for|twin\s+before|2\s+4|two\s+four)\b/i,
-    26: /\b(?:twenty[\s-]?six|twenty[\s-]?sex|20[\s-]?sex|2\s+6|two\s+six)\b/i,
-    27: /\b(?:twenty[\s-]?seven|2\s+7|two\s+seven)\b/i,
-    28: /\b(?:twenty[\s-]?eight|twenty[\s-]?ate|20[\s-]?ate|2\s+8|two\s+eight)\b/i,
-    30: /\b(?:thirty|dirty|turdy|birdie|tirty|terty|3\s+0|three\s+zero|three\s+oh)\b/i,
-    32: /\b(?:thirty[\s-]?two|dirty[\s-]?two|thirty[\s-]?to|3\s+2|three\s+two)\b/i,
-    35: /\b(?:thirty[\s-]?five|dirty[\s-]?five|3\s+5|three\s+five)\b/i,
-    36: /\b(?:thirty[\s-]?six|dirty[\s-]?six|thirty[\s-]?sex|3\s+6|three\s+six)\b/i,
-    39: /\b(?:thirty[\s-]?nine|dirty[\s-]?nine|3\s+9|three\s+nine)\b/i,
-    40: /\b(?:forty|porty|potty|party|four\s+tea|for\s+tea|4\s+0|four\s+zero)\b/i,
-    42: /\b(?:forty[\s-]?two|porty[\s-]?two|forty[\s-]?to|for\s+tea\s+to|4\s+2|four\s+two)\b/i,
-    45: /\b(?:forty[\s-]?five|porty[\s-]?five|4\s+5|four\s+five)\b/i,
-    48: /\b(?:forty[\s-]?eight|porty[\s-]?eight|forty[\s-]?ate|4\s+8|four\s+eight)\b/i,
-    49: /\b(?:forty[\s-]?nine|porty[\s-]?nine|4\s+9|four\s+nine)\b/i,
-    52: /\b(?:fifty[\s-]?two|pipty[\s-]?two|fifty[\s-]?to|5\s+2|five\s+two)\b/i,
-    54: /\b(?:fifty[\s-]?four|pipty[\s-]?four|fifty[\s-]?for|5\s+4|five\s+four)\b/i,
-    56: /\b(?:fifty[\s-]?six|pipty[\s-]?six|fifty[\s-]?sex|5\s+6|five\s+six)\b/i,
-    60: /\b(?:sixty|siksti|six\s+tea|six\s+d|6\s+0|six\s+zero)\b/i,
-    63: /\b(?:sixty[\s-]?three|sixty[\s-]?tree|sixty[\s-]?free|6\s+3|six\s+three)\b/i,
-    64: /\b(?:sixty[\s-]?four|sixty[\s-]?for|6\s+4|six\s+four)\b/i,
-    65: /\b(?:sixty[\s-]?five|6\s+5|six\s+five)\b/i,
-    70: /\b(?:seventy|sebenti|seven\s+tea|7\s+0|seven\s+zero)\b/i,
-    72: /\b(?:seventy[\s-]?two|seventy[\s-]?to|7\s+2|seven\s+two)\b/i,
-    78: /\b(?:seventy[\s-]?eight|seventy[\s-]?ate|7\s+8|seven\s+eight)\b/i,
-    80: /\b(?:eighty|ayti|eyti|8\s+0|eight\s+zero)\b/i,
-    81: /\b(?:eighty[\s-]?one|8\s+1|eight\s+one)\b/i,
-    84: /\b(?:eighty[\s-]?four|eighty[\s-]?for|8\s+4|eight\s+four)\b/i,
-    90: /\b(?:ninety|nainti|9\s+0|nine\s+zero)\b/i,
-    91: /\b(?:ninety[\s-]?one|9\s+1|nine\s+one)\b/i,
-    96: /\b(?:ninety[\s-]?six|ninety[\s-]?sex|9\s+6|nine\s+six)\b/i,
-    104: /\b(?:1\s+0\s+4|one\s+zero\s+four|one\s+oh\s+four|10\s+four)\b/i,
-    108: /\b(?:1\s+0\s+8|one\s+zero\s+eight|one\s+oh\s+eight|10\s+eight|10\s+ate)\b/i,
-    117: /\b(?:1\s+1\s+7|one\s+one\s+seven|one\s+seventeen|1\s+17)\b/i,
-    120: /\b(?:1\s+2\s+0|one\s+two\s+zero|one\s+twenty|1\s+20)\b/i,
-    130: /\b(?:1\s+3\s+0|one\s+three\s+zero|one\s+thirty|1\s+30)\b/i
+    21: /\b(?:twenty[\s-]?one|twenty[\s-]?won|twenty[\s-]?wan|20[\s-]?won|twin\s+one|2\s+1|two\s+one)\b/i,
+    24: /\b(?:twenty[\s-]?four|twenty[\s-]?for|twenty[\s-]?fore|20[\s-]?for|twin\s+four|twin\s+before|2\s+4|two\s+four)\b/i,
+    26: /\b(?:twenty[\s-]?six|twenty[\s-]?sex|twenty[\s-]?sicks|20[\s-]?sex|twin\s+six|2\s+6|two\s+six)\b/i,
+    27: /\b(?:twenty[\s-]?seven|twenty[\s-]?seben|twin\s+seven|2\s+7|two\s+seven)\b/i,
+    28: /\b(?:twenty[\s-]?eight|twenty[\s-]?ate|twenty[\s-]?hate|20[\s-]?ate|twin\s+eight|2\s+8|two\s+eight)\b/i,
+    30: /\b(?:thirty|dirty|turdy|birdie|tirty|terty|thursday|3\s+0|three\s+zero|three\s+oh)\b/i,
+    32: /\b(?:thirty[\s-]?two|dirty[\s-]?two|thirty[\s-]?to|thirty[\s-]?too|dirty[\s-]?to|30[\s-]?to|3\s+2|three\s+two)\b/i,
+    35: /\b(?:thirty[\s-]?five|dirty[\s-]?five|thirty[\s-]?pipe|3\s+5|three\s+five)\b/i,
+    36: /\b(?:thirty[\s-]?six|dirty[\s-]?six|thirty[\s-]?sex|dirty[\s-]?sex|30[\s-]?sex|3\s+6|three\s+six)\b/i,
+    39: /\b(?:thirty[\s-]?nine|dirty[\s-]?nine|tirty[\s-]?nine|3\s+9|three\s+nine)\b/i,
+    40: /\b(?:forty|porty|potty|party|fawty|four\s+tea|for\s+tea|for\s+the|4\s+0|four\s+zero)\b/i,
+    42: /\b(?:forty[\s-]?two|porty[\s-]?two|forty[\s-]?to|forty[\s-]?too|for\s+tea\s+to|for\s+the\s+two|40[\s-]?to|4\s+2|four\s+two)\b/i,
+    45: /\b(?:forty[\s-]?five|porty[\s-]?five|for\s+the\s+five|forty[\s-]?pipe|4\s+5|four\s+five)\b/i,
+    48: /\b(?:forty[\s-]?eight|porty[\s-]?eight|forty[\s-]?ate|for\s+the\s+eight|40[\s-]?ate|4\s+8|four\s+eight)\b/i,
+    49: /\b(?:forty[\s-]?nine|porty[\s-]?nine|for\s+the\s+nine|4\s+9|four\s+nine)\b/i,
+    52: /\b(?:fifty[\s-]?two|pipty[\s-]?two|fifty[\s-]?to|fifty[\s-]?too|fifth\s+two|50[\s-]?to|5\s+2|five\s+two)\b/i,
+    54: /\b(?:fifty[\s-]?four|pipty[\s-]?four|fifty[\s-]?for|fifth\s+four|50[\s-]?for|5\s+4|five\s+four)\b/i,
+    56: /\b(?:fifty[\s-]?six|pipty[\s-]?six|fifty[\s-]?sex|fifth\s+six|50[\s-]?sex|5\s+6|five\s+six)\b/i,
+    60: /\b(?:sixty|siksti|six\s+tea|six\s+d|six\s+dee|6\s+0|six\s+zero)\b/i,
+    63: /\b(?:sixty[\s-]?three|sixty[\s-]?tree|sixty[\s-]?free|60[\s-]?free|6\s+3|six\s+three)\b/i,
+    64: /\b(?:sixty[\s-]?four|sixty[\s-]?for|60[\s-]?for|6\s+4|six\s+four)\b/i,
+    65: /\b(?:sixty[\s-]?five|sixty[\s-]?pipe|6\s+5|six\s+five)\b/i,
+    70: /\b(?:seventy|sebenti|seven\s+tea|seven\s+d|7\s+0|seven\s+zero)\b/i,
+    72: /\b(?:seventy[\s-]?two|seventy[\s-]?to|seventy[\s-]?too|70[\s-]?to|7\s+2|seven\s+two)\b/i,
+    78: /\b(?:seventy[\s-]?eight|seventy[\s-]?ate|70[\s-]?ate|7\s+8|seven\s+eight)\b/i,
+    80: /\b(?:eighty|ayti|eyti|eight\s+tea|a\s+tea|ady|8\s+0|eight\s+zero)\b/i,
+    81: /\b(?:eighty[\s-]?one|eighty[\s-]?won|80[\s-]?won|8\s+1|eight\s+one)\b/i,
+    84: /\b(?:eighty[\s-]?four|eighty[\s-]?for|80[\s-]?for|8\s+4|eight\s+four)\b/i,
+    90: /\b(?:ninety|nainti|nine\s+tea|nine\s+d|9\s+0|nine\s+zero)\b/i,
+    91: /\b(?:ninety[\s-]?one|ninety[\s-]?won|90[\s-]?won|9\s+1|nine\s+one)\b/i,
+    96: /\b(?:ninety[\s-]?six|ninety[\s-]?sex|90[\s-]?sex|9\s+6|nine\s+six)\b/i,
+    104: /\b(?:1\s+0\s+4|10\s+4|one\s+zero\s+four|one\s+oh\s+four|one\s+o\s+four|hundred\s+for|10\s+four)\b/i,
+    108: /\b(?:1\s+0\s+8|10\s+8|one\s+zero\s+eight|one\s+oh\s+eight|one\s+o\s+eight|hundred\s+ate|10\s+eight|10\s+ate)\b/i,
+    117: /\b(?:1\s+1\s+7|11\s+7|one\s+one\s+seven|one\s+seven\s+teen|one\s+seventeen|1\s+17)\b/i,
+    120: /\b(?:1\s+2\s+0|12\s+0|one\s+two\s+zero|one\s+twenty|1\s+20)\b/i,
+    130: /\b(?:1\s+3\s+0|13\s+0|one\s+three\s+zero|one\s+thirty|one\s+dirty|1\s+30)\b/i
   };
 
-  // Teen/Ty twin map: e.g., when questTarget=18 and 80 is NOT on board, hearing "80"/"eighty" resolves to 18!
-  const TEEN_TY_TWINS = { 14: 40, 16: 60, 18: 80, 40: 14, 60: 16, 80: 18 };
+  // Bidirectional Teen/Ty Acoustic Twin Map (covers all 6 pairs: 13↔30, 14↔40, 16↔60, 17↔70, 18↔80, 19↔90!)
+  const TEEN_TY_TWINS = {
+    13: 30, 30: 13,
+    14: 40, 40: 14,
+    16: 60, 60: 16,
+    17: 70, 70: 17,
+    18: 80, 80: 18,
+    19: 90, 90: 19
+  };
+
+  const TWIN_NO_UNIT_AHEAD = '(?!\\s*[-]?(?:one|two|three|four|five|six|seven|eight|nine|won|to|too|for|fore|free|tree|ate|hate|seben|payb|por|pipe|sex|sicks|[1-9])\\b)';
+  const TEEN_TY_TWIN_PATTERNS = {
+    13: new RegExp(`\\b(?:thirteen|dirteen|tirteen|tertin|13)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    14: new RegExp(`\\b(?:fourteen|porteen|fourtin|fortin|14)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    16: new RegExp(`\\b(?:sixteen|sikstin|sixtin|16)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    17: new RegExp(`\\b(?:seventeen|sebentin|seventin|17)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    18: new RegExp(`\\b(?:eighteen|eytin|aytin|eightin|18)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    19: new RegExp(`\\b(?:nineteen|naintin|ninetin|19)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    30: new RegExp(`\\b(?:thirty|dirty|tirty|30)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    40: new RegExp(`\\b(?:forty|porty|fawty|40)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    60: new RegExp(`\\b(?:sixty|siksti|60)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    70: new RegExp(`\\b(?:seventy|sebenti|70)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    80: new RegExp(`\\b(?:eighty|ayti|eyti|80)\\b${TWIN_NO_UNIT_AHEAD}`, 'i'),
+    90: new RegExp(`\\b(?:ninety|nainti|90)\\b${TWIN_NO_UNIT_AHEAD}`, 'i')
+  };
 
   // 10x FASTER MULTI-TIER AUDITORY SPEECH PARSER (WITH ACTIVE-QUEST CONFUSION MATRIX & PHONETIC FUZZY AI)
   function parseNumberFromSpeech(transcript) {
@@ -1088,9 +1142,9 @@
           return { number: questTarget, label: spec ? spec.label : String(questTarget), isQuest: true };
         }
       }
-      // Teen/Ty Acoustic Twin Disambiguation (e.g. heard "80" when questTarget=18 and 80 isn't on the board!)
+      // Teen/Ty Acoustic Twin Disambiguation (always triggers if twin isn't a valid multiple of currentDivisor!)
       const twin = TEEN_TY_TWINS[questTarget];
-      if (twin && !spheres.some(s => s.value === twin)) {
+      if (twin && ((twin % currentDivisor !== 0) || !spheres.some(s => s.value === twin))) {
         for (const m of digitMatches) {
           if (parseInt(m, 10) === twin) {
             const spec = DIVISOR_TARGET_PHONETICS[questTarget];
@@ -1100,7 +1154,7 @@
       }
     }
 
-    // 1. Instant Quest Target Phonetics + Active-Quest ASR Confusion Matrix (beats distractor digits like "8 10" -> 18!)
+    // 1. Instant Quest Target Phonetics + Active-Quest ASR Confusion Matrix + Clipped Quest Prefix (beats distractor digits!)
     if (questTarget && DIVISOR_TARGET_PHONETICS[questTarget]) {
       const qTargetSpec = DIVISOR_TARGET_PHONETICS[questTarget];
       for (const pat of qTargetSpec.patterns) {
@@ -1112,12 +1166,22 @@
       if (confPat && (confPat.test(text) || confPat.test(raw))) {
         return { number: questTarget, label: qTargetSpec.label, isQuest: true };
       }
+      // Check active-quest acoustic twin word (e.g. "thirteen" -> 30 on Divisor 6, "seventeen" -> 70 on Divisor 7)
       const twin = TEEN_TY_TWINS[questTarget];
-      if (twin && !spheres.some(s => s.value === twin) && DIVISOR_TARGET_PHONETICS[twin]) {
-        for (const tPat of DIVISOR_TARGET_PHONETICS[twin].patterns) {
-          if (tPat.test(text) || tPat.test(raw)) {
-            return { number: questTarget, label: qTargetSpec.label, isQuest: true };
-          }
+      if (twin && ((twin % currentDivisor !== 0) || !spheres.some(s => s.value === twin))) {
+        const twinPat = TEEN_TY_TWIN_PATTERNS[twin];
+        if (twinPat && (twinPat.test(text) || twinPat.test(raw))) {
+          return { number: questTarget, label: qTargetSpec.label, isQuest: true };
+        }
+      }
+      // Check clipped active-quest prefix BEFORE standalone tens ("twenty fou" -> 24, "thirty si" -> 36, "forty eigh" -> 48!)
+      const qCanon = NUMBER_CANONICAL_WORDS[questTarget];
+      if (qCanon) {
+        const qRaw = qCanon.replace(/[^a-z]/g, '');
+        const cleanRaw = text.replace(/[^a-z]/g, '');
+        const isExactTenOrUnit = EN_TENS[text] !== undefined || EN_UNITS[text] !== undefined;
+        if (!isExactTenOrUnit && cleanRaw.length >= 4 && cleanRaw.length >= qRaw.length - 2 && qRaw.startsWith(cleanRaw)) {
+          return { number: questTarget, label: qTargetSpec.label, isQuest: true };
         }
       }
     }
@@ -1138,10 +1202,16 @@
       return { number: questTarget, label: `NEXT TERM (${questTarget})`, isQuest: true };
     }
 
-    // 4. Divisor Target Multiples Fast-Path (Active divisor terms checked before full dictionary)
+    // 4. Divisor Target Multiples Fast-Path (Compound multiples checked BEFORE round tens so "dirty six" -> 36 beats 30!)
     const cfg = GAME_CONFIGS[currentDivisor];
     if (cfg && cfg.targetMultiples) {
-      for (const val of cfg.targetMultiples) {
+      const orderedMultiples = [...cfg.targetMultiples].sort((a, b) => {
+        const aRoundTen = (a >= 20 && a <= 90 && a % 10 === 0) ? 1 : 0;
+        const bRoundTen = (b >= 20 && b <= 90 && b % 10 === 0) ? 1 : 0;
+        if (aRoundTen !== bRoundTen) return aRoundTen - bRoundTen; // Non-round-tens (e.g. 36, 48, 108) first!
+        return b - a;
+      });
+      for (const val of orderedMultiples) {
         if (val === questTarget) continue;
         const spec = DIVISOR_TARGET_PHONETICS[val];
         if (spec) {
@@ -1149,6 +1219,13 @@
             if (pat.test(text) || pat.test(raw)) {
               return { number: val, label: spec.label, isQuest: false };
             }
+          }
+        }
+        // Also allow sibling compound multiples (>= 20) to match their confusion patterns when on board!
+        if (val >= 20 && spheres.some(s => s.value === val)) {
+          const sibConf = ACTIVE_QUEST_CONFUSIONS[val];
+          if (sibConf && (sibConf.test(text) || sibConf.test(raw))) {
+            return { number: val, label: spec ? spec.label : String(val), isQuest: false };
           }
         }
       }
@@ -1169,7 +1246,11 @@
       }
     }
 
-    // 6. Global Phonetic Target Multiples (Across all divisors)
+    // 6. Acoustic Phonetic Fuzzy Matcher (Prioritizes on-board multiples of 6, 7, 8, 9, 12, 13 BEFORE generic distractor words!)
+    const fuzzy = fuzzyMatchOnBoardSphere(text);
+    if (fuzzy) return fuzzy;
+
+    // 7. Global Phonetic Target Multiples (Across all divisors)
     for (const valStr in DIVISOR_TARGET_PHONETICS) {
       const val = Number(valStr);
       if (val === questTarget) continue;
@@ -1181,7 +1262,7 @@
       }
     }
 
-    // 7. Comprehensive Word-to-Number Fallback (Tagalog + English distractors)
+    // 8. Comprehensive Word-to-Number Fallback (Tagalog + English distractors)
     const sortedWords = Object.keys(WORD_TO_NUMBER).sort((a, b) => b.length - a.length);
     for (const w of sortedWords) {
       const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]?");
@@ -1191,10 +1272,6 @@
         return { number: val, label: w.toUpperCase(), isQuest: val === questTarget };
       }
     }
-
-    // 8. Acoustic Phonetic Fuzzy Matcher (Ultimate fallback for heavy regional accents!)
-    const fuzzy = fuzzyMatchOnBoardSphere(text);
-    if (fuzzy) return fuzzy;
 
     return null;
   }
@@ -1368,12 +1445,14 @@
   }
 
   function updateRealMicMeter(rms, isSpeaking) {
-    const pct = Math.min(100, Math.round(rms * 380));
+    // Pro studio sqrt VU meter curve: visibly illuminates even for soft/whispered numbers!
+    const vu = Math.sqrt(Math.max(0, rms));
+    const pct = Math.min(100, Math.round(vu * 280));
     const fill = document.getElementById('qGameMicMeterFill');
     if (fill) fill.style.width = `${pct}%`;
 
     const bars = document.querySelectorAll('#qGameMiniWave i');
-    const level = Math.max(0.14, Math.min(1.0, rms * 5.2));
+    const level = Math.max(0.16, Math.min(1.0, vu * 2.9));
     bars.forEach((bar, idx) => {
       const weight = idx === 2 ? 1.0 : (idx === 1 || idx === 3 ? 0.78 : 0.55);
       const jitter = 0.8 + 0.4 * Math.sin(performance.now() * 0.014 + idx * 1.4);
@@ -1448,9 +1527,14 @@
       statusOverride || (neural.modelReady ? '🎙️ Opening microphone...' : '🧠 Loading Local Whisper AI (one-time cache)...')
     );
 
+    // Sync live divisor & next multiple into Neural Whisper AI's 37-multiple logit bias!
+    neural.setDivisorContext(currentDivisor, questTarget);
+
     const started = await neural.start({
       mode: 'game',
-      whisperQuietMode: !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.whisperMode),
+      divisor: currentDivisor,
+      questTarget: questTarget,
+      whisperQuietMode: true, // Always MAX sensitivity in Quantum Divisor Game!
       callbacks: {
         onLog: (m) => logGameVoiceDiag(`[WhisperAI] ${m}`),
         onProgress: (pct) => {
@@ -1587,8 +1671,21 @@
       gameRecognition = rec;
       rec.lang = 'en-US';
       rec.interimResults = true;
-      rec.maxAlternatives = 5;
+      rec.maxAlternatives = 8;
       rec.continuous = !isMobile;
+
+      // Focus Cloud Speech grammar strictly on all 37 multiples of 6, 7, 8, 9, 12, and 13 when supported
+      try {
+        const SGL = window.SpeechGrammarList || window.webkitSpeechGrammarList;
+        if (SGL) {
+          const allWords = Object.values(NUMBER_CANONICAL_WORDS).join(' | ');
+          const allDigits = Object.keys(NUMBER_CANONICAL_WORDS).join(' | ');
+          const grammar = `#JSGF V1.0; grammar multiples; public <multiple> = ${allDigits} | ${allWords};`;
+          const list = new SGL();
+          list.addFromString(grammar, 1);
+          rec.grammars = list;
+        }
+      } catch (_) {}
 
       logGameVoiceDiag(`CLOUD START lang=en-US continuous=${rec.continuous}`);
 
@@ -2494,6 +2591,9 @@
     // Advance sequence: 2 -> 3 -> 4 ... -> 10
     questFactor++;
     questTarget = currentDivisor * questFactor;
+    if (window.OrlandoNeuralWhisper) {
+      window.OrlandoNeuralWhisper.setDivisorContext(currentDivisor, questTarget);
+    }
 
     // Replace the caught sphere with a UNIQUE non-multiple from reserve so total remains 20!
     const replacementVal = getUniqueReplacementValue();
@@ -2788,6 +2888,9 @@
     caughtMultiples = new Set();
     questFactor = 2; // Always starts at 2nd term
     questTarget = currentDivisor * 2;
+    if (window.OrlandoNeuralWhisper) {
+      window.OrlandoNeuralWhisper.setDivisorContext(currentDivisor, questTarget);
+    }
     shields = 3;
     consecutiveCorrect = 0;
     gamePaused = false;
@@ -3195,7 +3298,10 @@
     parseNumberFromSpeech: parseNumberFromSpeech,
     testWithPcmAudio: async (pcm16k) => {
       if (!window.OrlandoNeuralWhisper) return { error: 'Neural engine missing' };
-      const res = await window.OrlandoNeuralWhisper.transcribePcm(pcm16k, 'game', 0.35);
+      const res = await window.OrlandoNeuralWhisper.transcribePcm(pcm16k, 'game', 0.35, {
+        divisor: currentDivisor,
+        questTarget: questTarget
+      });
       if (res && res.text) {
         updateLiveSubtitle(`${res.text} (${res.latencyMs}ms)`);
         handleSpokenTerm(res.text);
