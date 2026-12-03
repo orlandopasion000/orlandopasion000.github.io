@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/vault-core.css?v=vault-v86">
-  <link rel="stylesheet" href="css/vault-pro.css?v=vault-v86">
+  <link rel="stylesheet" href="css/vault-core.css?v=vault-v87">
+  <link rel="stylesheet" href="css/vault-pro.css?v=vault-v87">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -259,10 +259,11 @@
         <span id="privacyMaskLabel">Masked</span>
       </button>
 
-      <!-- Immediate Vault Lock Button -->
+      <!-- Immediate Vault Lock Button + Live Idle Countdown -->
       <button type="button" class="btn-topbar-tool" id="btnTopbarLockVault" title="Lock Vault Immediately (Ctrl+Shift+L)">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span>Lock</span>
+        <span id="topbarAutoLockCountdown" class="topbar-lock-timer" aria-label="Auto-lock countdown">5:00</span>
       </button>
       <!-- 24K Swiss Gold Quantum Pill Launcher -->
       <button type="button" class="btn-topbar-desktop" id="btnTopbarLaunchApp" title="Open OrlandoVault in Dedicated Standalone Desktop App" aria-label="Open Main Web App">
@@ -3322,13 +3323,13 @@
         if (window.caches) {
           caches.keys().then(keys => {
             keys.forEach(k => {
-              if (k.startsWith('vault-') && k !== 'vault-jarvis-v86') {
+              if (k.startsWith('vault-') && k !== 'vault-jarvis-v87') {
                 caches.delete(k);
               }
             });
           });
         }
-        navigator.serviceWorker.register('vault-sw.js?v=vault-v86', { scope: '/orlandovault/' }).then(reg => {
+        navigator.serviceWorker.register('vault-sw.js?v=vault-v87', { scope: '/orlandovault/' }).then(reg => {
           if (reg && reg.update) reg.update();
         }).catch(err => {
           console.warn('Vault SW registration error:', err);
@@ -4574,6 +4575,7 @@
       'orlandovault_trusted_owner_v1': { type: 'LOCAL_ONLY', category: 'identity', schemaVersion: 1, dataType: 'object' },
       'orlandovault_remember_mode_v1': { type: 'LOCAL_ONLY', category: 'security', schemaVersion: 1, dataType: 'string' },
       'orlandovault_autolock_min': { type: 'LOCAL_ONLY', category: 'security', schemaVersion: 1, dataType: 'number' },
+      'orlandovault_autolock_v2': { type: 'LOCAL_ONLY', category: 'security', schemaVersion: 2, dataType: 'string' },
       'orlandovault_privacy_mask_v1': { type: 'LOCAL_ONLY', category: 'security', schemaVersion: 1, dataType: 'boolean' },
       'orlandovault_priority_pins_v4': { type: 'SYNC', category: 'pins', schemaVersion: 4, dataType: 'array' },
       'vault_jarvis_frecency_v1': { type: 'SYNC', category: 'frecency', schemaVersion: 1, dataType: 'object' },
@@ -4801,6 +4803,7 @@
     const LS_ENC_SNAPS = 'orlandovault_enc_snaps_v4';
     const LS_BIO_WRAP = 'orlandovault_bio_wrap_v4';
     const LS_AUTOLOCK_MIN = 'orlandovault_autolock_min';
+    const LS_AUTOLOCK_V2 = 'orlandovault_autolock_v2';
     const LS_PRIVACY_MASK = 'orlandovault_privacy_mask_v1';
     const LS_MUTATION_JOURNAL = 'ov_mutation_journal';
 
@@ -4852,12 +4855,37 @@
       if (window.VaultTrustedDevice && typeof window.VaultTrustedDevice.getRememberDurationMs === 'function') {
         return window.VaultTrustedDevice.getRememberDurationMs();
       }
-      const val = localStorage.getItem('orlandovault_remember_mode_v1') || localStorage.getItem(LS_AUTOLOCK_MIN) || '5';
+      const val = localStorage.getItem(LS_AUTOLOCK_V2) || '5';
       if (val === 'remember_90d') return 90 * 24 * 60 * 60 * 1000;
       if (val === 'remember_24h') return 24 * 60 * 60 * 1000;
       if (val === 'remember_8h') return 8 * 60 * 60 * 1000;
       const mins = parseInt(val, 10);
       return Math.max(1, isNaN(mins) ? 5 : mins) * 60 * 1000;
+    }
+
+    function updateAutoLockCountdownUI() {
+      const el = document.getElementById('topbarAutoLockCountdown');
+      if (!el) return;
+      if (!activeSessionKey) {
+        el.textContent = '';
+        el.classList.remove('urgent');
+        return;
+      }
+      const limitMs = getAutoLockMs();
+      const remainingMs = Math.max(0, limitMs - (Date.now() - lastActivityAt));
+      if (remainingMs >= 86400000) {
+        el.textContent = Math.ceil(remainingMs / 86400000) + 'd';
+        el.classList.remove('urgent');
+      } else if (remainingMs >= 3600000) {
+        el.textContent = Math.ceil(remainingMs / 3600000) + 'h';
+        el.classList.remove('urgent');
+      } else {
+        const totalSecs = Math.ceil(remainingMs / 1000);
+        const mins = Math.floor(totalSecs / 60);
+        const secs = totalSecs % 60;
+        el.textContent = mins + ':' + String(secs).padStart(2, '0');
+        el.classList.toggle('urgent', remainingMs <= 30000);
+      }
     }
 
     function checkIdleAutoLockNow() {
@@ -4876,6 +4904,7 @@
       if (checkIdleAutoLockNow()) return;
       const now = Date.now();
       lastActivityAt = now;
+      updateAutoLockCountdownUI();
       if (now - lastTrustedSessionRefreshAt >= 30000 && activeVaultMeta && window.VaultTrustedDevice && typeof window.VaultTrustedDevice.persistTrustedSession === 'function') {
         lastTrustedSessionRefreshAt = now;
         window.VaultTrustedDevice.persistTrustedSession(activeSessionKey, activeVaultMeta).catch(() => {});
@@ -5216,6 +5245,7 @@
       setLockError('');
       refreshBioButtonVisibility();
       syncPrivacyMaskUI();
+      updateAutoLockCountdownUI();
       if (typeof window.resumeVaultParticles === 'function') window.resumeVaultParticles();
       consumePendingPwaShortcut();
     }
@@ -6870,13 +6900,15 @@
       // Auto-lock / Remember Device selector in Sync Health modal
       const selAuto = document.getElementById('selectAutoLockMinutes');
       if (selAuto) {
-        const curMode = localStorage.getItem('orlandovault_remember_mode_v1') || localStorage.getItem(LS_AUTOLOCK_MIN) || '5';
+        const curMode = localStorage.getItem(LS_AUTOLOCK_V2) || '5';
         const hasOpt = Array.from(selAuto.options).some(o => o.value === curMode);
         selAuto.value = hasOpt ? curMode : '5';
         selAuto.onchange = () => {
+          localStorage.setItem(LS_AUTOLOCK_V2, selAuto.value);
           localStorage.setItem('orlandovault_remember_mode_v1', selAuto.value);
           localStorage.setItem(LS_AUTOLOCK_MIN, selAuto.value);
           recordUserActivity();
+          updateAutoLockCountdownUI();
           if (activeSessionKey && activeVaultMeta && window.VaultTrustedDevice) {
             window.VaultTrustedDevice.persistTrustedSession(activeSessionKey, activeVaultMeta).catch(() => {});
           }
@@ -6884,6 +6916,7 @@
           if (typeof showToast === 'function') showToast('🛡️ Updated: ' + lblText, '✅');
         };
       }
+      updateAutoLockCountdownUI();
 
       // Sync Health modal open/close & security controls
       const btnSyncHealth = document.getElementById('btnTopbarSyncHealth');
@@ -7212,7 +7245,7 @@
             if (window.VaultFaceId && typeof window.VaultFaceId.onKeypadDigitClick === 'function') {
               window.VaultFaceId.onKeypadDigitClick();
             }
-            if (performance.now() - lastPointerAt < 450 && e.detail > 0) return;
+            if (performance.now() - lastPointerAt < 900) return;
             triggerKeyPressVisual(btn);
             appendIosPinDigit(btn.getAttribute('data-digit'));
           });
@@ -7419,10 +7452,12 @@
         if (lockOv) new ResizeObserver(scheduleLensSync).observe(lockOv);
       }
 
-      // Activity & Auto-Lock / Instant Privacy Curtain (sleeping-tab resilient)
-      ['pointerdown', 'mousemove', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+      // Activity & Auto-Lock / Instant Privacy Curtain:
+      // Intentional interaction resets timer; passive mousemove only checks expiry without resetting clock!
+      ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(evt => {
         window.addEventListener(evt, recordUserActivity, { passive: true });
       });
+      window.addEventListener('mousemove', checkIdleAutoLockNow, { passive: true });
 
       document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'l') {
@@ -7481,9 +7516,11 @@
         updateSyncHealthUI();
       });
 
-      // Idle Auto-Lock Check (1s precision) + Sync Heartbeat (8s)
+      // Idle Auto-Lock Check (1s precision + live topbar countdown) + Sync Heartbeat (8s)
       setInterval(() => {
-        checkIdleAutoLockNow();
+        if (!checkIdleAutoLockNow()) {
+          updateAutoLockCountdownUI();
+        }
       }, 1000);
 
       setInterval(() => {
@@ -9388,10 +9425,10 @@
   })();
   </script>
 
-  <script src="js/vault-faceid.js?v=vault-v86"></script>
-  <script src="js/vault-templates.js?v=vault-v86"></script>
-  <script src="js/totp-watchtower.js?v=vault-v86"></script>
-  <script src="js/cloud-telemetry.js?v=vault-v86"></script>
-  <script src="js/autofill-bridge.js?v=vault-v86"></script>
+  <script src="js/vault-faceid.js?v=vault-v87"></script>
+  <script src="js/vault-templates.js?v=vault-v87"></script>
+  <script src="js/totp-watchtower.js?v=vault-v87"></script>
+  <script src="js/cloud-telemetry.js?v=vault-v87"></script>
+  <script src="js/autofill-bridge.js?v=vault-v87"></script>
 </body>
 </html>

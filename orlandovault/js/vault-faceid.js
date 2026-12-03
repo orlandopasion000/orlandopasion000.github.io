@@ -9,6 +9,7 @@
   const LS_FACEID_DISMISSED = 'orlandovault_faceid_prompt_dismissed_v1';
   const LS_TRUSTED_OWNER = 'orlandovault_trusted_owner_v1';
   const LS_REMEMBER_MODE = 'orlandovault_remember_mode_v1';
+  const LS_AUTOLOCK_V2 = 'orlandovault_autolock_v2';
   const IDB_FACEID_DB = 'orlandovault_faceid_idb_v4';
   const IDB_FACEID_STORE = 'hw_keys';
   const IDB_FACEID_KEY = 'bio_wrap_key_v4';
@@ -1009,7 +1010,7 @@
 
   function getRememberDurationMs() {
     try {
-      const val = localStorage.getItem(LS_REMEMBER_MODE) || localStorage.getItem('orlandovault_autolock_min') || '5';
+      const val = localStorage.getItem(LS_AUTOLOCK_V2) || '5';
       if (val === 'remember_90d') return 90 * 24 * 60 * 60 * 1000;
       if (val === 'remember_24h') return 24 * 60 * 60 * 1000;
       if (val === 'remember_8h') return 8 * 60 * 60 * 1000;

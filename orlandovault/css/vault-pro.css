@@ -1554,3 +1554,19 @@
 @media (max-width: 700px) {
   .zenbook-bio-window { display: none !important; }
 }
+.topbar-lock-timer {
+  font-family: var(--font-tech, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+.topbar-lock-timer.urgent {
+  background: rgba(245, 158, 11, 0.28);
+  color: #fde047;
+}
