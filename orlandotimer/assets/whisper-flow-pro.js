@@ -1388,6 +1388,87 @@
     }
   }
 
+  // Automatic Local Neural Whisper AI Engine for Studio Dictation (Zero Network Errors!)
+  async function startStudioNeuralFallback() {
+    const neural = window.OrlandoNeuralWhisper;
+    if (!neural) return false;
+
+    if (recognition) {
+      try { recognition.onend = null; recognition.onerror = null; recognition.abort(); } catch (_) {}
+      recognition = null;
+    }
+    stopAudioVisualizer();
+
+    state.isListening = true;
+    state.micStatus = neural.modelReady ? 'live' : 'starting';
+    state.micError = '';
+    logVoiceDiag('Studio switched to Local Neural OpenAI Whisper AI');
+    updateStudioUI();
+
+    const studioBars = document.querySelectorAll('#wisprWaveform .wispr-bar');
+    const miniBars = document.querySelectorAll('#wisprMiniWaveform .wfp-bar');
+    const vadBadge = document.getElementById('wisprVadBadge');
+    const vadLabel = document.getElementById('wisprVadLabel');
+    const liveStreamEl = document.getElementById('wisprLiveStream');
+    const miniText = document.getElementById('wisprMiniTranscript');
+
+    const ok = await neural.start({
+      mode: 'studio',
+      whisperQuietMode: state.whisperMode,
+      callbacks: {
+        onLog: (m) => logVoiceDiag(`[StudioWhisperAI] ${m}`),
+        onProgress: (pct) => {
+          if (liveStreamEl) {
+            liveStreamEl.innerHTML = `<span class="interim-active">🧠 Loading Local Whisper AI ${pct}% (one-time browser cache)...</span>`;
+          }
+          if (miniText) miniText.textContent = `🧠 Loading Whisper AI ${pct}%...`;
+        },
+        onStatus: (st, msg) => {
+          if (st === 'ready' || st === 'live') {
+            state.micStatus = 'live';
+            if (liveStreamEl) {
+              liveStreamEl.innerHTML = `<span class="interim-idle">🧠 Local Whisper AI Live — Speak freely (Works in ALL browsers &amp; offline)!</span>`;
+            }
+            if (miniText) miniText.textContent = '🧠 Local Whisper AI · Listening...';
+          } else if (st === 'hearing') {
+            if (liveStreamEl) liveStreamEl.innerHTML = `<span class="interim-active">🗣️ Hearing your voice...</span>`;
+          } else if (st === 'decoding') {
+            if (liveStreamEl) liveStreamEl.innerHTML = `<span class="interim-active">⚡ Whisper AI decoding...</span>`;
+          }
+        },
+        onLevel: (rms, db, isSpeaking) => {
+          if (vadBadge && vadLabel) {
+            vadBadge.classList.toggle('is-speaking', isSpeaking);
+            vadLabel.textContent = isSpeaking ? `SPEAKING · ${db}dB` : `WHISPER AI · ${db}dB`;
+          }
+          const level = Math.max(0.12, Math.min(1.0, rms * 5.5));
+          studioBars.forEach((bar, idx) => {
+            const w = 0.55 + 0.45 * Math.sin(performance.now() * 0.014 + idx * 0.65);
+            const h = Math.round(4 + level * w * 22);
+            bar.style.height = `${Math.max(4, Math.min(26, h))}px`;
+          });
+          miniBars.forEach((bar, idx) => {
+            const w = 0.55 + 0.45 * Math.sin(performance.now() * 0.016 + idx * 0.8);
+            const h = Math.round(4 + level * w * 14);
+            bar.style.height = `${Math.max(4, Math.min(18, h))}px`;
+          });
+        },
+        onTranscript: (text) => {
+          if (!state.isListening || !text) return;
+          processFinalDictation(text, 0.98);
+        },
+        onError: (stage, msg) => {
+          state.isListening = false;
+          state.micStatus = 'error';
+          state.micError = msg;
+          updateStudioUI();
+          showWisprToast(`⚠️ ${msg}`);
+        }
+      }
+    });
+    return ok;
+  }
+
   function startListening() {
     if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
       const msg = 'Microphone requires HTTPS (secure link)';
@@ -1401,6 +1482,11 @@
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
+      // Firefox / Safari-without-SpeechRec -> Seamless Local OpenAI Whisper AI!
+      if (window.OrlandoNeuralWhisper) {
+        startStudioNeuralFallback();
+        return;
+      }
       const msg = 'Voice needs Google Chrome, Edge, or Safari';
       state.isListening = false;
       logVoiceDiag(`ERROR: ${msg}`);
@@ -1593,6 +1679,12 @@
           updateStudioUI();
           showWisprToast('⚠️ No microphone detected. Tap 🔧 Mic Test to check your mic.');
         } else if (err === 'network') {
+          // Seamless auto-upgrade to Local OpenAI Whisper AI when Cloud Web Speech fails!
+          if (window.OrlandoNeuralWhisper) {
+            logVoiceDiag('Cloud Web Speech network error — auto-switching Studio to Local Neural Whisper AI!');
+            startStudioNeuralFallback();
+            return;
+          }
           consecutiveNetErrors++;
           if (consecutiveNetErrors >= 3) {
             state.isListening = false;
@@ -1788,6 +1880,9 @@
     if (restartTimeout) {
       clearTimeout(restartTimeout);
       restartTimeout = null;
+    }
+    if (window.OrlandoNeuralWhisper && window.OrlandoNeuralWhisper.mode === 'studio') {
+      try { window.OrlandoNeuralWhisper.stop(); } catch (_) {}
     }
     if (recognition) {
       try {

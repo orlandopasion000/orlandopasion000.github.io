@@ -3,7 +3,7 @@
  * Enables ultra-fast offline caching & PWA installation
  */
 
-const CACHE_NAME = 'orlandotimer-v56';
+const CACHE_NAME = 'orlandotimer-v57';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
@@ -17,6 +17,8 @@ const ASSETS_TO_CACHE = [
   'assets/ot-icon-512.png',
   'assets/app-icon.ico',
   'assets/lexend.ttf',
+  'assets/neural-whisper-engine.js',
+  'assets/whisper-worker.js',
   'assets/quantum-divisor-game.js',
   'assets/whisper-flow-pro.js'
 ];

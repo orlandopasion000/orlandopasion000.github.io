@@ -1577,7 +1577,11 @@
         <span class="qg-mini-wave" id="qGameMiniWave">
           <i></i><i></i><i></i><i></i><i></i>
         </span>
-        <span id="qGameVoiceLiveText">Wispr Ultra Listening — Say the next term...</span>
+        <span class="qg-live-mic-meter" title="Real Physical Microphone Input Level">
+          <span class="qg-live-mic-fill" id="qGameMicMeterFill"></span>
+        </span>
+        <span id="qGameVoiceLiveText">🧠 Whisper AI Ready — Say the next term!</span>
+        <button type="button" class="qg-engine-chip" id="btnGameVoiceEngine" title="Switch Voice Engine: Local Neural Whisper AI (works in all browsers & offline) vs Cloud Speech">🧠 Whisper AI</button>
         <button type="button" class="qg-mic-test-btn" id="btnGameMicTest" title="Open Live Microphone Volume Meter & Voice Diagnostics">🔧 Mic Test</button>
       </div>
       <div class="qg-voice-feedback-pill" id="qGameVoiceFeedback" style="display:none;" title="Auditory Voice Speech Recognized">
@@ -1690,9 +1694,10 @@
 
   <script src="assets/relative-time.js"></script>
   <script src="assets/qrcode.min.js"></script>
-  <script src="app.js?v=33.0"></script>
-  <script src="assets/quantum-divisor-game.js?v=13.0"></script>
-  <script src="assets/whisper-flow-pro.js?v=5.0"></script>
+  <script src="app.js?v=34.0"></script>
+  <script src="assets/neural-whisper-engine.js?v=1.0"></script>
+  <script src="assets/quantum-divisor-game.js?v=14.0"></script>
+  <script src="assets/whisper-flow-pro.js?v=6.0"></script>
 
 </body>
 </html>

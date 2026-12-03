@@ -1057,7 +1057,18 @@
     const raw = transcript.trim();
     const text = normalizeSpeechDiction(raw);
 
-    // 0. Instant Direct Digits Check (Handles "12", "12:00", "12th", "$12", "6×2=12", "18.")
+    // 0. Instant Active-Quest Priority Checks (ALWAYS beats non-quest distractor digits!)
+    // 0A. Term Factor Reference ("term 7", "term ten", "second term") -> instant questTarget!
+    if (questFactor) {
+      const numWords = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+      const ordWords = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+      const termRegex = new RegExp(`\\b(?:term\\s*${questFactor}|term\\s*${numWords[questFactor] || ''}|${ordWords[questFactor] || ''}\\s*term)\\b`, 'i');
+      if (termRegex.test(text) || termRegex.test(raw)) {
+        return { number: questTarget, label: `TERM ${questFactor} (${questTarget})`, isQuest: true };
+      }
+    }
+
+    // 0B. Direct Digits Check for Active questTarget (including split digits "1 2" -> 12, "1 8" -> 18, "1 0 8" -> 108)
     const digitMatches = [];
     const digitRe = /(?:^|[^\d])(\d{1,3})(?:st|nd|rd|th)?(?=$|[^\d])/g;
     let dm;
@@ -1065,7 +1076,6 @@
       digitMatches.push(dm[1]);
     }
     if (digitMatches.length > 0) {
-      // 0A. Match active questTarget directly (or split digits like "1 2" -> 12, "1 8" -> 18, "1 0 8" -> 108)?
       const joinedNum = digitMatches.length >= 2 ? parseInt(digitMatches.join(''), 10) : NaN;
       if (joinedNum === questTarget) {
         const spec = DIVISOR_TARGET_PHONETICS[questTarget];
@@ -1078,7 +1088,7 @@
           return { number: questTarget, label: spec ? spec.label : String(questTarget), isQuest: true };
         }
       }
-      // 0B. Teen/Ty Acoustic Twin Disambiguation (e.g. heard "80" when questTarget=18 and 80 isn't on the board!)
+      // Teen/Ty Acoustic Twin Disambiguation (e.g. heard "80" when questTarget=18 and 80 isn't on the board!)
       const twin = TEEN_TY_TWINS[questTarget];
       if (twin && !spheres.some(s => s.value === twin)) {
         for (const m of digitMatches) {
@@ -1088,17 +1098,9 @@
           }
         }
       }
-      // 0C. Match another sphere currently on the cosmic canvas?
-      for (const m of digitMatches) {
-        const num = parseInt(m, 10);
-        if (!isNaN(num) && spheres.some(s => s.value === num)) {
-          const spec = DIVISOR_TARGET_PHONETICS[num];
-          return { number: num, label: spec ? spec.label : String(num), isQuest: num === questTarget };
-        }
-      }
     }
 
-    // 1. Instant Quest Target Fast-Path (Exact Phonetics + Real-World Single-Word ASR Confusion Matrix!)
+    // 1. Instant Quest Target Phonetics + Active-Quest ASR Confusion Matrix (beats distractor digits like "8 10" -> 18!)
     if (questTarget && DIVISOR_TARGET_PHONETICS[questTarget]) {
       const qTargetSpec = DIVISOR_TARGET_PHONETICS[questTarget];
       for (const pat of qTargetSpec.patterns) {
@@ -1110,7 +1112,6 @@
       if (confPat && (confPat.test(text) || confPat.test(raw))) {
         return { number: questTarget, label: qTargetSpec.label, isQuest: true };
       }
-      // Word-form Teen/Ty twin check (e.g. "eighty" when questTarget=18 and 80 is not on board!)
       const twin = TEEN_TY_TWINS[questTarget];
       if (twin && !spheres.some(s => s.value === twin) && DIVISOR_TARGET_PHONETICS[twin]) {
         for (const tPat of DIVISOR_TARGET_PHONETICS[twin].patterns) {
@@ -1121,13 +1122,14 @@
       }
     }
 
-    // 2. Term Factor Reference (e.g. "term 2", "term two", "second term")
-    if (questFactor) {
-      const numWords = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-      const ordWords = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
-      const termRegex = new RegExp(`\\b(?:term\\s*${questFactor}|term\\s*${numWords[questFactor] || ''}|${ordWords[questFactor] || ''}\\s*term)\\b`, 'i');
-      if (termRegex.test(text) || termRegex.test(raw)) {
-        return { number: questTarget, label: `TERM ${questFactor} (${questTarget})`, isQuest: true };
+    // 2. Non-Quest Direct Digits on Board (e.g. student spoke another sphere number on screen)
+    if (digitMatches.length > 0) {
+      for (const m of digitMatches) {
+        const num = parseInt(m, 10);
+        if (!isNaN(num) && spheres.some(s => s.value === num)) {
+          const spec = DIVISOR_TARGET_PHONETICS[num];
+          return { number: num, label: spec ? spec.label : String(num), isQuest: num === questTarget };
+        }
       }
     }
 
@@ -1340,10 +1342,11 @@
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 3D. DEDICATED LASER-FOCUSED IN-GAME VOICE FOCUS ENGINE (ON / OFF SWITCH)
+  // 3D. DUAL-ENGINE NEURAL WHISPER AI + CLOUD HYBRID VOICE FOCUS (ON / OFF)
   // ══════════════════════════════════════════════════════════════════════════
   let gameVoiceEnabled = false;
-  let gameVoiceStatus = 'off'; // 'off' | 'starting' | 'live' | 'hearing' | 'error'
+  let gameVoiceEngineMode = 'neural'; // 'neural' (Local OpenAI Whisper AI - works in ALL browsers!) | 'cloud' (Web Speech API)
+  let gameVoiceStatus = 'off'; // 'off' | 'starting' | 'loading' | 'live' | 'hearing' | 'decoding' | 'error'
   let gameVoiceError = '';
   let gameRecognition = null;
   let gameVoiceRestartTimer = null;
@@ -1353,12 +1356,34 @@
   let gameVoiceWaveId = null;
   let gameVoiceLevel = 0.16;
   let whisperWasListeningBeforeGameVoice = false;
+  let gameVoiceSessionSeq = 0;
+  let gameVoiceSwitchTimer = null;
 
   function logGameVoiceDiag(msg) {
     if (window.WhisperFlowPro && window.WhisperFlowPro.state && Array.isArray(window.WhisperFlowPro.state.diagLog)) {
       const ts = new Date().toTimeString().split(' ')[0];
       window.WhisperFlowPro.state.diagLog.unshift(`[${ts}] [GameVoice] ${msg}`);
-      if (window.WhisperFlowPro.state.diagLog.length > 18) window.WhisperFlowPro.state.diagLog.pop();
+      if (window.WhisperFlowPro.state.diagLog.length > 22) window.WhisperFlowPro.state.diagLog.pop();
+    }
+  }
+
+  function updateRealMicMeter(rms, isSpeaking) {
+    const pct = Math.min(100, Math.round(rms * 380));
+    const fill = document.getElementById('qGameMicMeterFill');
+    if (fill) fill.style.width = `${pct}%`;
+
+    const bars = document.querySelectorAll('#qGameMiniWave i');
+    const level = Math.max(0.14, Math.min(1.0, rms * 5.2));
+    bars.forEach((bar, idx) => {
+      const weight = idx === 2 ? 1.0 : (idx === 1 || idx === 3 ? 0.78 : 0.55);
+      const jitter = 0.8 + 0.4 * Math.sin(performance.now() * 0.014 + idx * 1.4);
+      const h = Math.round(3 + level * weight * jitter * 11);
+      bar.style.height = `${Math.max(3, Math.min(14, h))}px`;
+    });
+
+    const btn = document.getElementById('qGameVoiceToggleBtn');
+    if (btn && gameVoiceEnabled) {
+      btn.classList.toggle('is-hearing', !!isSpeaking);
     }
   }
 
@@ -1367,7 +1392,7 @@
     let step = 0;
     const bars = document.querySelectorAll('#qGameMiniWave i');
     const tick = () => {
-      if (!gameVoiceEnabled) return;
+      if (!gameVoiceEnabled || gameVoiceEngineMode === 'neural') return;
       step += 0.18;
       gameVoiceLevel = Math.max(0.18, gameVoiceLevel * 0.93);
       bars.forEach((bar, idx) => {
@@ -1385,20 +1410,143 @@
     gameVoiceWaveId = null;
     gameVoiceLevel = 0.16;
     document.querySelectorAll('#qGameMiniWave i').forEach(b => { b.style.height = '3px'; });
+    const fill = document.getElementById('qGameMicMeterFill');
+    if (fill) fill.style.width = '0%';
   }
 
-  function startDedicatedGameVoice() {
-    // 1. Check HTTPS & Browser SpeechRecognition support
-    if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-      gameVoiceEnabled = false;
-      gameVoiceStatus = 'error';
-      gameVoiceError = 'Voice needs HTTPS secure link';
-      syncVoiceButton();
+  function syncEngineChipUI() {
+    const chip = document.getElementById('btnGameVoiceEngine');
+    if (!chip) return;
+    if (gameVoiceEngineMode === 'neural') {
+      chip.textContent = '🧠 Whisper AI';
+      chip.classList.remove('is-cloud');
+      chip.setAttribute('title', 'Local Neural OpenAI Whisper AI (works in ALL browsers & offline). Click to switch to Cloud Speech.');
+    } else {
+      chip.textContent = '⚡ Cloud';
+      chip.classList.add('is-cloud');
+      chip.setAttribute('title', 'Chrome Cloud Speech API. Click to switch to Local Neural Whisper AI.');
+    }
+  }
+
+  // Primary Engine: Real Local OpenAI Whisper AI (Works in Chrome, Edge, Brave, Firefox, Safari, WebView, Offline!)
+  async function startNeuralGameVoice(statusOverride = '') {
+    const neural = window.OrlandoNeuralWhisper;
+    if (!neural) {
+      gameVoiceEngineMode = 'cloud';
+      startCloudGameVoice();
       return;
     }
 
+    const seq = ++gameVoiceSessionSeq;
+    gameVoiceEnabled = true;
+    gameVoiceStatus = neural.modelReady ? 'starting' : 'loading';
+    gameVoiceError = '';
+    syncEngineChipUI();
+    syncVoiceButton();
+    updateVoiceStatus(
+      neural.modelReady ? 'starting' : 'loading',
+      statusOverride || (neural.modelReady ? '🎙️ Opening microphone...' : '🧠 Loading Local Whisper AI (one-time cache)...')
+    );
+
+    const started = await neural.start({
+      mode: 'game',
+      whisperQuietMode: !!(window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.whisperMode),
+      callbacks: {
+        onLog: (m) => logGameVoiceDiag(`[WhisperAI] ${m}`),
+        onProgress: (pct) => {
+          if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || gameVoiceEngineMode !== 'neural') return;
+          if (!neural.modelReady) {
+            gameVoiceStatus = 'loading';
+            updateVoiceStatus('loading', `🧠 Loading Whisper AI ${pct}% (cached forever after)...`);
+          }
+        },
+        onStatus: (st, msg) => {
+          if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || gameVoiceEngineMode !== 'neural') return;
+          if (st === 'ready') {
+            gameVoiceStatus = 'live';
+            syncVoiceButton();
+            updateVoiceStatus('live', '🟢 Whisper AI Live — Say the next term!');
+          } else if (st === 'live') {
+            gameVoiceStatus = 'live';
+            syncVoiceButton();
+            updateVoiceStatus('live', statusOverride || msg || '🟢 Whisper AI Live — Say the next term!');
+          } else if (st === 'hearing') {
+            gameVoiceStatus = 'hearing';
+            updateVoiceStatus('hearing', '🗣️ Hearing your voice...');
+          } else if (st === 'decoding') {
+            gameVoiceStatus = 'decoding';
+            updateVoiceStatus('hearing', '⚡ Whisper AI decoding...');
+          } else if (st === 'loading') {
+            gameVoiceStatus = 'loading';
+            updateVoiceStatus('loading', msg || '🧠 Loading Whisper AI...');
+          }
+        },
+        onLevel: (rms, db, isSpeaking) => {
+          if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || gameVoiceEngineMode !== 'neural') return;
+          updateRealMicMeter(rms, isSpeaking);
+        },
+        onTranscript: (text, meta) => {
+          if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || !activeGame || !text) return;
+          gameVoiceLastHeardAt = Date.now();
+          const msTag = meta && meta.latencyMs ? ` (${meta.latencyMs}ms)` : '';
+          updateLiveSubtitle(`${text}${msTag}`);
+          const matched = handleSpokenTerm(text);
+          if (!matched) {
+            // Also pass as multi-snippet candidate list for trailing-word precision
+            processVoiceCandidates([{ text, confidence: 0.96, isFinal: true }]);
+          }
+          // Return smoothly to live status after 3.2s
+          setTimeout(() => {
+            if (seq === gameVoiceSessionSeq && gameVoiceEnabled && (Date.now() - gameVoiceLastHeardAt >= 3000)) {
+              gameVoiceStatus = 'live';
+              updateVoiceStatus('live', '🟢 Whisper AI Live — Say the next term!');
+            }
+          }, 3200);
+        },
+        onError: (stage, msg) => {
+          if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || gameVoiceEngineMode !== 'neural') return;
+          logGameVoiceDiag(`Neural error (${stage}): ${msg}`);
+          if (stage === 'load' || stage === 'worker') {
+            // Automatic fallback to Cloud Web Speech if neural model download is blocked
+            const hasCloud = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+            if (hasCloud) {
+              logGameVoiceDiag('Neural load unavailable — auto-switching to Cloud Web Speech!');
+              neural.stop();
+              gameVoiceEngineMode = 'cloud';
+              syncEngineChipUI();
+              startCloudGameVoice();
+              return;
+            }
+          }
+          gameVoiceEnabled = false;
+          gameVoiceStatus = 'error';
+          gameVoiceError = msg || 'Microphone Error';
+          stopGameMiniWave();
+          syncVoiceButton();
+        }
+      }
+    });
+
+    if (seq !== gameVoiceSessionSeq || gameVoiceEngineMode !== 'neural') return;
+    if (!started && gameVoiceEnabled) {
+      gameVoiceEnabled = false;
+      if (gameVoiceStatus !== 'error') {
+        gameVoiceStatus = 'error';
+        gameVoiceError = 'Could not open microphone — Allow mic permission';
+      }
+      syncVoiceButton();
+    }
+  }
+
+  // Secondary Engine: Browser Cloud Web Speech API (Auto-falls back to Local Whisper AI on network error!)
+  function startCloudGameVoice() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
+      if (window.OrlandoNeuralWhisper) {
+        gameVoiceEngineMode = 'neural';
+        startNeuralGameVoice();
+        return;
+      }
       gameVoiceEnabled = false;
       gameVoiceStatus = 'error';
       gameVoiceError = 'Voice needs Google Chrome, Edge, or Safari';
@@ -1406,29 +1554,25 @@
       return;
     }
 
-    // 2. Exclusively pause competing background WhisperFlowPro so 100% of microphone goes to the game!
-    if (window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isListening) {
-      whisperWasListeningBeforeGameVoice = true;
-      try { window.WhisperFlowPro.stop(); } catch (_) {}
-    }
-
     if (gameVoiceRestartTimer) {
       clearTimeout(gameVoiceRestartTimer);
       gameVoiceRestartTimer = null;
     }
 
+    const seq = ++gameVoiceSessionSeq;
     gameVoiceEnabled = true;
     gameVoiceStatus = 'starting';
     gameVoiceError = '';
     gameVoiceRestartCount = 0;
     gameVoiceNetErrors = 0;
+    syncEngineChipUI();
     syncVoiceButton();
     startGameMiniWave();
 
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 
     const launchRecognizer = () => {
-      if (!gameVoiceEnabled || !activeGame) return;
+      if (!gameVoiceEnabled || !activeGame || gameVoiceEngineMode !== 'cloud') return;
 
       if (gameRecognition) {
         try {
@@ -1441,24 +1585,22 @@
 
       const rec = new SpeechRec();
       gameRecognition = rec;
-      rec.lang = 'en-US'; // Universally installed on 100% of devices for English numbers
+      rec.lang = 'en-US';
       rec.interimResults = true;
       rec.maxAlternatives = 5;
-      rec.continuous = !isMobile; // Mobile Chrome/Safari works cleanly with rapid auto-restart
+      rec.continuous = !isMobile;
 
-      logGameVoiceDiag(`START lang=en-US continuous=${rec.continuous}`);
+      logGameVoiceDiag(`CLOUD START lang=en-US continuous=${rec.continuous}`);
 
       rec.onstart = () => {
-        logGameVoiceDiag('onstart');
         if (gameVoiceNetErrors === 0) {
           gameVoiceStatus = 'live';
           syncVoiceButton();
-          updateVoiceStatus('live', '🟢 Voice Focus ON — Say the next term!');
+          updateVoiceStatus('live', '🟢 Cloud Voice ON — Say the next term!');
         }
       };
 
       rec.onaudiostart = () => {
-        logGameVoiceDiag('onaudiostart (mic hardware capturing)');
         gameVoiceLevel = 0.42;
         if (gameVoiceNetErrors === 0) {
           gameVoiceStatus = 'live';
@@ -1467,13 +1609,9 @@
         }
       };
 
-      rec.onsoundstart = () => {
-        logGameVoiceDiag('onsoundstart');
-        gameVoiceLevel = 0.7;
-      };
+      rec.onsoundstart = () => { gameVoiceLevel = 0.7; };
 
       rec.onspeechstart = () => {
-        logGameVoiceDiag('onspeechstart');
         gameVoiceLevel = 0.98;
         gameVoiceNetErrors = 0;
         gameVoiceStatus = 'hearing';
@@ -1482,7 +1620,6 @@
       };
 
       rec.onspeechend = () => {
-        logGameVoiceDiag('onspeechend');
         gameVoiceLevel = 0.28;
         if (gameVoiceEnabled && (Date.now() - gameVoiceLastHeardAt > 3800)) {
           gameVoiceStatus = 'live';
@@ -1499,7 +1636,6 @@
 
         const candidates = [];
         let combined = '';
-
         const startIdx = Math.max(0, event.resultIndex || 0);
         for (let i = startIdx; i < event.results.length; i++) {
           const res = event.results[i];
@@ -1516,22 +1652,10 @@
           }
         }
 
-        // Safety net: always ensure the very latest result is included even if resultIndex lagged
-        if (event.results.length > 0 && startIdx >= event.results.length) {
-          const lastRes = event.results[event.results.length - 1];
-          for (let k = 0; k < lastRes.length; k++) {
-            const t = (lastRes[k].transcript || '').trim();
-            if (t) {
-              candidates.push({ text: t, confidence: lastRes[k].confidence || 0.9, isFinal: lastRes.isFinal });
-              if (k === 0) combined = t;
-            }
-          }
-        }
-
         if (combined) {
           gameVoiceLastHeardAt = Date.now();
           candidates.unshift({ text: combined, confidence: 0.96, isFinal: false });
-          logGameVoiceDiag(`onresult: "${combined}" (${candidates.length} alts)`);
+          logGameVoiceDiag(`CLOUD onresult: "${combined}" (${candidates.length} alts)`);
           updateLiveSubtitle(combined);
           processVoiceCandidates(candidates);
         }
@@ -1539,7 +1663,7 @@
 
       rec.onerror = (e) => {
         const err = (e && e.error) || 'unknown';
-        logGameVoiceDiag(`onerror: ${err}`);
+        logGameVoiceDiag(`CLOUD onerror: ${err}`);
         if (err === 'not-allowed' || err === 'service-not-allowed') {
           gameVoiceEnabled = false;
           gameVoiceStatus = 'error';
@@ -1553,55 +1677,85 @@
           stopGameMiniWave();
           syncVoiceButton();
         } else if (err === 'network') {
+          // Instant auto-upgrade to Local Neural Whisper AI when Chrome Cloud Speech fails!
+          if (window.OrlandoNeuralWhisper) {
+            logGameVoiceDiag('Cloud network error — auto-switching to Local Neural Whisper AI!');
+            try { rec.onend = null; rec.abort(); } catch (_) {}
+            gameRecognition = null;
+            stopGameMiniWave();
+            gameVoiceEngineMode = 'neural';
+            startNeuralGameVoice('🟢 Auto-switched to Whisper AI — Say the next term!');
+            return;
+          }
           gameVoiceNetErrors++;
-          if (gameVoiceNetErrors >= 3) {
+          if (gameVoiceNetErrors >= 2) {
             gameVoiceEnabled = false;
             gameVoiceStatus = 'error';
-            gameVoiceError = 'Speech Service Offline/Blocked — Use Google Chrome w/ Internet';
+            gameVoiceError = 'Speech Service Offline/Blocked';
             stopGameMiniWave();
             syncVoiceButton();
-          } else {
-            gameVoiceStatus = 'error';
-            gameVoiceError = 'Reconnecting Speech Engine...';
-            updateVoiceStatus('error', gameVoiceError);
           }
         }
-        // 'no-speech' and 'aborted' are normal idle timeouts — onend restarts automatically!
       };
 
       rec.onend = () => {
-        logGameVoiceDiag('onend');
-        if (!gameVoiceEnabled || !activeGame) return;
+        if (!gameVoiceEnabled || !activeGame || gameVoiceEngineMode !== 'cloud') return;
         gameVoiceRestartCount++;
-        const delay = gameVoiceNetErrors > 0
-          ? 1200 * gameVoiceNetErrors
-          : (isMobile ? 120 : Math.min(800, 120 * gameVoiceRestartCount));
+        const delay = isMobile ? 120 : Math.min(800, 120 * gameVoiceRestartCount);
         gameVoiceRestartTimer = setTimeout(() => {
-          if (gameVoiceEnabled && activeGame) launchRecognizer();
+          if (gameVoiceEnabled && activeGame && gameVoiceEngineMode === 'cloud') launchRecognizer();
         }, delay);
       };
 
       try {
         rec.start();
       } catch (ex) {
-        logGameVoiceDiag(`start() err: ${ex.message}`);
         gameVoiceRestartTimer = setTimeout(() => {
-          if (gameVoiceEnabled && activeGame) launchRecognizer();
+          if (gameVoiceEnabled && activeGame && gameVoiceEngineMode === 'cloud') launchRecognizer();
         }, 300);
       }
     };
 
-    // Call synchronously inside user click gesture so Chrome/Android/Safari grant mic reliably!
     launchRecognizer();
   }
 
+  function startDedicatedGameVoice() {
+    if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      gameVoiceEnabled = false;
+      gameVoiceStatus = 'error';
+      gameVoiceError = 'Voice needs HTTPS secure link';
+      syncVoiceButton();
+      return;
+    }
+
+    // Exclusively pause competing background Studio recognition so 100% of microphone goes to the game!
+    if (window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isListening) {
+      whisperWasListeningBeforeGameVoice = true;
+      try { window.WhisperFlowPro.stop(); } catch (_) {}
+    }
+
+    if (gameVoiceEngineMode === 'neural' && window.OrlandoNeuralWhisper) {
+      startNeuralGameVoice();
+    } else {
+      startCloudGameVoice();
+    }
+  }
+
   function stopDedicatedGameVoice(restoreStudio = false) {
+    gameVoiceSessionSeq++;
+    if (gameVoiceSwitchTimer) {
+      clearTimeout(gameVoiceSwitchTimer);
+      gameVoiceSwitchTimer = null;
+    }
     gameVoiceEnabled = false;
     gameVoiceStatus = 'off';
     gameVoiceError = '';
     if (gameVoiceRestartTimer) {
       clearTimeout(gameVoiceRestartTimer);
       gameVoiceRestartTimer = null;
+    }
+    if (window.OrlandoNeuralWhisper) {
+      try { window.OrlandoNeuralWhisper.stop(false); } catch (_) {}
     }
     if (gameRecognition) {
       try {
@@ -1623,14 +1777,25 @@
   }
 
   function toggleDedicatedGameVoice() {
-    if (gameVoiceEnabled) {
-      // ALWAYS turn cleanly OFF whenever Voice Focus is ON (even if currently reconnecting!)
-      stopDedicatedGameVoice(false);
-    } else if (gameVoiceStatus === 'error') {
-      // Clear error and turn cleanly OFF on click (or let user click again for fresh ON)
+    if (gameVoiceEnabled || gameVoiceStatus === 'error') {
+      // ALWAYS turn cleanly OFF when currently ON or clearing an error
       stopDedicatedGameVoice(false);
     } else {
       startDedicatedGameVoice();
+    }
+  }
+
+  function switchGameVoiceEngine() {
+    const wasOn = gameVoiceEnabled;
+    if (wasOn) stopDedicatedGameVoice(false);
+    gameVoiceEngineMode = gameVoiceEngineMode === 'neural' ? 'cloud' : 'neural';
+    syncEngineChipUI();
+    if (wasOn) {
+      // Brief 150ms grace so OS audio hardware releases cleanly between Web Audio & Cloud Speech
+      gameVoiceSwitchTimer = setTimeout(() => {
+        gameVoiceSwitchTimer = null;
+        if (activeGame) startDedicatedGameVoice();
+      }, 150);
     }
   }
 
@@ -1648,25 +1813,25 @@
     const subText = document.getElementById('qGameVoiceLiveText');
     if (!subWrap || !subText) return;
     positionVoiceDock();
+    syncEngineChipUI();
 
     subWrap.classList.remove('is-live', 'is-hearing', 'is-error', 'is-off');
     if (status === 'error') {
       subWrap.style.display = 'inline-flex';
       subWrap.classList.add('is-error');
       subText.textContent = `⚠️ ${detailMsg || 'Mic Error'} — Tap to retry`;
-    } else if (status === 'hearing') {
+    } else if (status === 'hearing' || status === 'decoding') {
       subWrap.style.display = 'inline-flex';
       subWrap.classList.add('is-hearing');
       subText.textContent = detailMsg || '🗣️ Hearing your voice...';
     } else if (status === 'live') {
       subWrap.style.display = 'inline-flex';
       subWrap.classList.add('is-live');
-      subText.textContent = detailMsg || '🟢 Voice Focus ON — Say the next term!';
-    } else if (status === 'starting') {
+      subText.textContent = detailMsg || '🟢 Whisper AI Live — Say the next term!';
+    } else if (status === 'loading' || status === 'starting') {
       subWrap.style.display = 'inline-flex';
-      subText.textContent = detailMsg || '🎙️ Starting microphone...';
+      subText.textContent = detailMsg || '🧠 Loading Whisper AI...';
     } else {
-      // Clean zero-clutter canvas when Voice Focus is explicitly OFF
       subWrap.style.display = 'none';
     }
   }
@@ -2936,6 +3101,14 @@
       });
     }
 
+    const engineChipBtn = document.getElementById('btnGameVoiceEngine');
+    if (engineChipBtn) {
+      engineChipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        switchGameVoiceEngine();
+      });
+    }
+
     const micTestBtn = document.getElementById('btnGameMicTest');
     if (micTestBtn) {
       micTestBtn.addEventListener('click', (e) => {
@@ -2994,7 +3167,7 @@
       if (stateLabel) stateLabel.textContent = 'ON';
       btn.setAttribute('title', 'Voice Focus ON — Listening exclusively to your voice. Click to turn OFF.');
       if (gameVoiceStatus === 'starting') updateVoiceStatus('starting', '🎙️ Starting microphone...');
-      else if (gameVoiceStatus === 'live') updateVoiceStatus('live', '🟢 Voice Focus ON — Say the next term!');
+      else if (gameVoiceStatus === 'live') updateVoiceStatus('live', gameVoiceEngineMode === 'neural' ? '🟢 Whisper AI Live — Say the next term!' : '🟢 Cloud Voice ON — Say the next term!');
     } else {
       btn.setAttribute('aria-checked', 'false');
       if (stateLabel) stateLabel.textContent = 'OFF';
@@ -3014,9 +3187,21 @@
     exit: exit,
     isActive: () => !!activeGame,
     isVoiceFocusOn: () => gameVoiceEnabled,
+    getVoiceEngineMode: () => gameVoiceEngineMode,
     toggleVoiceFocus: toggleDedicatedGameVoice,
+    switchVoiceEngine: switchGameVoiceEngine,
     processVoiceInput: handleSpokenTerm,
     processVoiceCandidates: processVoiceCandidates,
+    parseNumberFromSpeech: parseNumberFromSpeech,
+    testWithPcmAudio: async (pcm16k) => {
+      if (!window.OrlandoNeuralWhisper) return { error: 'Neural engine missing' };
+      const res = await window.OrlandoNeuralWhisper.transcribePcm(pcm16k, 'game', 0.35);
+      if (res && res.text) {
+        updateLiveSubtitle(`${res.text} (${res.latencyMs}ms)`);
+        handleSpokenTerm(res.text);
+      }
+      return res;
+    },
     updateLiveSubtitle: updateLiveSubtitle,
     updateVoiceStatus: updateVoiceStatus,
     highlightAuditorySphere: highlightAuditorySphere,
