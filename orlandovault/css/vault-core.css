@@ -6463,7 +6463,7 @@
       -webkit-backdrop-filter: none !important;
       max-width: 680px;
       width: auto;
-      padding: max(54px, calc(env(safe-area-inset-top, 10px) + 46px)) 0 6px;
+      padding: 4px 0;
       overflow: visible;
     }
     .vault-gate-card.ios-pin-active .vault-gate-badge,
@@ -7058,7 +7058,7 @@
     }
     @media (max-height: 540px) and (orientation: landscape) {
       .vault-gate-card.ios-pin-active {
-        padding-top: 38px;
+        padding-top: 4px;
       }
       .ios-pin-wrap {
         --ios-btn-size: clamp(48px, 14.5dvh, 60px);

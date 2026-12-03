@@ -1570,3 +1570,9 @@
   background: rgba(245, 158, 11, 0.28);
   color: #fde047;
 }
+
+/* v88: Keep lock screen minimal — hide legacy floating overlay elements */
+#iosDynamicIsland,
+#zenbookBioWindow {
+  display: none !important;
+}

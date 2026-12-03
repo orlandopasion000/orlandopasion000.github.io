@@ -327,213 +327,49 @@
   // DYNAMIC ISLAND UI CONTROLLER
   // ==========================================================================
   function ensureDynamicIslandEl() {
-    let di = document.getElementById('iosDynamicIsland');
-    if (di) {
-      bindDynamicIslandClick(di);
-      return di;
-    }
-    const overlay = document.getElementById('vaultLockOverlay');
-    if (!overlay) return null;
-    di = document.createElement('div');
-    di.id = 'iosDynamicIsland';
-    di.className = 'ios-dynamic-island';
-    di.setAttribute('data-di-state', 'idle');
-    di.setAttribute('role', 'button');
-    di.setAttribute('tabindex', '0');
-    di.setAttribute('aria-label', 'Face ID Dynamic Island');
-    di.innerHTML = buildDynamicIslandInnerHtml();
-    overlay.insertBefore(di, overlay.firstChild);
-    bindDynamicIslandClick(di);
-    return di;
-  }
-
-  function buildDynamicIslandInnerHtml() {
-    return `
-      <span class="di-lock-wrap" aria-hidden="true">
-        <svg class="di-lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path class="di-lock-shackle" d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          <rect x="5" y="11" width="14" height="10" rx="2.5"></rect>
-        </svg>
-      </span>
-      <span class="di-label" id="iosDiText">Face ID</span>
-      <span class="di-face-wrap" aria-hidden="true">
-        <svg class="di-face-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8.5 3.5H5.5C4.4 3.5 3.5 4.4 3.5 5.5V8.5"/>
-          <path d="M19.5 3.5H22.5C23.6 3.5 24.5 4.4 24.5 5.5V8.5"/>
-          <path d="M3.5 19.5V22.5C3.5 23.6 4.4 24.5 5.5 24.5H8.5"/>
-          <path d="M24.5 19.5V22.5C24.5 23.6 23.6 24.5 22.5 24.5H19.5"/>
-          <path d="M9.8 10.2V12.2"/>
-          <path d="M18.2 10.2V12.2"/>
-          <path d="M14 10.2V14.6C14 15.3 13.5 15.8 12.8 15.8H12.2"/>
-          <path d="M10 18.2C11 19.6 12.4 20.3 14 20.3C15.6 20.3 17 19.6 18 18.2"/>
-        </svg>
-        ${buildFingerprintSvg('di-fp-svg')}
-        <svg class="di-check-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="14" cy="14" r="10.5"/>
-          <polyline points="9.5 14.3 12.6 17.5 18.8 11.2"/>
-        </svg>
-      </span>
-    `;
+    const staleDi = document.getElementById('iosDynamicIsland');
+    if (staleDi) staleDi.remove();
+    return null;
   }
 
   function ensureZenbookBioWindow() {
-    let win = document.getElementById('zenbookBioWindow');
-    if (win) return win;
-    const overlay = document.getElementById('vaultLockOverlay');
-    if (!overlay) return null;
-    win = document.createElement('div');
-    win.id = 'zenbookBioWindow';
-    win.className = 'zenbook-bio-window';
-    win.setAttribute('data-zb-state', 'idle');
-    win.innerHTML = `
-      <div class="zb-win-topbar">
-        <span class="zb-win-brand">🪟 Windows Security · ASUS Zenbook</span>
-        <span class="zb-win-tpm">ELAN · TPM 2.0</span>
-      </div>
-      <div class="zb-win-body">
-        <div class="zb-fp-ring" id="zbFpRingTrigger" role="button" tabindex="0" aria-label="Touch Fingerprint Sensor">
-          ${buildFingerprintSvg('zb-fp-svg')}
-          <div class="zb-scan-beam" aria-hidden="true"></div>
-        </div>
-        <div class="zb-win-copy">
-          <div class="zb-win-title" id="zbBioStatusTitle">Touch Fingerprint Sensor</div>
-          <div class="zb-win-sub" id="zbBioStatusSub">Rest finger on your ASUS Zenbook reader or press Enter</div>
-        </div>
-      </div>
-      <button type="button" class="zb-scan-btn" id="btnZenbookScanTrigger">🫆 Scan Fingerprint Now</button>
-    `;
-    overlay.appendChild(win);
-
-    const triggerScan = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      bioCancelledByUser = false;
-      wakeArmPending = false;
-      if (hasBioWrapConfigured()) {
-        unlockWithFaceId({ reason: 'zenbook_window', silentOnCancel: false }).catch(() => {});
-      } else {
-        forceEnrollPromptNextUnlock = true;
-        const subEl = document.getElementById('iosPinSubHint');
-        if (subEl) {
-          subEl.textContent = 'Enter your 6-digit passcode once to pair your ELAN touch sensor';
-          subEl.classList.add('visible');
-        }
-        const errEl = document.getElementById('vaultLockError');
-        if (errEl) {
-          errEl.textContent = 'Enter your 6-digit passcode once now, then click Activate Fingerprint Sensor to link Windows Hello.';
-          errEl.style.display = 'block';
-        }
-      }
-    };
-    document.getElementById('btnZenbookScanTrigger')?.addEventListener('click', triggerScan);
-    document.getElementById('zbFpRingTrigger')?.addEventListener('click', triggerScan);
-    return win;
+    const staleWin = document.getElementById('zenbookBioWindow');
+    if (staleWin) staleWin.remove();
+    return null;
   }
 
-  function syncZenbookBioWindow(state) {
-    const win = ensureZenbookBioWindow();
-    if (!win) return;
-    const prof = getBiometricDeviceProfile();
-    const gateCard = document.getElementById('vaultGateCard');
-    const pinActive = gateCard && gateCard.classList.contains('ios-pin-active');
-    const isConfigured = hasBioWrapConfigured();
-    const visible = currentPinMode === 'unlock' && !!pinActive && prof.kind === 'zenbook_fingerprint';
-    win.classList.toggle('visible', visible);
-    const st = !isConfigured ? 'setup' : (state || 'idle');
-    win.setAttribute('data-zb-state', st);
-    const ttl = document.getElementById('zbBioStatusTitle');
-    const sub = document.getElementById('zbBioStatusSub');
-    const btn = document.getElementById('btnZenbookScanTrigger');
-    if (ttl && sub) {
-      if (st === 'setup') {
-        ttl.textContent = 'Fingerprint Sensor Not Linked Yet';
-        sub.textContent = 'Unlock with 6-digit passcode once to pair ELAN Windows Hello';
-        if (btn) btn.textContent = '🔐 Pair ELAN Touch Sensor';
-      } else if (st === 'scanning') {
-        ttl.textContent = 'Touch Fingerprint Sensor Now';
-        sub.textContent = 'Put your finger on your ASUS Zenbook sensor';
-        if (btn) btn.textContent = '⏳ Listening for ELAN Sensor...';
-      } else if (st === 'matched') {
-        ttl.textContent = 'Fingerprint Verified';
-        sub.textContent = 'Unsealing AES-256-GCM Session Key';
-        if (btn) btn.textContent = '✅ Verified';
-      } else if (st === 'failed') {
-        ttl.textContent = 'Sensor Did Not Match';
-        sub.textContent = 'Click below to re-open Windows Security or enter PIN';
-        if (btn) btn.textContent = '🫆 Retry Windows Hello Sensor';
-      } else {
-        ttl.textContent = 'ELAN Fingerprint Sensor Ready';
-        sub.textContent = 'Touch sensor when Windows Security opens, or click below';
-        if (btn) btn.textContent = '🫆 Scan Fingerprint Now';
-      }
-    }
+  function syncZenbookBioWindow() {
+    ensureZenbookBioWindow();
   }
 
-  function setDynamicIslandState(state, customLabel) {
-    const di = ensureDynamicIslandEl();
-    if (!di) return;
-    const prof = getBiometricDeviceProfile();
+  function setDynamicIslandState() {
     if (diResetTimer) { clearTimeout(diResetTimer); diResetTimer = null; }
-    di.setAttribute('data-di-state', state || 'idle');
-    di.classList.toggle('di-mode-fingerprint', prof.iconKind === 'fingerprint');
-    const txt = document.getElementById('iosDiText');
-    if (txt) {
-      if (customLabel !== undefined) txt.textContent = customLabel;
-      else if (state === 'scanning') txt.textContent = prof.scanningLabel;
-      else if (state === 'matched') txt.textContent = prof.matchedLabel;
-      else if (state === 'failed') txt.textContent = prof.failedLabel;
-      else if (state === 'hint') txt.textContent = 'Passcode first';
-      else txt.textContent = '';
-    }
-    syncZenbookBioWindow(state || 'idle');
+    ensureDynamicIslandEl();
+    ensureZenbookBioWindow();
   }
 
-  function updateDynamicIslandVisibility(visible) {
-    const di = ensureDynamicIslandEl();
-    const prof = getBiometricDeviceProfile();
-    if (di) {
-      di.classList.toggle('visible', !!visible);
-      di.classList.toggle('di-mode-fingerprint', prof.iconKind === 'fingerprint');
-      if (visible) {
-        di.classList.toggle('di-configured', hasBioWrapConfigured());
-      }
-    }
-    syncZenbookBioWindow('idle');
+  function updateDynamicIslandVisibility() {
+    ensureDynamicIslandEl();
+    ensureZenbookBioWindow();
   }
 
   function handleDynamicIslandActivation() {
-    const prof = getBiometricDeviceProfile();
     bioCancelledByUser = false;
     wakeArmPending = false;
     if (hasBioWrapConfigured()) {
       unlockWithFaceId({ reason: 'dynamic_island', silentOnCancel: false }).catch(() => {});
       return;
     }
-    setDynamicIslandState('hint', 'Passcode first');
+    const prof = getBiometricDeviceProfile();
     const subEl = document.getElementById('iosPinSubHint');
     if (subEl) {
       subEl.textContent = `Enter your 6-digit passcode once to activate ${prof.shortLabel}`;
       subEl.classList.add('visible');
     }
     forceEnrollPromptNextUnlock = true;
-    diResetTimer = setTimeout(() => setDynamicIslandState('idle'), 1500);
   }
 
-  function bindDynamicIslandClick(di) {
-    if (!di || di._diBound) return;
-    di._diBound = true;
-    di.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      handleDynamicIslandActivation();
-    });
-    di.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        handleDynamicIslandActivation();
-      }
-    });
-  }
+  function bindDynamicIslandClick() {}
 
   // ==========================================================================
   // 1-TAP FACE ID ACTIVATION SHEET (#iosFaceIdEnrollSheet)
@@ -1717,16 +1553,13 @@
     clearTransientSecret,
     setDynamicIslandState,
     updateDynamicIslandVisibility,
-    getState: () => {
-      const di = document.getElementById('iosDynamicIsland');
-      return {
-        configured: hasBioWrapConfigured(),
-        diVisible: !!(di && di.classList.contains('visible')),
-        diState: di ? di.getAttribute('data-di-state') : 'missing',
-        gestureAutoSeekArmed,
-        inFlight: !!activeFaceIdPromise
-      };
-    }
+    getState: () => ({
+      configured: hasBioWrapConfigured(),
+      diVisible: false,
+      diState: 'disabled',
+      gestureAutoSeekArmed,
+      inFlight: !!activeFaceIdPromise
+    })
   };
 
   window.VaultEncryptedScans = {

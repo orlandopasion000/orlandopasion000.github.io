@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/vault-core.css?v=vault-v87">
-  <link rel="stylesheet" href="css/vault-pro.css?v=vault-v87">
+  <link rel="stylesheet" href="css/vault-core.css?v=vault-v88">
+  <link rel="stylesheet" href="css/vault-pro.css?v=vault-v88">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -39,41 +39,6 @@
       <img src="assets/lock-wallpaper-4k.jpg" alt="" class="ios-lock-bg-photo" id="iosLockBgPhoto" decoding="async" fetchpriority="high">
     </picture>
     <div class="ios-lock-scrim" aria-hidden="true"></div>
-    <div class="ios-dynamic-island" id="iosDynamicIsland" data-di-state="idle" role="button" tabindex="0" aria-label="Face ID Dynamic Island">
-      <span class="di-lock-wrap" aria-hidden="true">
-        <svg class="di-lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path class="di-lock-shackle" d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          <rect x="5" y="11" width="14" height="10" rx="2.5"></rect>
-        </svg>
-      </span>
-      <span class="di-label" id="iosDiText">Face ID</span>
-      <span class="di-face-wrap" aria-hidden="true">
-        <svg class="di-face-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8.5 3.5H5.5C4.4 3.5 3.5 4.4 3.5 5.5V8.5"/>
-          <path d="M19.5 3.5H22.5C23.6 3.5 24.5 4.4 24.5 5.5V8.5"/>
-          <path d="M3.5 19.5V22.5C3.5 23.6 4.4 24.5 5.5 24.5H8.5"/>
-          <path d="M24.5 19.5V22.5C24.5 23.6 23.6 24.5 22.5 24.5H19.5"/>
-          <path d="M9.8 10.2V12.2"/>
-          <path d="M18.2 10.2V12.2"/>
-          <path d="M14 10.2V14.6C14 15.3 13.5 15.8 12.8 15.8H12.2"/>
-          <path d="M10 18.2C11 19.6 12.4 20.3 14 20.3C15.6 20.3 17 19.6 18 18.2"/>
-        </svg>
-        <svg class="di-fp-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 4.2c-4.7 0-8.6 3.3-9.5 7.8"/>
-          <path d="M23.5 12c-.4-2.2-1.5-4.2-3.1-5.5"/>
-          <path d="M7.2 13.5c0-3.8 3-6.8 6.8-6.8 3.1 0 5.7 2 6.5 4.8"/>
-          <path d="M9.6 22.8c-1.4-2-2.2-4.6-2.2-7.4"/>
-          <path d="M10.1 13.7c0-2.2 1.7-4 3.9-4s3.9 1.8 3.9 4v3.1c0 2.5.6 4.4 1.6 5.9"/>
-          <path d="M14 12.2v5.3c0 2.6.7 4.7 1.8 6.4"/>
-          <path d="M11.6 18.2c.2 2.2.8 4 1.7 5.5"/>
-          <path d="M20.7 14.3v2.5c0 1.9.4 3.4 1 4.6"/>
-        </svg>
-        <svg class="di-check-svg" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="14" cy="14" r="10.5"/>
-          <polyline points="9.5 14.3 12.6 17.5 18.8 11.2"/>
-        </svg>
-      </span>
-    </div>
     <div class="vault-gate-card google-signin-only" id="vaultGateCard">
       <div class="vault-gate-badge" id="vaultGateModeBadge">🔐 ZERO-KNOWLEDGE VAULT · LOCKED</div>
       <div class="vault-gate-header">
@@ -3323,13 +3288,13 @@
         if (window.caches) {
           caches.keys().then(keys => {
             keys.forEach(k => {
-              if (k.startsWith('vault-') && k !== 'vault-jarvis-v87') {
+              if (k.startsWith('vault-') && k !== 'vault-jarvis-v88') {
                 caches.delete(k);
               }
             });
           });
         }
-        navigator.serviceWorker.register('vault-sw.js?v=vault-v87', { scope: '/orlandovault/' }).then(reg => {
+        navigator.serviceWorker.register('vault-sw.js?v=vault-v88', { scope: '/orlandovault/' }).then(reg => {
           if (reg && reg.update) reg.update();
         }).catch(err => {
           console.warn('Vault SW registration error:', err);
@@ -7281,7 +7246,13 @@
           }
           if (iosPinMode === 'unlock' && hasBioWrapConfigured()) {
             setLockError('');
-            try { await unlockWithBiometrics(); } catch(err) { setLockError('Face ID / Passkey failed: ' + err.message); }
+            try { await unlockWithBiometrics(); } catch(err) {
+              const bioProf = (window.VaultFaceId && typeof window.VaultFaceId.getBiometricDeviceProfile === 'function')
+                ? window.VaultFaceId.getBiometricDeviceProfile()
+                : null;
+              const bioLbl = bioProf ? bioProf.shortLabel : 'Biometric';
+              setLockError(bioLbl + ' failed: ' + err.message);
+            }
             return;
           }
           showPasswordUnlockForm();
@@ -9425,10 +9396,10 @@
   })();
   </script>
 
-  <script src="js/vault-faceid.js?v=vault-v87"></script>
-  <script src="js/vault-templates.js?v=vault-v87"></script>
-  <script src="js/totp-watchtower.js?v=vault-v87"></script>
-  <script src="js/cloud-telemetry.js?v=vault-v87"></script>
-  <script src="js/autofill-bridge.js?v=vault-v87"></script>
+  <script src="js/vault-faceid.js?v=vault-v88"></script>
+  <script src="js/vault-templates.js?v=vault-v88"></script>
+  <script src="js/totp-watchtower.js?v=vault-v88"></script>
+  <script src="js/cloud-telemetry.js?v=vault-v88"></script>
+  <script src="js/autofill-bridge.js?v=vault-v88"></script>
 </body>
 </html>

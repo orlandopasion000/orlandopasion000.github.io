@@ -1,5 +1,5 @@
 /* OrlandoVault · Offline-First Jarvis Security Service Worker */
-var CACHE_NAME = 'vault-jarvis-v87';
+var CACHE_NAME = 'vault-jarvis-v88';
 var ASSETS = [
   './',
   './index.html',
