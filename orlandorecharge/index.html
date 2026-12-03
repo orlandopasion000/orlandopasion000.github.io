@@ -3763,21 +3763,25 @@ li:hover .card-icon-badge {
 #ov.show{display:flex}
 .ov-particle-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .ov-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:840px;width:100%;pointer-events:auto}
-.ring{width:136px;height:136px;border-radius:50%;border:2px solid rgba(217,185,92,.45);background:radial-gradient(circle at 50% 50%,rgba(56,189,248,.16) 0%,rgba(217,185,92,.08) 55%,rgba(5,9,20,.85) 100%);display:flex;align-items:center;justify-content:center;animation:pulse 1.6s ease-in-out infinite;box-shadow:0 0 48px rgba(217,185,92,.36),inset 0 0 26px rgba(56,189,248,.22);position:relative}
-.holo-reactor-svg{width:112px;height:112px;overflow:visible}
-.holo-spin-cw{transform-origin:60px 60px;animation:holoSpinCW 10s linear infinite}
-.holo-spin-ccw{transform-origin:60px 60px;animation:holoSpinCCW 6.5s linear infinite}
-.holo-core-beat{transform-origin:60px 60px;animation:holoCoreBeat 1.1s ease-in-out infinite}
-@keyframes holoSpinCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes holoSpinCCW{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
-@keyframes holoCoreBeat{0%,100%{transform:scale(.94);opacity:.9}50%{transform:scale(1.1);opacity:1}}
+.ring{width:144px;height:144px;border-radius:50%;border:1.5px solid rgba(254,240,138,.45);background:radial-gradient(circle at 35% 30%,rgba(254,243,199,.24) 0%,rgba(217,185,92,.14) 44%,rgba(52,211,153,.10) 76%,rgba(10,16,28,.78) 100%);display:flex;align-items:center;justify-content:center;animation:pulse 2.2s ease-in-out infinite;box-shadow:0 0 44px rgba(251,191,36,.32),0 0 80px rgba(52,211,153,.14),inset 0 2px 18px rgba(255,251,235,.22);position:relative}
+.aurora-chime-svg{width:124px;height:124px;overflow:visible;filter:drop-shadow(0 4px 14px rgba(251,191,36,.28))}
+.aurora-ripple-1{transform-origin:60px 60px;animation:auroraRipple 2.8s ease-out infinite}
+.aurora-ripple-2{transform-origin:60px 60px;animation:auroraRipple 2.8s ease-out 1.4s infinite}
+.aurora-bar{transform-box:fill-box;transform-origin:center;animation:auroraBarWave 1.35s ease-in-out infinite}
+.aurora-bar-1{animation-delay:0s}
+.aurora-bar-2{animation-delay:.18s}
+.aurora-bar-3{animation-delay:.36s}
+.aurora-bar-4{animation-delay:.54s}
+.aurora-bar-5{animation-delay:.24s}
+@keyframes auroraRipple{0%{transform:scale(.86);opacity:.55}100%{transform:scale(1.18);opacity:0}}
+@keyframes auroraBarWave{0%,100%{transform:scaleY(.62);opacity:.85}50%{transform:scaleY(1.16);opacity:1}}
 .ov-relax-quick-row{display:none;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
 .ov-relax-quick-row.show{display:flex}
 .ov-relax-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(93,232,160,.45);background:rgba(16,42,32,.65);color:#a7f3d0;font-weight:700;font-size:.9rem;cursor:pointer;backdrop-filter:blur(10px);transition:all .2s ease}
 .ov-relax-chip:hover{background:rgba(24,72,54,.85);border-color:#5de8a0;transform:translateY(-1px)}
 .ov-relax-chip.amber{border-color:rgba(245,158,11,.5);background:rgba(69,26,3,.68);color:#fde68a}
 .ov-relax-chip.amber:hover{background:rgba(120,53,15,.85);border-color:#fbbf24}
-@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(217,185,92,.4),0 0 35px rgba(56,189,248,.18)}50%{transform:scale(1.12);box-shadow:0 0 65px 16px rgba(217,185,92,.38),0 0 75px 22px rgba(56,189,248,.28)}}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 36px rgba(251,191,36,.30),0 0 68px rgba(52,211,153,.14),inset 0 2px 18px rgba(255,251,235,.22)}50%{transform:scale(1.055);box-shadow:0 0 56px 10px rgba(251,191,36,.40),0 0 90px 16px rgba(52,211,153,.20),inset 0 2px 22px rgba(255,251,235,.32)}}
 .ov-unmute-banner{display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;padding:12px 26px;background:rgba(217,185,92,.18);border:1px solid rgba(217,185,92,.6);border-radius:999px;color:#f7df8b;font-weight:700;font-size:1.05rem;cursor:pointer;animation:bannerPulse 1.8s infinite ease-in-out;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 35px rgba(217,185,92,.32);transition:transform .2s ease,background .2s ease}
 .ov-unmute-banner:hover{transform:scale(1.03);background:rgba(217,185,92,.28)}
 .ov-unmute-dot{width:10px;height:10px;border-radius:50%;background:#ffd700;box-shadow:0 0 10px #ffd700;animation:pulse 1.2s infinite ease-in-out}
@@ -3790,7 +3794,7 @@ li:hover .card-icon-badge {
 #ovSong{color:var(--dim);font-size:1.2rem;margin:22px 0 36px}
 #ovSong b{color:var(--gold)}
 #ovB{font-size:1.35rem;padding:18px 58px}
-@media (prefers-reduced-motion:reduce){.ring,.player.playing .eq i{animation:none}}
+@media (prefers-reduced-motion:reduce){.ring,.aurora-ripple-1,.aurora-ripple-2,.aurora-bar,.player.playing .eq i{animation:none}}
 
 /* ── ZEN HORIZON BUTTON + 5 DEEP RELAXATION SANCTUARY STYLES ── */
 .qgame-btn-zen{background:linear-gradient(135deg,rgba(6,52,44,.82) 0%,rgba(12,30,36,.78) 100%) !important;border:1px solid rgba(52,211,153,.45) !important;color:#a7f3d0 !important;box-shadow:0 2px 10px rgba(0,0,0,.28),0 0 12px rgba(52,211,153,.20) !important}
@@ -5105,7 +5109,7 @@ body.light-theme .highlight-card .dist-icon{
           <button type="button" class="sanc-pill" data-sound="brown">Brown Noise</button>
           <button type="button" class="sanc-pill" data-sound="rain">Soft Rain</button>
           <button type="button" class="sanc-pill" data-sound="piano">Piano</button>
-          <button type="button" class="sanc-pill" id="pianoTrackBtn" style="display:none" title="Next Yiruma Chapter / Piano Track">◈ 00:00 Kiss the Rain</button>
+          <button type="button" class="sanc-pill" id="pianoTrackBtn" style="display:none" title="Next Yiruma Song / Piano Track">◈ 01 · Kiss the Rain</button>
           <input type="range" class="sanc-vol" id="sancSoundVol" min="5" max="100" value="45" title="Soundscape Volume" aria-label="Soundscape Volume">
         </div>
         <div class="sanc-group">
@@ -5121,12 +5125,12 @@ body.light-theme .highlight-card .dist-icon{
         </div>
       </div>
 
-      <div class="yiruma-deck" id="yirumaPianoCard" role="region" aria-label="Yiruma YouTube Piano Player and Track Chapters">
+      <div class="yiruma-deck" id="yirumaPianoCard" role="region" aria-label="Yiruma YouTube Piano Player and Track List">
         <div class="yiruma-player-col">
           <div class="yiruma-yt-wrap" id="yirumaYtHost"></div>
           <div class="yiruma-yt-meta">
-            <span>YouTube · 17 Yiruma Chapters</span>
-            <a class="yiruma-yt-link" id="yirumaOpenYtLink" href="https://www.youtube.com/watch?v=ITc-n_KvCe8" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+            <span>YouTube · 16 Yiruma Piano Pieces</span>
+            <a class="yiruma-yt-link" id="yirumaOpenYtLink" href="https://www.youtube.com/watch?v=GJWU2Y_tGRk" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
           </div>
           <div class="yiruma-status" id="yirumaYtStatus"></div>
         </div>
@@ -5137,8 +5141,8 @@ body.light-theme .highlight-card .dist-icon{
               <span>Yiruma — Piano Collection</span>
             </div>
             <div class="sanc-group">
-              <button type="button" class="sanc-pill" id="btnYirumaPrev" title="Previous Yiruma Chapter">◀ Prev</button>
-              <button type="button" class="sanc-pill" id="btnYirumaNext" title="Next Yiruma Chapter">Next ▶</button>
+              <button type="button" class="sanc-pill" id="btnYirumaPrev" title="Previous Yiruma Song">◀ Prev</button>
+              <button type="button" class="sanc-pill" id="btnYirumaNext" title="Next Yiruma Song">Next ▶</button>
               <button type="button" class="sanc-pill" id="btnYirumaSourceToggle" title="Switch between YouTube stream and Offline Piano">Source: YouTube</button>
             </div>
           </div>
@@ -5591,7 +5595,7 @@ body.light-theme .highlight-card .dist-icon{
       <button type="button" class="sanc-pill" data-sound="brown">Brown</button>
       <button type="button" class="sanc-pill" data-sound="rain">Rain</button>
       <button type="button" class="sanc-pill" data-sound="piano">Piano</button>
-      <button type="button" class="sanc-pill" id="restPianoTrackBtn" style="display:none" title="Next Yiruma Chapter / Piano Track">◈ 00:00 Kiss the Rain</button>
+      <button type="button" class="sanc-pill" id="restPianoTrackBtn" style="display:none" title="Next Yiruma Song / Piano Track">◈ 01 · Kiss the Rain</button>
       <button type="button" class="sanc-pill" id="btnRestAmberToggle">Amber</button>
     </div>
   </div>
@@ -5609,35 +5613,35 @@ body.light-theme .highlight-card .dist-icon{
       <span style="display:inline-flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg> Acoustic Output Paused — Tap Anywhere to Activate</span>
     </div>
     <div class="ring" id="ovRingBell" aria-hidden="true">
-      <svg class="holo-reactor-svg" viewBox="0 0 120 120" fill="none">
+      <svg class="aurora-chime-svg" viewBox="0 0 120 120" fill="none">
         <defs>
-          <linearGradient id="ovHoloGold" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#fef08a"/>
-            <stop offset="50%" stop-color="#d9b95c"/>
-            <stop offset="100%" stop-color="#38bdf8"/>
-          </linearGradient>
-          <radialGradient id="ovHoloCoreGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="45%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#d9b95c" stop-opacity="0"/>
+          <radialGradient id="ovAuroraOrb" cx="36%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.96"/>
+            <stop offset="32%" stop-color="#fde68a" stop-opacity="0.88"/>
+            <stop offset="68%" stop-color="#f59e0b" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0.58"/>
           </radialGradient>
+          <linearGradient id="ovAuroraRim" x1="18" y1="14" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
+            <stop offset="52%" stop-color="#fcd34d" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#5eead4" stop-opacity="0.85"/>
+          </linearGradient>
+          <linearGradient id="ovWaveBarGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#fef3c7"/>
+          </linearGradient>
         </defs>
-        <g class="holo-spin-cw">
-          <circle cx="60" cy="60" r="52" stroke="url(#ovHoloGold)" stroke-width="2" stroke-dasharray="22 8 6 8"/>
-          <circle cx="60" cy="8" r="2.6" fill="#38bdf8"/>
-          <circle cx="112" cy="60" r="2.6" fill="#ffd700"/>
-          <circle cx="60" cy="112" r="2.6" fill="#38bdf8"/>
-          <circle cx="8" cy="60" r="2.6" fill="#ffd700"/>
-        </g>
-        <g class="holo-spin-ccw">
-          <polygon points="60,20 94.6,40 94.6,80 60,100 25.4,80 25.4,40" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.85"/>
-          <circle cx="60" cy="60" r="34" stroke="#ffd700" stroke-width="1.4" stroke-dasharray="10 6" stroke-opacity="0.75"/>
-        </g>
-        <g class="holo-core-beat">
-          <circle cx="60" cy="60" r="20" fill="url(#ovHoloCoreGrad)" opacity="0.55"/>
-          <path d="M60 40 L74 60 L60 80 L46 60 Z" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="1.6"/>
-          <path d="M36 53 C32 57 32 63 36 67 M84 53 C88 57 88 63 84 67" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="60" cy="60" r="4.5" fill="#fef08a"/>
+        <circle class="aurora-ripple-1" cx="60" cy="60" r="48" stroke="url(#ovAuroraRim)" stroke-width="1.6"/>
+        <circle class="aurora-ripple-2" cx="60" cy="60" r="52" stroke="#5eead4" stroke-width="1.2" stroke-opacity="0.7"/>
+        <circle cx="60" cy="60" r="39" fill="url(#ovAuroraOrb)" stroke="url(#ovAuroraRim)" stroke-width="1.8"/>
+        <path d="M35 42 A31 31 0 0 1 67 27" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.55"/>
+        <circle cx="30" cy="50" r="2.2" fill="#ffffff" fill-opacity="0.5"/>
+        <g>
+          <rect class="aurora-bar aurora-bar-1" x="36.2" y="51" width="5.6" height="18" rx="2.8" fill="url(#ovWaveBarGrad)"/>
+          <rect class="aurora-bar aurora-bar-2" x="46.7" y="45" width="5.6" height="30" rx="2.8" fill="url(#ovWaveBarGrad)"/>
+          <rect class="aurora-bar aurora-bar-3" x="57.2" y="41" width="5.6" height="38" rx="2.8" fill="url(#ovWaveBarGrad)"/>
+          <rect class="aurora-bar aurora-bar-4" x="67.7" y="46" width="5.6" height="28" rx="2.8" fill="url(#ovWaveBarGrad)"/>
+          <rect class="aurora-bar aurora-bar-5" x="78.2" y="51" width="5.6" height="18" rx="2.8" fill="url(#ovWaveBarGrad)"/>
         </g>
       </svg>
     </div>
@@ -16193,7 +16197,7 @@ try { checkUrlHashRoutine(); } catch(e){}
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('recharge-sw.js?v=recharge-v106', { scope: './' }).catch(function() {});
+        navigator.serviceWorker.register('recharge-sw.js?v=recharge-v107', { scope: './' }).catch(function() {});
       });
     }
   </script>
@@ -16688,33 +16692,31 @@ try { checkUrlHashRoutine(); } catch(e){}
       var pianoMp3El = null;
       var pianoTrackIdx = 0;
 
-      var YIRUMA_YT_VIDEO_ID = "ITc-n_KvCe8";
-      var YIRUMA_YT_CHAPTERS = [
-        { time: 0,    ts: "00:00", title: "Kiss the Rain" },
-        { time: 209,  ts: "03:29", title: "River Flows in You" },
-        { time: 396,  ts: "06:36", title: "Love Me" },
-        { time: 627,  ts: "10:27", title: "Maybe" },
-        { time: 896,  ts: "14:56", title: "Reminiscent" },
-        { time: 1079, ts: "17:59", title: "When the Love Falls" },
-        { time: 1250, ts: "20:50", title: "Because I Love You" },
-        { time: 1460, ts: "24:20", title: "If I Could See You Again" },
-        { time: 1657, ts: "27:37", title: "Spring Time" },
-        { time: 1913, ts: "31:53", title: "Fairy Tale" },
-        { time: 2094, ts: "34:54", title: "Sky" },
-        { time: 2415, ts: "40:15", title: "Love Hurts" },
-        { time: 2548, ts: "42:28", title: "Hope" },
-        { time: 2715, ts: "45:15", title: "Letter" },
-        { time: 2970, ts: "49:30", title: "Wait There" },
-        { time: 3216, ts: "53:36", title: "Passing By" },
-        { time: 3454, ts: "57:34", title: "River Flows in You (Reprise)" }
+      var YIRUMA_YT_TRACKS = [
+        { num: "01", id: "GJWU2Y_tGRk", title: "Kiss the Rain" },
+        { num: "02", id: "cIX1-y2QEaE", title: "River Flows in You" },
+        { num: "03", id: "8crJj62DWDE", title: "Love Me" },
+        { num: "04", id: "D3sUDW9TlBA", title: "Maybe" },
+        { num: "05", id: "LlwpQLVqVHk", title: "Reminiscent" },
+        { num: "06", id: "KvuNT2qXZ68", title: "When the Love Falls" },
+        { num: "07", id: "CIYfhIzqgIE", title: "Because I Love You" },
+        { num: "08", id: "rA28uJeTkEA", title: "If I Could See You Again" },
+        { num: "09", id: "w1s4cTsPeH0", title: "Spring Time" },
+        { num: "10", id: "6y3BeKfwyAM", title: "Fairy Tale" },
+        { num: "11", id: "Q8XrHkDoISg", title: "Sky" },
+        { num: "12", id: "HWDwc9Lqvsk", title: "Love Hurts" },
+        { num: "13", id: "KLZecFjdrnA", title: "Hope" },
+        { num: "14", id: "JW63AHDwSqs", title: "Letter" },
+        { num: "15", id: "fx9fiNsl7F8", title: "Wait There" },
+        { num: "16", id: "4rdhp_xkK5g", title: "Passing By" }
       ];
       var pianoSource = "youtube";
-      var ytChapterIdx = 0;
+      var ytTrackIdx = 0;
+      var ytLoadedVideoId = "";
       var ytPlayer = null;
       var ytReady = false;
       var ytApiRequested = false;
-      var ytPollTimer = null;
-      var ytSeekGuardUntil = 0;
+      var ytConsecutiveErrors = 0;
 
       function midiToHz(m) {
         return 440 * Math.pow(2, (m - 69) / 12);
@@ -16798,36 +16800,14 @@ try { checkUrlHashRoutine(); } catch(e){}
         el.classList.toggle("show", !!msg);
       }
 
-      function buildYtEmbedUrl(startSec) {
-        var s = Math.max(0, parseInt(startSec, 10) || 0);
-        var url = "https://www.youtube.com/embed/" + YIRUMA_YT_VIDEO_ID +
-          "?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1&start=" + s;
+      function buildYtEmbedUrl(videoId) {
+        var vid = encodeURIComponent(videoId || YIRUMA_YT_TRACKS[0].id);
+        var url = "https://www.youtube.com/embed/" + vid +
+          "?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1";
         if (typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:")) {
           url += "&origin=" + encodeURIComponent(location.origin);
         }
         return url;
-      }
-
-      function startYtPoll() {
-        if (ytPollTimer) { clearInterval(ytPollTimer); ytPollTimer = null; }
-        ytPollTimer = setInterval(function() {
-          if (mode !== "piano" || pianoSource !== "youtube" || !ytReady || !ytPlayer) return;
-          if (Date.now() < ytSeekGuardUntil) return;
-          if (typeof ytPlayer.getCurrentTime !== "function") return;
-          try {
-            var curTime = ytPlayer.getCurrentTime();
-            if (typeof curTime !== "number" || isNaN(curTime)) return;
-            var bestIdx = 0;
-            for (var i = 0; i < YIRUMA_YT_CHAPTERS.length; i++) {
-              if (YIRUMA_YT_CHAPTERS[i].time <= curTime + 0.5) bestIdx = i;
-              else break;
-            }
-            if (bestIdx !== ytChapterIdx) {
-              ytChapterIdx = bestIdx;
-              syncButtons();
-            }
-          } catch (e) {}
-        }, 1500);
       }
 
       function initYtPlayer() {
@@ -16841,27 +16821,41 @@ try { checkUrlHashRoutine(); } catch(e){}
             events: {
               onReady: function() {
                 ytReady = true;
+                ytConsecutiveErrors = 0;
                 setYtStatus("");
                 try { ytPlayer.setVolume(Math.round(vol * 100)); } catch (e) {}
                 if (mode === "piano" && pianoSource === "youtube") {
-                  var ch = YIRUMA_YT_CHAPTERS[ytChapterIdx] || YIRUMA_YT_CHAPTERS[0];
-                  ytSeekGuardUntil = Date.now() + 2200;
+                  var tr = YIRUMA_YT_TRACKS[ytTrackIdx] || YIRUMA_YT_TRACKS[0];
                   try {
-                    ytPlayer.seekTo(ch.time, true);
-                    ytPlayer.playVideo();
+                    if (tr.id !== ytLoadedVideoId && typeof ytPlayer.loadVideoById === "function") {
+                      ytLoadedVideoId = tr.id;
+                      ytPlayer.loadVideoById(tr.id);
+                    } else {
+                      ytPlayer.playVideo();
+                    }
                   } catch (e) {}
-                  startYtPoll();
                 } else {
                   try { ytPlayer.pauseVideo(); } catch (e) {}
                 }
               },
               onStateChange: function(ev) {
-                if (window.YT && window.YT.PlayerState && ev && ev.data === window.YT.PlayerState.ENDED) {
-                  if (mode === "piano" && pianoSource === "youtube") selectYtChapter(0);
+                if (window.YT && window.YT.PlayerState && ev) {
+                  if (ev.data === window.YT.PlayerState.PLAYING) {
+                    ytConsecutiveErrors = 0;
+                    setYtStatus("");
+                  } else if (ev.data === window.YT.PlayerState.ENDED) {
+                    if (mode === "piano" && pianoSource === "youtube") selectYtTrack(ytTrackIdx + 1);
+                  }
                 }
               },
               onError: function() {
-                setYtStatus("YouTube embed unavailable here — click 'Source: Offline Piano' or Open on YouTube \u2197");
+                ytConsecutiveErrors++;
+                if (mode === "piano" && pianoSource === "youtube" && ytConsecutiveErrors <= 3) {
+                  setYtStatus("Track unavailable in embed — advancing to next song...");
+                  selectYtTrack(ytTrackIdx + 1);
+                } else {
+                  setYtStatus("YouTube embed unavailable here — click 'Source: Offline Piano' or Open on YouTube \u2197");
+                }
               }
             }
           });
@@ -16888,18 +16882,19 @@ try { checkUrlHashRoutine(); } catch(e){}
         document.head.appendChild(tag);
       }
 
-      function ensureYtIframe(startSec) {
+      function ensureYtIframe(videoId) {
         var host = byId("yirumaYtHost");
         if (!host) return null;
         var frame = byId("yirumaYtFrame");
         if (!frame) {
+          ytLoadedVideoId = videoId || YIRUMA_YT_TRACKS[0].id;
           frame = document.createElement("iframe");
           frame.id = "yirumaYtFrame";
           frame.title = "Yiruma Piano Collection";
           frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
           frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
           frame.allowFullscreen = true;
-          frame.src = buildYtEmbedUrl(startSec);
+          frame.src = buildYtEmbedUrl(ytLoadedVideoId);
           host.innerHTML = "";
           host.appendChild(frame);
         }
@@ -16907,29 +16902,30 @@ try { checkUrlHashRoutine(); } catch(e){}
         return frame;
       }
 
-      function renderYtChapters() {
+      function renderYtTracks() {
         var grid = byId("yirumaChapterList");
         if (!grid || grid.childElementCount > 0) return;
-        YIRUMA_YT_CHAPTERS.forEach(function(ch, idx) {
+        YIRUMA_YT_TRACKS.forEach(function(tr, idx) {
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "yiruma-ch-btn" + (idx === ytChapterIdx ? " active" : "");
+          btn.className = "yiruma-ch-btn" + (idx === ytTrackIdx ? " active" : "");
           btn.setAttribute("data-yt-chapter", String(idx));
-          btn.title = ch.ts + " " + ch.title;
+          btn.title = tr.num + " · " + tr.title;
 
-          var tsSpan = document.createElement("span");
-          tsSpan.className = "yiruma-ch-ts";
-          tsSpan.textContent = ch.ts;
+          var numSpan = document.createElement("span");
+          numSpan.className = "yiruma-ch-ts";
+          numSpan.textContent = tr.num;
 
           var nameSpan = document.createElement("span");
           nameSpan.className = "yiruma-ch-name";
-          nameSpan.textContent = ch.title;
+          nameSpan.textContent = tr.title;
 
-          btn.appendChild(tsSpan);
+          btn.appendChild(numSpan);
           btn.appendChild(nameSpan);
           btn.addEventListener("click", function(e) {
             e.stopPropagation();
-            selectYtChapter(idx);
+            ytConsecutiveErrors = 0;
+            selectYtTrack(idx);
           });
           grid.appendChild(btn);
         });
@@ -16938,7 +16934,6 @@ try { checkUrlHashRoutine(); } catch(e){}
       function stopNodes(keepYt) {
         if (lfoTimer) { clearInterval(lfoTimer); lfoTimer = null; }
         if (pianoSeqTimer) { clearInterval(pianoSeqTimer); pianoSeqTimer = null; }
-        if (ytPollTimer) { clearInterval(ytPollTimer); ytPollTimer = null; }
         if (pianoMp3El) {
           try { pianoMp3El.pause(); pianoMp3El.currentTime = 0; } catch (e) {}
         }
@@ -16952,6 +16947,7 @@ try { checkUrlHashRoutine(); } catch(e){}
               if (oldFrame.parentNode) oldFrame.parentNode.removeChild(oldFrame);
               ytPlayer = null;
               ytReady = false;
+              ytLoadedVideoId = "";
             }
           }
         }
@@ -17038,16 +17034,18 @@ try { checkUrlHashRoutine(); } catch(e){}
 
         if (mode === "piano" && pianoSource === "youtube") {
           setYtStatus("");
-          var ch = YIRUMA_YT_CHAPTERS[ytChapterIdx] || YIRUMA_YT_CHAPTERS[0];
-          ensureYtIframe(ch.time);
-          if (ytReady && ytPlayer && typeof ytPlayer.seekTo === "function") {
-            ytSeekGuardUntil = Date.now() + 2200;
+          var trYt = YIRUMA_YT_TRACKS[ytTrackIdx] || YIRUMA_YT_TRACKS[0];
+          ensureYtIframe(trYt.id);
+          if (ytReady && ytPlayer) {
             try {
               ytPlayer.setVolume(Math.round(vol * 100));
-              ytPlayer.seekTo(ch.time, true);
-              ytPlayer.playVideo();
+              if (trYt.id !== ytLoadedVideoId && typeof ytPlayer.loadVideoById === "function") {
+                ytLoadedVideoId = trYt.id;
+                ytPlayer.loadVideoById(trYt.id);
+              } else if (typeof ytPlayer.playVideo === "function") {
+                ytPlayer.playVideo();
+              }
             } catch (e) {}
-            startYtPoll();
           }
           return;
         }
@@ -17137,10 +17135,10 @@ try { checkUrlHashRoutine(); } catch(e){}
         }
       }
 
-      function selectYtChapter(idx) {
-        var len = YIRUMA_YT_CHAPTERS.length;
-        ytChapterIdx = ((idx % len) + len) % len;
-        var ch = YIRUMA_YT_CHAPTERS[ytChapterIdx] || YIRUMA_YT_CHAPTERS[0];
+      function selectYtTrack(idx) {
+        var len = YIRUMA_YT_TRACKS.length;
+        ytTrackIdx = ((idx % len) + len) % len;
+        var tr = YIRUMA_YT_TRACKS[ytTrackIdx] || YIRUMA_YT_TRACKS[0];
         pianoSource = "youtube";
         if (mode !== "piano") {
           playMode("piano");
@@ -17148,16 +17146,16 @@ try { checkUrlHashRoutine(); } catch(e){}
         }
         syncButtons();
         setYtStatus("");
-        var frame = ensureYtIframe(ch.time);
-        if (ytReady && ytPlayer && typeof ytPlayer.seekTo === "function") {
-          ytSeekGuardUntil = Date.now() + 2200;
+        var frame = ensureYtIframe(tr.id);
+        if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+          ytLoadedVideoId = tr.id;
           try {
-            ytPlayer.seekTo(ch.time, true);
-            ytPlayer.playVideo();
+            ytPlayer.setVolume(Math.round(vol * 100));
+            ytPlayer.loadVideoById(tr.id);
           } catch (e) {}
-          startYtPoll();
-        } else if (frame) {
-          frame.src = buildYtEmbedUrl(ch.time);
+        } else if (frame && tr.id !== ytLoadedVideoId) {
+          ytLoadedVideoId = tr.id;
+          frame.src = buildYtEmbedUrl(tr.id);
         }
       }
 
@@ -17170,7 +17168,8 @@ try { checkUrlHashRoutine(); } catch(e){}
 
       function cyclePianoTrack() {
         if (pianoSource === "youtube") {
-          selectYtChapter(ytChapterIdx + 1);
+          ytConsecutiveErrors = 0;
+          selectYtTrack(ytTrackIdx + 1);
           return;
         }
         pianoTrackIdx = (pianoTrackIdx + 1) % PIANO_TRACKS.length;
@@ -17191,13 +17190,13 @@ try { checkUrlHashRoutine(); } catch(e){}
       }
 
       function syncButtons() {
-        renderYtChapters();
+        renderYtTracks();
         document.querySelectorAll("[data-sound]").forEach(function(btn) {
           btn.classList.toggle("active", btn.getAttribute("data-sound") === mode);
         });
-        var ch = YIRUMA_YT_CHAPTERS[ytChapterIdx] || YIRUMA_YT_CHAPTERS[0];
+        var ytTr = YIRUMA_YT_TRACKS[ytTrackIdx] || YIRUMA_YT_TRACKS[0];
         var tr = PIANO_TRACKS[pianoTrackIdx] || PIANO_TRACKS[0];
-        var label = pianoSource === "youtube" ? ("◈ " + ch.ts + " " + ch.title) : ("◈ " + tr.label);
+        var label = pianoSource === "youtube" ? ("◈ " + ytTr.num + " · " + ytTr.title) : ("◈ " + tr.label);
         ["pianoTrackBtn", "restPianoTrackBtn"].forEach(function(id) {
           var el = byId(id);
           if (!el) return;
@@ -17209,7 +17208,7 @@ try { checkUrlHashRoutine(); } catch(e){}
         if (deck) deck.classList.toggle("open", mode === "piano");
         var ytLink = byId("yirumaOpenYtLink");
         if (ytLink) {
-          ytLink.href = "https://www.youtube.com/watch?v=" + YIRUMA_YT_VIDEO_ID + (ch.time > 0 ? ("&t=" + ch.time + "s") : "");
+          ytLink.href = "https://www.youtube.com/watch?v=" + ytTr.id;
         }
         var srcBtn = byId("btnYirumaSourceToggle");
         if (srcBtn) {
@@ -17218,7 +17217,7 @@ try { checkUrlHashRoutine(); } catch(e){}
         }
         document.querySelectorAll("#yirumaChapterList [data-yt-chapter]").forEach(function(b) {
           var bIdx = parseInt(b.getAttribute("data-yt-chapter"), 10);
-          b.classList.toggle("active", pianoSource === "youtube" && bIdx === ytChapterIdx);
+          b.classList.toggle("active", pianoSource === "youtube" && bIdx === ytTrackIdx);
         });
       }
 
@@ -17228,7 +17227,7 @@ try { checkUrlHashRoutine(); } catch(e){}
         setMode: playMode,
         getMode: function() { return mode; },
         cyclePianoTrack: cyclePianoTrack,
-        selectYtChapter: selectYtChapter,
+        selectYtChapter: selectYtTrack,
         togglePianoSource: togglePianoSource,
         getPianoSource: function() { return pianoSource; },
         setVolume: function(v) {
