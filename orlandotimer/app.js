@@ -3299,9 +3299,10 @@
 
     function checkParticleAnimationState() {
       const isHidden = document.visibilityState === 'hidden';
+      const gameActive = document.body.classList.contains('qg-game-active');
       const lowEffects = safeGetItem('orlando-low-effects', 'false') === 'true';
       const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const shouldRun = !isHidden && !lowEffects && !prefersReduced;
+      const shouldRun = !isHidden && !gameActive && !lowEffects && !prefersReduced;
 
       if (shouldRun && !particleLoopActive) {
         particleLoopActive = true;
@@ -3494,9 +3495,10 @@
     });
 
     window.addEventListener('mousemove', (e) => {
+      if (!particleLoopActive) return;
       mouse.x = e.clientX;
       mouse.y = e.clientY;
-    });
+    }, { passive: true });
 
     window.addEventListener('mouseleave', () => {
       mouse.x = -1000;
