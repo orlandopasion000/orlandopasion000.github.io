@@ -1,5 +1,5 @@
 /* OrlandoRecharge · Offline-First Service Worker (PWA Ready) */
-var CACHE_NAME = 'recharge-v105';
+var CACHE_NAME = 'recharge-v106';
 var AUDIO_CACHE = 'recharge-audio-v1';
 var ASSETS = [
   './',
@@ -58,8 +58,11 @@ self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
   var url = event.request.url || '';
 
-  // 1. Never intercept non-HTTP schemes or Range requests (prevents ERR_CACHE_OPERATION_NOT_SUPPORTED on HTTP 206)
+  // 1. Never intercept non-HTTP schemes, third-party YouTube/Google video embeds, or Range requests
   if (!url.startsWith('http://') && !url.startsWith('https://')) return;
+  if (url.indexOf('youtube.com') !== -1 || url.indexOf('youtube-nocookie.com') !== -1 || url.indexOf('ytimg.com') !== -1 || url.indexOf('googlevideo.com') !== -1) {
+    return;
+  }
   if (event.request.headers.get('range')) {
     return;
   }

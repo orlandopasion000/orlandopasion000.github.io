@@ -515,7 +515,7 @@ body[data-clock-theme="solis-gold"] .chrome span{
   flex-direction: column;
   gap: 8px;
   transition: max-height 0.35s ease, opacity 0.3s ease, padding 0.3s ease;
-  max-height: 1000px;
+  max-height: 2400px;
   overflow: hidden;
 }
 .command-console.minimized .console-body {
@@ -3805,6 +3805,27 @@ li:hover .card-icon-badge {
 .sanc-pill.amber-on,.pill-btn.amber-on{background:rgba(217,119,6,.28) !important;border-color:#f59e0b !important;color:#fef3c7 !important;box-shadow:0 0 14px rgba(245,158,11,.35) !important}
 .sanc-vol{width:72px;accent-color:#5de8a0;cursor:pointer}
 
+.yiruma-deck{display:none;width:100%;margin:4px 0 0;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(10,18,32,.86) 0%,rgba(14,24,38,.88) 100%);border:1px solid rgba(93,232,160,.34);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.yiruma-deck.open{display:grid;grid-template-columns:256px minmax(0,1fr);gap:14px;align-items:start}
+.yiruma-player-col{display:flex;flex-direction:column;gap:8px}
+.yiruma-yt-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,.25);background:#020617}
+.yiruma-yt-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yiruma-yt-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.74rem;color:#94a3b8}
+.yiruma-yt-link{color:#5de8a0;text-decoration:none;font-weight:700}
+.yiruma-yt-link:hover{text-decoration:underline}
+.yiruma-chapters-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.yiruma-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.yiruma-title{font-size:.92rem;font-weight:800;color:#d1fae5;display:inline-flex;align-items:center;gap:7px}
+.yiruma-chapter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:6px;max-height:192px;overflow-y:auto;padding-right:4px}
+.yiruma-ch-btn{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:10px;border:1px solid rgba(148,163,184,.22);background:rgba(6,10,20,.72);color:#cbd5e1;font-size:.76rem;font-weight:600;cursor:pointer;text-align:left;font-family:var(--sans);transition:all .16s ease;min-width:0}
+.yiruma-ch-btn:hover{border-color:rgba(93,232,160,.65);color:#fff}
+.yiruma-ch-btn.active{background:rgba(16,185,129,.22);border-color:#5de8a0;color:#ecfdf5;box-shadow:0 0 12px rgba(93,232,160,.22)}
+.yiruma-ch-ts{font-family:var(--mono);font-size:.7rem;color:#5de8a0;flex-shrink:0}
+.yiruma-ch-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yiruma-status{font-size:.74rem;color:#fbbf24;display:none}
+.yiruma-status.show{display:block}
+@media (max-width:760px){.yiruma-deck.open{grid-template-columns:1fr}.yiruma-chapter-grid{max-height:160px}}
+
 .ritual-card{display:none;width:100%;margin:4px 0 0;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(12,32,28,.82) 0%,rgba(12,18,30,.86) 100%);border:1px solid rgba(93,232,160,.38);box-shadow:0 8px 26px rgba(0,0,0,.32)}
 .ritual-card.open{display:block}
 .ritual-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
@@ -3831,7 +3852,9 @@ li:hover .card-icon-badge {
 
 /* Ultra-Dim Warm Amber Screen-Free Wind-Down Mode (8:30 PM) */
 body.amber-night-mode{background:#090300 !important;color:#fbbf24 !important}
-body.amber-night-mode .hero,body.amber-night-mode .sanctuary-bar,body.amber-night-mode .command-console,body.amber-night-mode li,body.amber-night-mode .ritual-card,body.amber-night-mode .modal-box{background:rgba(20,9,2,.86) !important;border-color:rgba(245,158,11,.28) !important;color:#fcd34d !important}
+body.amber-night-mode .hero,body.amber-night-mode .sanctuary-bar,body.amber-night-mode .command-console,body.amber-night-mode li,body.amber-night-mode .ritual-card,body.amber-night-mode .yiruma-deck,body.amber-night-mode .modal-box{background:rgba(20,9,2,.86) !important;border-color:rgba(245,158,11,.28) !important;color:#fcd34d !important}
+body.amber-night-mode .yiruma-ch-btn.active{background:rgba(217,119,6,.25) !important;border-color:#f59e0b !important;color:#fef3c7 !important}
+body.amber-night-mode .yiruma-ch-ts,body.amber-night-mode .yiruma-yt-link{color:#fbbf24 !important}
 body.amber-night-mode .chrome{filter:sepia(.85) hue-rotate(-14deg) saturate(1.6) brightness(.78) !important}
 body.amber-night-mode #rest{background:#070200 !important}
 body.amber-night-mode #restClock{filter:sepia(.9) hue-rotate(-14deg) saturate(1.7) brightness(.75) !important}
@@ -5082,7 +5105,7 @@ body.light-theme .highlight-card .dist-icon{
           <button type="button" class="sanc-pill" data-sound="brown">Brown Noise</button>
           <button type="button" class="sanc-pill" data-sound="rain">Soft Rain</button>
           <button type="button" class="sanc-pill" data-sound="piano">Piano</button>
-          <button type="button" class="sanc-pill" id="pianoTrackBtn" style="display:none" title="Switch Yiruma-Style &amp; Grand Piano Piece">◈ River of Light (Yiruma)</button>
+          <button type="button" class="sanc-pill" id="pianoTrackBtn" style="display:none" title="Next Yiruma Chapter / Piano Track">◈ 00:00 Kiss the Rain</button>
           <input type="range" class="sanc-vol" id="sancSoundVol" min="5" max="100" value="45" title="Soundscape Volume" aria-label="Soundscape Volume">
         </div>
         <div class="sanc-group">
@@ -5095,6 +5118,31 @@ body.light-theme .highlight-card .dist-icon{
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#d9b95c" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             <span>Top 3 Tomorrow</span>
           </button>
+        </div>
+      </div>
+
+      <div class="yiruma-deck" id="yirumaPianoCard" role="region" aria-label="Yiruma YouTube Piano Player and Track Chapters">
+        <div class="yiruma-player-col">
+          <div class="yiruma-yt-wrap" id="yirumaYtHost"></div>
+          <div class="yiruma-yt-meta">
+            <span>YouTube · 17 Yiruma Chapters</span>
+            <a class="yiruma-yt-link" id="yirumaOpenYtLink" href="https://www.youtube.com/watch?v=ITc-n_KvCe8" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
+          </div>
+          <div class="yiruma-status" id="yirumaYtStatus"></div>
+        </div>
+        <div class="yiruma-chapters-col">
+          <div class="yiruma-head">
+            <div class="yiruma-title">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#5de8a0" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>Yiruma — Piano Collection</span>
+            </div>
+            <div class="sanc-group">
+              <button type="button" class="sanc-pill" id="btnYirumaPrev" title="Previous Yiruma Chapter">◀ Prev</button>
+              <button type="button" class="sanc-pill" id="btnYirumaNext" title="Next Yiruma Chapter">Next ▶</button>
+              <button type="button" class="sanc-pill" id="btnYirumaSourceToggle" title="Switch between YouTube stream and Offline Piano">Source: YouTube</button>
+            </div>
+          </div>
+          <div class="yiruma-chapter-grid" id="yirumaChapterList"></div>
         </div>
       </div>
 
@@ -5543,7 +5591,7 @@ body.light-theme .highlight-card .dist-icon{
       <button type="button" class="sanc-pill" data-sound="brown">Brown</button>
       <button type="button" class="sanc-pill" data-sound="rain">Rain</button>
       <button type="button" class="sanc-pill" data-sound="piano">Piano</button>
-      <button type="button" class="sanc-pill" id="restPianoTrackBtn" style="display:none">◈ River of Light (Yiruma)</button>
+      <button type="button" class="sanc-pill" id="restPianoTrackBtn" style="display:none" title="Next Yiruma Chapter / Piano Track">◈ 00:00 Kiss the Rain</button>
       <button type="button" class="sanc-pill" id="btnRestAmberToggle">Amber</button>
     </div>
   </div>
@@ -16145,7 +16193,7 @@ try { checkUrlHashRoutine(); } catch(e){}
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('recharge-sw.js?v=recharge-v105', { scope: './' }).catch(function() {});
+        navigator.serviceWorker.register('recharge-sw.js?v=recharge-v106', { scope: './' }).catch(function() {});
       });
     }
   </script>
@@ -16627,7 +16675,7 @@ try { checkUrlHashRoutine(); } catch(e){}
 
     function byId(id) { return document.getElementById(id); }
 
-    /* ── 1. PROCEDURAL SOUNDSCAPE + CONCERT & YIRUMA-STYLE FELT PIANO ENGINE ── */
+    /* ── 1. PROCEDURAL SOUNDSCAPE + YOUTUBE YIRUMA CHAPTERS & OFFLINE PIANO ENGINE ── */
     var RelaxSoundEngine = (function() {
       var mode = "off";
       var vol = 0.45;
@@ -16640,11 +16688,39 @@ try { checkUrlHashRoutine(); } catch(e){}
       var pianoMp3El = null;
       var pianoTrackIdx = 0;
 
+      var YIRUMA_YT_VIDEO_ID = "ITc-n_KvCe8";
+      var YIRUMA_YT_CHAPTERS = [
+        { time: 0,    ts: "00:00", title: "Kiss the Rain" },
+        { time: 209,  ts: "03:29", title: "River Flows in You" },
+        { time: 396,  ts: "06:36", title: "Love Me" },
+        { time: 627,  ts: "10:27", title: "Maybe" },
+        { time: 896,  ts: "14:56", title: "Reminiscent" },
+        { time: 1079, ts: "17:59", title: "When the Love Falls" },
+        { time: 1250, ts: "20:50", title: "Because I Love You" },
+        { time: 1460, ts: "24:20", title: "If I Could See You Again" },
+        { time: 1657, ts: "27:37", title: "Spring Time" },
+        { time: 1913, ts: "31:53", title: "Fairy Tale" },
+        { time: 2094, ts: "34:54", title: "Sky" },
+        { time: 2415, ts: "40:15", title: "Love Hurts" },
+        { time: 2548, ts: "42:28", title: "Hope" },
+        { time: 2715, ts: "45:15", title: "Letter" },
+        { time: 2970, ts: "49:30", title: "Wait There" },
+        { time: 3216, ts: "53:36", title: "Passing By" },
+        { time: 3454, ts: "57:34", title: "River Flows in You (Reprise)" }
+      ];
+      var pianoSource = "youtube";
+      var ytChapterIdx = 0;
+      var ytPlayer = null;
+      var ytReady = false;
+      var ytApiRequested = false;
+      var ytPollTimer = null;
+      var ytSeekGuardUntil = 0;
+
       function midiToHz(m) {
         return 440 * Math.pow(2, (m - 69) / 12);
       }
 
-      // 4 Soothing Piano Pieces: 3 Yiruma-style minimalist felt-piano compositions + real sounds/piano.mp3
+      // 4 Offline Piano Fallback Pieces: 3 Yiruma-style minimalist felt-piano compositions + real sounds/piano.mp3
       var PIANO_TRACKS = [
         {
           id: "yiruma-river",
@@ -16715,11 +16791,169 @@ try { checkUrlHashRoutine(); } catch(e){}
         return null;
       }
 
-      function stopNodes() {
+      function setYtStatus(msg) {
+        var el = byId("yirumaYtStatus");
+        if (!el) return;
+        el.textContent = msg || "";
+        el.classList.toggle("show", !!msg);
+      }
+
+      function buildYtEmbedUrl(startSec) {
+        var s = Math.max(0, parseInt(startSec, 10) || 0);
+        var url = "https://www.youtube.com/embed/" + YIRUMA_YT_VIDEO_ID +
+          "?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1&start=" + s;
+        if (typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:")) {
+          url += "&origin=" + encodeURIComponent(location.origin);
+        }
+        return url;
+      }
+
+      function startYtPoll() {
+        if (ytPollTimer) { clearInterval(ytPollTimer); ytPollTimer = null; }
+        ytPollTimer = setInterval(function() {
+          if (mode !== "piano" || pianoSource !== "youtube" || !ytReady || !ytPlayer) return;
+          if (Date.now() < ytSeekGuardUntil) return;
+          if (typeof ytPlayer.getCurrentTime !== "function") return;
+          try {
+            var curTime = ytPlayer.getCurrentTime();
+            if (typeof curTime !== "number" || isNaN(curTime)) return;
+            var bestIdx = 0;
+            for (var i = 0; i < YIRUMA_YT_CHAPTERS.length; i++) {
+              if (YIRUMA_YT_CHAPTERS[i].time <= curTime + 0.5) bestIdx = i;
+              else break;
+            }
+            if (bestIdx !== ytChapterIdx) {
+              ytChapterIdx = bestIdx;
+              syncButtons();
+            }
+          } catch (e) {}
+        }, 1500);
+      }
+
+      function initYtPlayer() {
+        var frame = byId("yirumaYtFrame");
+        if (!frame || frame._ytBound) return;
+        if (!window.YT || typeof window.YT.Player !== "function") return;
+        frame._ytBound = true;
+        ytReady = false;
+        try {
+          ytPlayer = new window.YT.Player("yirumaYtFrame", {
+            events: {
+              onReady: function() {
+                ytReady = true;
+                setYtStatus("");
+                try { ytPlayer.setVolume(Math.round(vol * 100)); } catch (e) {}
+                if (mode === "piano" && pianoSource === "youtube") {
+                  var ch = YIRUMA_YT_CHAPTERS[ytChapterIdx] || YIRUMA_YT_CHAPTERS[0];
+                  ytSeekGuardUntil = Date.now() + 2200;
+                  try {
+                    ytPlayer.seekTo(ch.time, true);
+                    ytPlayer.playVideo();
+                  } catch (e) {}
+                  startYtPoll();
+                } else {
+                  try { ytPlayer.pauseVideo(); } catch (e) {}
+                }
+              },
+              onStateChange: function(ev) {
+                if (window.YT && window.YT.PlayerState && ev && ev.data === window.YT.PlayerState.ENDED) {
+                  if (mode === "piano" && pianoSource === "youtube") selectYtChapter(0);
+                }
+              },
+              onError: function() {
+                setYtStatus("YouTube embed unavailable here — click 'Source: Offline Piano' or Open on YouTube \u2197");
+              }
+            }
+          });
+        } catch (e) {}
+      }
+
+      function loadYtApi() {
+        if (window.YT && typeof window.YT.Player === "function") {
+          initYtPlayer();
+          return;
+        }
+        if (ytApiRequested) return;
+        ytApiRequested = true;
+        var prevReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = function() {
+          if (typeof prevReady === "function") {
+            try { prevReady(); } catch (e) {}
+          }
+          initYtPlayer();
+        };
+        var tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+
+      function ensureYtIframe(startSec) {
+        var host = byId("yirumaYtHost");
+        if (!host) return null;
+        var frame = byId("yirumaYtFrame");
+        if (!frame) {
+          frame = document.createElement("iframe");
+          frame.id = "yirumaYtFrame";
+          frame.title = "Yiruma Piano Collection";
+          frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+          frame.allowFullscreen = true;
+          frame.src = buildYtEmbedUrl(startSec);
+          host.innerHTML = "";
+          host.appendChild(frame);
+        }
+        loadYtApi();
+        return frame;
+      }
+
+      function renderYtChapters() {
+        var grid = byId("yirumaChapterList");
+        if (!grid || grid.childElementCount > 0) return;
+        YIRUMA_YT_CHAPTERS.forEach(function(ch, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "yiruma-ch-btn" + (idx === ytChapterIdx ? " active" : "");
+          btn.setAttribute("data-yt-chapter", String(idx));
+          btn.title = ch.ts + " " + ch.title;
+
+          var tsSpan = document.createElement("span");
+          tsSpan.className = "yiruma-ch-ts";
+          tsSpan.textContent = ch.ts;
+
+          var nameSpan = document.createElement("span");
+          nameSpan.className = "yiruma-ch-name";
+          nameSpan.textContent = ch.title;
+
+          btn.appendChild(tsSpan);
+          btn.appendChild(nameSpan);
+          btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            selectYtChapter(idx);
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function stopNodes(keepYt) {
         if (lfoTimer) { clearInterval(lfoTimer); lfoTimer = null; }
         if (pianoSeqTimer) { clearInterval(pianoSeqTimer); pianoSeqTimer = null; }
+        if (ytPollTimer) { clearInterval(ytPollTimer); ytPollTimer = null; }
         if (pianoMp3El) {
           try { pianoMp3El.pause(); pianoMp3El.currentTime = 0; } catch (e) {}
+        }
+        if (!keepYt) {
+          if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+            try { ytPlayer.pauseVideo(); } catch (e) {}
+          } else {
+            var oldFrame = byId("yirumaYtFrame");
+            if (oldFrame) {
+              try { oldFrame.src = "about:blank"; } catch (e) {}
+              if (oldFrame.parentNode) oldFrame.parentNode.removeChild(oldFrame);
+              ytPlayer = null;
+              ytReady = false;
+            }
+          }
         }
         activeNodes.forEach(function(n) {
           try { if (typeof n.stop === "function") n.stop(); } catch (e) {}
@@ -16798,9 +17032,25 @@ try { checkUrlHashRoutine(); } catch(e){}
 
       function playMode(nextMode) {
         mode = nextMode || "off";
-        stopNodes();
+        stopNodes(mode === "piano" && pianoSource === "youtube");
         syncButtons();
         if (mode === "off") return;
+
+        if (mode === "piano" && pianoSource === "youtube") {
+          setYtStatus("");
+          var ch = YIRUMA_YT_CHAPTERS[ytChapterIdx] || YIRUMA_YT_CHAPTERS[0];
+          ensureYtIframe(ch.time);
+          if (ytReady && ytPlayer && typeof ytPlayer.seekTo === "function") {
+            ytSeekGuardUntil = Date.now() + 2200;
+            try {
+              ytPlayer.setVolume(Math.round(vol * 100));
+              ytPlayer.seekTo(ch.time, true);
+              ytPlayer.playVideo();
+            } catch (e) {}
+            startYtPoll();
+          }
+          return;
+        }
 
         if (mode === "piano") {
           var tr = PIANO_TRACKS[pianoTrackIdx] || PIANO_TRACKS[0];
@@ -16887,7 +17137,42 @@ try { checkUrlHashRoutine(); } catch(e){}
         }
       }
 
+      function selectYtChapter(idx) {
+        var len = YIRUMA_YT_CHAPTERS.length;
+        ytChapterIdx = ((idx % len) + len) % len;
+        var ch = YIRUMA_YT_CHAPTERS[ytChapterIdx] || YIRUMA_YT_CHAPTERS[0];
+        pianoSource = "youtube";
+        if (mode !== "piano") {
+          playMode("piano");
+          return;
+        }
+        syncButtons();
+        setYtStatus("");
+        var frame = ensureYtIframe(ch.time);
+        if (ytReady && ytPlayer && typeof ytPlayer.seekTo === "function") {
+          ytSeekGuardUntil = Date.now() + 2200;
+          try {
+            ytPlayer.seekTo(ch.time, true);
+            ytPlayer.playVideo();
+          } catch (e) {}
+          startYtPoll();
+        } else if (frame) {
+          frame.src = buildYtEmbedUrl(ch.time);
+        }
+      }
+
+      function togglePianoSource() {
+        pianoSource = (pianoSource === "youtube") ? "offline" : "youtube";
+        setYtStatus("");
+        syncButtons();
+        if (mode === "piano") playMode("piano");
+      }
+
       function cyclePianoTrack() {
+        if (pianoSource === "youtube") {
+          selectYtChapter(ytChapterIdx + 1);
+          return;
+        }
         pianoTrackIdx = (pianoTrackIdx + 1) % PIANO_TRACKS.length;
         syncButtons();
         if (mode === "piano") playMode("piano");
@@ -16906,11 +17191,13 @@ try { checkUrlHashRoutine(); } catch(e){}
       }
 
       function syncButtons() {
+        renderYtChapters();
         document.querySelectorAll("[data-sound]").forEach(function(btn) {
           btn.classList.toggle("active", btn.getAttribute("data-sound") === mode);
         });
+        var ch = YIRUMA_YT_CHAPTERS[ytChapterIdx] || YIRUMA_YT_CHAPTERS[0];
         var tr = PIANO_TRACKS[pianoTrackIdx] || PIANO_TRACKS[0];
-        var label = "◈ " + tr.label;
+        var label = pianoSource === "youtube" ? ("◈ " + ch.ts + " " + ch.title) : ("◈ " + tr.label);
         ["pianoTrackBtn", "restPianoTrackBtn"].forEach(function(id) {
           var el = byId(id);
           if (!el) return;
@@ -16918,14 +17205,37 @@ try { checkUrlHashRoutine(); } catch(e){}
           el.textContent = label;
           el.classList.toggle("active", mode === "piano");
         });
+        var deck = byId("yirumaPianoCard");
+        if (deck) deck.classList.toggle("open", mode === "piano");
+        var ytLink = byId("yirumaOpenYtLink");
+        if (ytLink) {
+          ytLink.href = "https://www.youtube.com/watch?v=" + YIRUMA_YT_VIDEO_ID + (ch.time > 0 ? ("&t=" + ch.time + "s") : "");
+        }
+        var srcBtn = byId("btnYirumaSourceToggle");
+        if (srcBtn) {
+          srcBtn.textContent = pianoSource === "youtube" ? "Source: YouTube" : "Source: Offline Piano";
+          srcBtn.classList.toggle("active", pianoSource === "offline");
+        }
+        document.querySelectorAll("#yirumaChapterList [data-yt-chapter]").forEach(function(b) {
+          var bIdx = parseInt(b.getAttribute("data-yt-chapter"), 10);
+          b.classList.toggle("active", pianoSource === "youtube" && bIdx === ytChapterIdx);
+        });
       }
+
+      syncButtons();
 
       return {
         setMode: playMode,
         getMode: function() { return mode; },
         cyclePianoTrack: cyclePianoTrack,
+        selectYtChapter: selectYtChapter,
+        togglePianoSource: togglePianoSource,
+        getPianoSource: function() { return pianoSource; },
         setVolume: function(v) {
           vol = Math.max(0.02, Math.min(1, v));
+          if (ytReady && ytPlayer && typeof ytPlayer.setVolume === "function") {
+            try { ytPlayer.setVolume(Math.round(vol * 100)); } catch (e) {}
+          }
           if (pianoMp3El && !pianoMp3El.paused) {
             pianoMp3El.volume = Math.max(0.05, Math.min(1, vol * 0.85));
           }
@@ -16954,6 +17264,28 @@ try { checkUrlHashRoutine(); } catch(e){}
         });
       }
     });
+    if (byId("btnYirumaPrev")) {
+      byId("btnYirumaPrev").addEventListener("click", function(e) {
+        e.stopPropagation();
+        var active = document.querySelector("#yirumaChapterList .yiruma-ch-btn.active");
+        var cur = active ? parseInt(active.getAttribute("data-yt-chapter"), 10) : 0;
+        RelaxSoundEngine.selectYtChapter((isNaN(cur) ? 0 : cur) - 1);
+      });
+    }
+    if (byId("btnYirumaNext")) {
+      byId("btnYirumaNext").addEventListener("click", function(e) {
+        e.stopPropagation();
+        var active = document.querySelector("#yirumaChapterList .yiruma-ch-btn.active");
+        var cur = active ? parseInt(active.getAttribute("data-yt-chapter"), 10) : 0;
+        RelaxSoundEngine.selectYtChapter((isNaN(cur) ? 0 : cur) + 1);
+      });
+    }
+    if (byId("btnYirumaSourceToggle")) {
+      byId("btnYirumaSourceToggle").addEventListener("click", function(e) {
+        e.stopPropagation();
+        RelaxSoundEngine.togglePianoSource();
+      });
+    }
     if (byId("sancSoundVol")) {
       byId("sancSoundVol").addEventListener("input", function() {
         RelaxSoundEngine.setVolume(parseFloat(this.value || 45) / 100);
@@ -17283,7 +17615,10 @@ try { checkUrlHashRoutine(); } catch(e){}
       setBreath: setBreathMode,
       setNsdr: setNsdrMinutes,
       setAmber: setAmberMode,
-      openBrainDump: openBrainDump
+      openBrainDump: openBrainDump,
+      selectYirumaChapter: function(i) { RelaxSoundEngine.selectYtChapter(i); },
+      togglePianoSource: function() { RelaxSoundEngine.togglePianoSource(); },
+      getPianoSource: function() { return RelaxSoundEngine.getPianoSource(); }
     };
   })();
   </script>
