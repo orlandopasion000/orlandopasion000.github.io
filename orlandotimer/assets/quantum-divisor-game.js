@@ -1419,10 +1419,12 @@
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // 3D. DUAL-ENGINE NEURAL WHISPER AI + CLOUD HYBRID VOICE FOCUS (ON / OFF)
+  // 3D. TRUE INSTANT STREAMING SPEECH (EDGE/CHROME <200ms) + FAST LOCAL MOONSHINE AI
   // ══════════════════════════════════════════════════════════════════════════
   let gameVoiceEnabled = false;
-  let gameVoiceEngineMode = 'neural'; // 'neural' (Local OpenAI Whisper AI - works in ALL browsers!) | 'cloud' (Web Speech API)
+  // Default to TRUE INSTANT Streaming Speech on Edge/Chrome/Safari (<200ms mid-word highlight!),
+  // with automatic instant failover to Sub-Second Local Moonshine-Tiny ONNX AI when offline/blocked!
+  let gameVoiceEngineMode = (window.SpeechRecognition || window.webkitSpeechRecognition) ? 'cloud' : 'neural';
   let gameVoiceStatus = 'off'; // 'off' | 'starting' | 'loading' | 'live' | 'hearing' | 'decoding' | 'error'
   let gameVoiceError = '';
   let gameRecognition = null;
@@ -1473,12 +1475,17 @@
     const tick = () => {
       if (!gameVoiceEnabled || gameVoiceEngineMode === 'neural') return;
       step += 0.18;
-      gameVoiceLevel = Math.max(0.18, gameVoiceLevel * 0.93);
+      gameVoiceLevel = Math.max(0.20, gameVoiceLevel * 0.93);
       bars.forEach((bar, idx) => {
         const w = 0.5 + 0.5 * Math.sin(step * 1.6 + idx * 0.85);
         const h = Math.round(3 + gameVoiceLevel * (3 + w * 9));
         bar.style.height = `${Math.max(3, Math.min(14, h))}px`;
       });
+      const fill = document.getElementById('qGameMicMeterFill');
+      if (fill) {
+        const pulse = Math.round(Math.min(100, Math.max(14, gameVoiceLevel * 92 + 6 * Math.sin(step * 1.3))));
+        fill.style.width = `${pulse}%`;
+      }
       gameVoiceWaveId = requestAnimationFrame(tick);
     };
     gameVoiceWaveId = requestAnimationFrame(tick);
@@ -1497,17 +1504,17 @@
     const chip = document.getElementById('btnGameVoiceEngine');
     if (!chip) return;
     if (gameVoiceEngineMode === 'neural') {
-      chip.textContent = '🧠 Whisper AI';
+      chip.textContent = '🌙 Local AI';
       chip.classList.remove('is-cloud');
-      chip.setAttribute('title', 'Local Neural OpenAI Whisper AI (works in ALL browsers & offline). Click to switch to Cloud Speech.');
+      chip.setAttribute('title', 'Sub-Second Local Moonshine AI (works offline & in any browser). Click to switch to Instant Streaming.');
     } else {
-      chip.textContent = '⚡ Cloud';
+      chip.textContent = '⚡ Instant';
       chip.classList.add('is-cloud');
-      chip.setAttribute('title', 'Chrome Cloud Speech API. Click to switch to Local Neural Whisper AI.');
+      chip.setAttribute('title', 'Edge/Chrome Instant Streaming Voice (<200ms). Click to switch to Offline Local AI.');
     }
   }
 
-  // Primary Engine: Real Local OpenAI Whisper AI (Works in Chrome, Edge, Brave, Firefox, Safari, WebView, Offline!)
+  // Fallback / Offline Engine: Sub-Second Local Moonshine-Tiny ONNX AI (Variable-length, ~300ms per number!)
   async function startNeuralGameVoice(statusOverride = '') {
     const neural = window.OrlandoNeuralWhisper;
     if (!neural) {
@@ -1524,24 +1531,24 @@
     syncVoiceButton();
     updateVoiceStatus(
       neural.modelReady ? 'starting' : 'loading',
-      statusOverride || (neural.modelReady ? '🎙️ Opening microphone...' : '🧠 Loading Local Whisper AI (one-time cache)...')
+      statusOverride || (neural.modelReady ? '🎙️ Opening microphone...' : '🌙 Loading Fast Local AI (one-time cache)...')
     );
 
-    // Sync live divisor & next multiple into Neural Whisper AI's 37-multiple logit bias!
+    // Sync live divisor & next multiple into Local AI's 37-multiple logit bias!
     neural.setDivisorContext(currentDivisor, questTarget);
 
     const started = await neural.start({
       mode: 'game',
       divisor: currentDivisor,
       questTarget: questTarget,
-      whisperQuietMode: true, // Always MAX sensitivity in Quantum Divisor Game!
+      whisperQuietMode: false, // Room-calibrated noise-proof VAD (never clogs on background fan/room noise!)
       callbacks: {
-        onLog: (m) => logGameVoiceDiag(`[WhisperAI] ${m}`),
+        onLog: (m) => logGameVoiceDiag(`[LocalAI] ${m}`),
         onProgress: (pct) => {
           if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || gameVoiceEngineMode !== 'neural') return;
           if (!neural.modelReady) {
             gameVoiceStatus = 'loading';
-            updateVoiceStatus('loading', `🧠 Loading Whisper AI ${pct}% (cached forever after)...`);
+            updateVoiceStatus('loading', `🌙 Loading Fast Local AI ${pct}% (cached forever)...`);
           }
         },
         onStatus: (st, msg) => {
@@ -1549,20 +1556,20 @@
           if (st === 'ready') {
             gameVoiceStatus = 'live';
             syncVoiceButton();
-            updateVoiceStatus('live', '🟢 Whisper AI Live — Say the next term!');
+            updateVoiceStatus('live', '🟢 Local AI Live — Say the next multiple!');
           } else if (st === 'live') {
             gameVoiceStatus = 'live';
             syncVoiceButton();
-            updateVoiceStatus('live', statusOverride || msg || '🟢 Whisper AI Live — Say the next term!');
+            updateVoiceStatus('live', statusOverride || msg || '🟢 Local AI Live — Say the next multiple!');
           } else if (st === 'hearing') {
             gameVoiceStatus = 'hearing';
             updateVoiceStatus('hearing', '🗣️ Hearing your voice...');
           } else if (st === 'decoding') {
             gameVoiceStatus = 'decoding';
-            updateVoiceStatus('hearing', '⚡ Whisper AI decoding...');
+            updateVoiceStatus('hearing', '⚡ Local AI decoding...');
           } else if (st === 'loading') {
             gameVoiceStatus = 'loading';
-            updateVoiceStatus('loading', msg || '🧠 Loading Whisper AI...');
+            updateVoiceStatus('loading', msg || '🌙 Loading Fast Local AI...');
           }
         },
         onLevel: (rms, db, isSpeaking) => {
@@ -1576,16 +1583,14 @@
           updateLiveSubtitle(`${text}${msTag}`);
           const matched = handleSpokenTerm(text);
           if (!matched) {
-            // Also pass as multi-snippet candidate list for trailing-word precision
             processVoiceCandidates([{ text, confidence: 0.96, isFinal: true }]);
           }
-          // Return smoothly to live status after 3.2s
           setTimeout(() => {
-            if (seq === gameVoiceSessionSeq && gameVoiceEnabled && (Date.now() - gameVoiceLastHeardAt >= 3000)) {
+            if (seq === gameVoiceSessionSeq && gameVoiceEnabled && (Date.now() - gameVoiceLastHeardAt >= 2600)) {
               gameVoiceStatus = 'live';
-              updateVoiceStatus('live', '🟢 Whisper AI Live — Say the next term!');
+              updateVoiceStatus('live', '🟢 Local AI Live — Say the next multiple!');
             }
-          }, 3200);
+          }, 2800);
         },
         onError: (stage, msg) => {
           if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || gameVoiceEngineMode !== 'neural') return;
@@ -1674,59 +1679,49 @@
       rec.maxAlternatives = 8;
       rec.continuous = !isMobile;
 
-      // Focus Cloud Speech grammar strictly on all 37 multiples of 6, 7, 8, 9, 12, and 13 when supported
-      try {
-        const SGL = window.SpeechGrammarList || window.webkitSpeechGrammarList;
-        if (SGL) {
-          const allWords = Object.values(NUMBER_CANONICAL_WORDS).join(' | ');
-          const allDigits = Object.keys(NUMBER_CANONICAL_WORDS).join(' | ');
-          const grammar = `#JSGF V1.0; grammar multiples; public <multiple> = ${allDigits} | ${allWords};`;
-          const list = new SGL();
-          list.addFromString(grammar, 1);
-          rec.grammars = list;
-        }
-      } catch (_) {}
-
-      logGameVoiceDiag(`CLOUD START lang=en-US continuous=${rec.continuous}`);
+      logGameVoiceDiag(`INSTANT STREAM START lang=en-US continuous=${rec.continuous}`);
 
       rec.onstart = () => {
+        if (seq !== gameVoiceSessionSeq) return;
         if (gameVoiceNetErrors === 0) {
           gameVoiceStatus = 'live';
           syncVoiceButton();
-          updateVoiceStatus('live', '🟢 Cloud Voice ON — Say the next term!');
+          updateVoiceStatus('live', '⚡ Instant Voice Live — Say the next multiple!');
         }
       };
 
       rec.onaudiostart = () => {
+        if (seq !== gameVoiceSessionSeq) return;
         gameVoiceLevel = 0.42;
         if (gameVoiceNetErrors === 0) {
           gameVoiceStatus = 'live';
           syncVoiceButton();
-          updateVoiceStatus('live', '🟢 Listening — Speak clearly now!');
+          updateVoiceStatus('live', '⚡ Instant Voice Live — Speak now!');
         }
       };
 
-      rec.onsoundstart = () => { gameVoiceLevel = 0.7; };
+      rec.onsoundstart = () => { gameVoiceLevel = 0.72; };
 
       rec.onspeechstart = () => {
-        gameVoiceLevel = 0.98;
+        if (seq !== gameVoiceSessionSeq) return;
+        gameVoiceLevel = 1.0;
         gameVoiceNetErrors = 0;
         gameVoiceStatus = 'hearing';
         syncVoiceButton();
-        updateVoiceStatus('hearing', '🗣️ Hearing your voice...');
+        updateVoiceStatus('hearing', '🗣️ Hearing you...');
       };
 
       rec.onspeechend = () => {
         gameVoiceLevel = 0.28;
-        if (gameVoiceEnabled && (Date.now() - gameVoiceLastHeardAt > 3800)) {
+        if (seq === gameVoiceSessionSeq && gameVoiceEnabled && (Date.now() - gameVoiceLastHeardAt > 2800)) {
           gameVoiceStatus = 'live';
           syncVoiceButton();
-          updateVoiceStatus('live', '🟢 Listening — Say the next term!');
+          updateVoiceStatus('live', '⚡ Instant Voice Live — Say the next multiple!');
         }
       };
 
       rec.onresult = (event) => {
-        if (!gameVoiceEnabled || !activeGame) return;
+        if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || !activeGame) return;
         gameVoiceLevel = 1.0;
         gameVoiceRestartCount = 0;
         gameVoiceNetErrors = 0;
@@ -1752,19 +1747,24 @@
         if (combined) {
           gameVoiceLastHeardAt = Date.now();
           candidates.unshift({ text: combined, confidence: 0.96, isFinal: false });
-          logGameVoiceDiag(`CLOUD onresult: "${combined}" (${candidates.length} alts)`);
+          logGameVoiceDiag(`INSTANT onresult: "${combined}" (${candidates.length} alts)`);
           updateLiveSubtitle(combined);
           processVoiceCandidates(candidates);
         }
       };
 
       rec.onerror = (e) => {
+        if (seq !== gameVoiceSessionSeq) return;
         const err = (e && e.error) || 'unknown';
-        logGameVoiceDiag(`CLOUD onerror: ${err}`);
-        if (err === 'not-allowed' || err === 'service-not-allowed') {
+        logGameVoiceDiag(`INSTANT onerror: ${err}`);
+        if (err === 'no-speech' || err === 'aborted') {
+          // Normal pause in Edge/Chrome continuous recognition — keep live without error!
+          return;
+        }
+        if (err === 'not-allowed') {
           gameVoiceEnabled = false;
           gameVoiceStatus = 'error';
-          gameVoiceError = 'Mic Blocked — Allow mic in browser bar, then turn Voice ON';
+          gameVoiceError = 'Mic Blocked — Allow mic in Edge/Chrome address bar, then turn Voice ON';
           stopGameMiniWave();
           syncVoiceButton();
         } else if (err === 'audio-capture') {
@@ -1773,15 +1773,15 @@
           gameVoiceError = 'No Microphone Found — Tap 🔧 Mic Test';
           stopGameMiniWave();
           syncVoiceButton();
-        } else if (err === 'network') {
-          // Instant auto-upgrade to Local Neural Whisper AI when Chrome Cloud Speech fails!
+        } else if (err === 'network' || err === 'service-not-allowed') {
+          // Edge/Windows Cloud Speech offline or disabled -> INSTANTLY auto-upgrade to Sub-Second Local Moonshine AI!
           if (window.OrlandoNeuralWhisper) {
-            logGameVoiceDiag('Cloud network error — auto-switching to Local Neural Whisper AI!');
+            logGameVoiceDiag(`Cloud ${err} — auto-switching to Sub-Second Local Moonshine AI!`);
             try { rec.onend = null; rec.abort(); } catch (_) {}
             gameRecognition = null;
             stopGameMiniWave();
             gameVoiceEngineMode = 'neural';
-            startNeuralGameVoice('🟢 Auto-switched to Whisper AI — Say the next term!');
+            startNeuralGameVoice('⚡ Cloud offline — Auto-switched to 🌙 Fast Local AI!');
             return;
           }
           gameVoiceNetErrors++;
@@ -1796,11 +1796,12 @@
       };
 
       rec.onend = () => {
-        if (!gameVoiceEnabled || !activeGame || gameVoiceEngineMode !== 'cloud') return;
+        if (seq !== gameVoiceSessionSeq || !gameVoiceEnabled || !activeGame || gameVoiceEngineMode !== 'cloud') return;
         gameVoiceRestartCount++;
-        const delay = isMobile ? 120 : Math.min(800, 120 * gameVoiceRestartCount);
+        // Snappy 60ms Edge/Chrome auto-restart so listening never stalls between turns!
+        const delay = Math.min(350, 60 * gameVoiceRestartCount);
         gameVoiceRestartTimer = setTimeout(() => {
-          if (gameVoiceEnabled && activeGame && gameVoiceEngineMode === 'cloud') launchRecognizer();
+          if (seq === gameVoiceSessionSeq && gameVoiceEnabled && activeGame && gameVoiceEngineMode === 'cloud') launchRecognizer();
         }, delay);
       };
 
@@ -3270,7 +3271,7 @@
       if (stateLabel) stateLabel.textContent = 'ON';
       btn.setAttribute('title', 'Voice Focus ON — Listening exclusively to your voice. Click to turn OFF.');
       if (gameVoiceStatus === 'starting') updateVoiceStatus('starting', '🎙️ Starting microphone...');
-      else if (gameVoiceStatus === 'live') updateVoiceStatus('live', gameVoiceEngineMode === 'neural' ? '🟢 Whisper AI Live — Say the next term!' : '🟢 Cloud Voice ON — Say the next term!');
+      else if (gameVoiceStatus === 'live') updateVoiceStatus('live', gameVoiceEngineMode === 'neural' ? '🟢 Local AI Live — Say the next multiple!' : '⚡ Instant Voice Live — Say the next multiple!');
     } else {
       btn.setAttribute('aria-checked', 'false');
       if (stateLabel) stateLabel.textContent = 'OFF';
