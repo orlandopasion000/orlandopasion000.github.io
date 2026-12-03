@@ -1544,16 +1544,17 @@
           <span class="qg-shield-icon active" id="qShield2">🛡️</span>
           <span class="qg-shield-icon active" id="qShield3">🛡️</span>
         </div>
-        <!-- Auditory Voice Speech Sim & Input (For Speaking Practice, Accessibility & Verification) -->
-        <div class="qg-voice-sim-box" id="qGameVoiceSimBox" title="Speak or type next term to highlight">
-          <input type="text" id="qGameVoiceSimInput" class="qg-voice-sim-input" placeholder="Say next term (12, thirty, 48)..." aria-label="Spoken Term Input">
-          <button type="button" class="qg-voice-sim-btn" id="btnSimulateVoice" title="Simulate speaking term">🗣️ Speak</button>
-        </div>
+        <!-- Single Dedicated Voice Focus ON/OFF Toggle Switch -->
+        <button type="button" class="qg-voice-focus-switch" id="qGameVoiceToggleBtn" role="switch" aria-checked="false" title="Turn Voice Focus ON to speak the next term — focuses exclusively on your microphone voice">
+          <span class="qg-vf-mic-icon" aria-hidden="true">🎙️</span>
+          <span class="qg-vf-label" id="qGameVoiceSwitchLabel">Voice</span>
+          <span class="qg-vf-track" aria-hidden="true"><span class="qg-vf-thumb"></span></span>
+          <span class="qg-vf-state" id="qGameVoiceSwitchState">OFF</span>
+        </button>
       </div>
 
       <!-- Right: Compact Metrics & Action Buttons -->
       <div class="qg-actions-right">
-        <button type="button" class="qg-hud-btn qg-voice-toggle-btn" id="qGameVoiceToggleBtn" title="Toggle Wispr Flow Pro Ultra Auditory Speech Recognition (Speak the next term to highlight it!)">🎙️ Voice: OFF</button>
         <div class="qg-metric-badge" title="Current Score">
           <span>Score:</span> <strong id="qGameScoreVal">0</strong>
         </div>
@@ -1689,9 +1690,9 @@
 
   <script src="assets/relative-time.js"></script>
   <script src="assets/qrcode.min.js"></script>
-  <script src="app.js?v=32.0"></script>
-  <script src="assets/quantum-divisor-game.js?v=12.0"></script>
-  <script src="assets/whisper-flow-pro.js?v=4.0"></script>
+  <script src="app.js?v=33.0"></script>
+  <script src="assets/quantum-divisor-game.js?v=13.0"></script>
+  <script src="assets/whisper-flow-pro.js?v=5.0"></script>
 
 </body>
 </html>

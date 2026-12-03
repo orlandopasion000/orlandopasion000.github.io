@@ -1339,10 +1339,315 @@
     showVoiceFeedbackHUD(targetSphere.auditoryLabel, targetSphere.isAuditoryQuestTarget);
   }
 
+  // ══════════════════════════════════════════════════════════════════════════
+  // 3D. DEDICATED LASER-FOCUSED IN-GAME VOICE FOCUS ENGINE (ON / OFF SWITCH)
+  // ══════════════════════════════════════════════════════════════════════════
+  let gameVoiceEnabled = false;
+  let gameVoiceStatus = 'off'; // 'off' | 'starting' | 'live' | 'hearing' | 'error'
+  let gameVoiceError = '';
+  let gameRecognition = null;
+  let gameVoiceRestartTimer = null;
+  let gameVoiceRestartCount = 0;
+  let gameVoiceNetErrors = 0;
+  let gameVoiceLastHeardAt = 0;
+  let gameVoiceWaveId = null;
+  let gameVoiceLevel = 0.16;
+  let whisperWasListeningBeforeGameVoice = false;
+
+  function logGameVoiceDiag(msg) {
+    if (window.WhisperFlowPro && window.WhisperFlowPro.state && Array.isArray(window.WhisperFlowPro.state.diagLog)) {
+      const ts = new Date().toTimeString().split(' ')[0];
+      window.WhisperFlowPro.state.diagLog.unshift(`[${ts}] [GameVoice] ${msg}`);
+      if (window.WhisperFlowPro.state.diagLog.length > 18) window.WhisperFlowPro.state.diagLog.pop();
+    }
+  }
+
+  function startGameMiniWave() {
+    if (gameVoiceWaveId) cancelAnimationFrame(gameVoiceWaveId);
+    let step = 0;
+    const bars = document.querySelectorAll('#qGameMiniWave i');
+    const tick = () => {
+      if (!gameVoiceEnabled) return;
+      step += 0.18;
+      gameVoiceLevel = Math.max(0.18, gameVoiceLevel * 0.93);
+      bars.forEach((bar, idx) => {
+        const w = 0.5 + 0.5 * Math.sin(step * 1.6 + idx * 0.85);
+        const h = Math.round(3 + gameVoiceLevel * (3 + w * 9));
+        bar.style.height = `${Math.max(3, Math.min(14, h))}px`;
+      });
+      gameVoiceWaveId = requestAnimationFrame(tick);
+    };
+    gameVoiceWaveId = requestAnimationFrame(tick);
+  }
+
+  function stopGameMiniWave() {
+    if (gameVoiceWaveId) cancelAnimationFrame(gameVoiceWaveId);
+    gameVoiceWaveId = null;
+    gameVoiceLevel = 0.16;
+    document.querySelectorAll('#qGameMiniWave i').forEach(b => { b.style.height = '3px'; });
+  }
+
+  function startDedicatedGameVoice() {
+    // 1. Check HTTPS & Browser SpeechRecognition support
+    if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      gameVoiceEnabled = false;
+      gameVoiceStatus = 'error';
+      gameVoiceError = 'Voice needs HTTPS secure link';
+      syncVoiceButton();
+      return;
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      gameVoiceEnabled = false;
+      gameVoiceStatus = 'error';
+      gameVoiceError = 'Voice needs Google Chrome, Edge, or Safari';
+      syncVoiceButton();
+      return;
+    }
+
+    // 2. Exclusively pause competing background WhisperFlowPro so 100% of microphone goes to the game!
+    if (window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isListening) {
+      whisperWasListeningBeforeGameVoice = true;
+      try { window.WhisperFlowPro.stop(); } catch (_) {}
+    }
+
+    if (gameVoiceRestartTimer) {
+      clearTimeout(gameVoiceRestartTimer);
+      gameVoiceRestartTimer = null;
+    }
+
+    gameVoiceEnabled = true;
+    gameVoiceStatus = 'starting';
+    gameVoiceError = '';
+    gameVoiceRestartCount = 0;
+    gameVoiceNetErrors = 0;
+    syncVoiceButton();
+    startGameMiniWave();
+
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+
+    const launchRecognizer = () => {
+      if (!gameVoiceEnabled || !activeGame) return;
+
+      if (gameRecognition) {
+        try {
+          gameRecognition.onend = null;
+          gameRecognition.onerror = null;
+          gameRecognition.abort();
+        } catch (_) {}
+        gameRecognition = null;
+      }
+
+      const rec = new SpeechRec();
+      gameRecognition = rec;
+      rec.lang = 'en-US'; // Universally installed on 100% of devices for English numbers
+      rec.interimResults = true;
+      rec.maxAlternatives = 5;
+      rec.continuous = !isMobile; // Mobile Chrome/Safari works cleanly with rapid auto-restart
+
+      logGameVoiceDiag(`START lang=en-US continuous=${rec.continuous}`);
+
+      rec.onstart = () => {
+        logGameVoiceDiag('onstart');
+        if (gameVoiceNetErrors === 0) {
+          gameVoiceStatus = 'live';
+          syncVoiceButton();
+          updateVoiceStatus('live', '🟢 Voice Focus ON — Say the next term!');
+        }
+      };
+
+      rec.onaudiostart = () => {
+        logGameVoiceDiag('onaudiostart (mic hardware capturing)');
+        gameVoiceLevel = 0.42;
+        if (gameVoiceNetErrors === 0) {
+          gameVoiceStatus = 'live';
+          syncVoiceButton();
+          updateVoiceStatus('live', '🟢 Listening — Speak clearly now!');
+        }
+      };
+
+      rec.onsoundstart = () => {
+        logGameVoiceDiag('onsoundstart');
+        gameVoiceLevel = 0.7;
+      };
+
+      rec.onspeechstart = () => {
+        logGameVoiceDiag('onspeechstart');
+        gameVoiceLevel = 0.98;
+        gameVoiceNetErrors = 0;
+        gameVoiceStatus = 'hearing';
+        syncVoiceButton();
+        updateVoiceStatus('hearing', '🗣️ Hearing your voice...');
+      };
+
+      rec.onspeechend = () => {
+        logGameVoiceDiag('onspeechend');
+        gameVoiceLevel = 0.28;
+        if (gameVoiceEnabled && (Date.now() - gameVoiceLastHeardAt > 3800)) {
+          gameVoiceStatus = 'live';
+          syncVoiceButton();
+          updateVoiceStatus('live', '🟢 Listening — Say the next term!');
+        }
+      };
+
+      rec.onresult = (event) => {
+        if (!gameVoiceEnabled || !activeGame) return;
+        gameVoiceLevel = 1.0;
+        gameVoiceRestartCount = 0;
+        gameVoiceNetErrors = 0;
+
+        const candidates = [];
+        let combined = '';
+
+        const startIdx = Math.max(0, event.resultIndex || 0);
+        for (let i = startIdx; i < event.results.length; i++) {
+          const res = event.results[i];
+          for (let k = 0; k < res.length; k++) {
+            const t = (res[k].transcript || '').trim();
+            if (t) {
+              candidates.push({
+                text: t,
+                confidence: res[k].confidence || (k === 0 ? 0.94 : 0.72),
+                isFinal: res.isFinal
+              });
+              if (k === 0) combined += (combined ? ' ' : '') + t;
+            }
+          }
+        }
+
+        // Safety net: always ensure the very latest result is included even if resultIndex lagged
+        if (event.results.length > 0 && startIdx >= event.results.length) {
+          const lastRes = event.results[event.results.length - 1];
+          for (let k = 0; k < lastRes.length; k++) {
+            const t = (lastRes[k].transcript || '').trim();
+            if (t) {
+              candidates.push({ text: t, confidence: lastRes[k].confidence || 0.9, isFinal: lastRes.isFinal });
+              if (k === 0) combined = t;
+            }
+          }
+        }
+
+        if (combined) {
+          gameVoiceLastHeardAt = Date.now();
+          candidates.unshift({ text: combined, confidence: 0.96, isFinal: false });
+          logGameVoiceDiag(`onresult: "${combined}" (${candidates.length} alts)`);
+          updateLiveSubtitle(combined);
+          processVoiceCandidates(candidates);
+        }
+      };
+
+      rec.onerror = (e) => {
+        const err = (e && e.error) || 'unknown';
+        logGameVoiceDiag(`onerror: ${err}`);
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          gameVoiceEnabled = false;
+          gameVoiceStatus = 'error';
+          gameVoiceError = 'Mic Blocked — Allow mic in browser bar, then turn Voice ON';
+          stopGameMiniWave();
+          syncVoiceButton();
+        } else if (err === 'audio-capture') {
+          gameVoiceEnabled = false;
+          gameVoiceStatus = 'error';
+          gameVoiceError = 'No Microphone Found — Tap 🔧 Mic Test';
+          stopGameMiniWave();
+          syncVoiceButton();
+        } else if (err === 'network') {
+          gameVoiceNetErrors++;
+          if (gameVoiceNetErrors >= 3) {
+            gameVoiceEnabled = false;
+            gameVoiceStatus = 'error';
+            gameVoiceError = 'Speech Service Offline/Blocked — Use Google Chrome w/ Internet';
+            stopGameMiniWave();
+            syncVoiceButton();
+          } else {
+            gameVoiceStatus = 'error';
+            gameVoiceError = 'Reconnecting Speech Engine...';
+            updateVoiceStatus('error', gameVoiceError);
+          }
+        }
+        // 'no-speech' and 'aborted' are normal idle timeouts — onend restarts automatically!
+      };
+
+      rec.onend = () => {
+        logGameVoiceDiag('onend');
+        if (!gameVoiceEnabled || !activeGame) return;
+        gameVoiceRestartCount++;
+        const delay = gameVoiceNetErrors > 0
+          ? 1200 * gameVoiceNetErrors
+          : (isMobile ? 120 : Math.min(800, 120 * gameVoiceRestartCount));
+        gameVoiceRestartTimer = setTimeout(() => {
+          if (gameVoiceEnabled && activeGame) launchRecognizer();
+        }, delay);
+      };
+
+      try {
+        rec.start();
+      } catch (ex) {
+        logGameVoiceDiag(`start() err: ${ex.message}`);
+        gameVoiceRestartTimer = setTimeout(() => {
+          if (gameVoiceEnabled && activeGame) launchRecognizer();
+        }, 300);
+      }
+    };
+
+    // Call synchronously inside user click gesture so Chrome/Android/Safari grant mic reliably!
+    launchRecognizer();
+  }
+
+  function stopDedicatedGameVoice(restoreStudio = false) {
+    gameVoiceEnabled = false;
+    gameVoiceStatus = 'off';
+    gameVoiceError = '';
+    if (gameVoiceRestartTimer) {
+      clearTimeout(gameVoiceRestartTimer);
+      gameVoiceRestartTimer = null;
+    }
+    if (gameRecognition) {
+      try {
+        gameRecognition.onend = null;
+        gameRecognition.onerror = null;
+        gameRecognition.stop();
+      } catch (_) {}
+      gameRecognition = null;
+    }
+    stopGameMiniWave();
+    syncVoiceButton();
+
+    if (restoreStudio && whisperWasListeningBeforeGameVoice) {
+      whisperWasListeningBeforeGameVoice = false;
+      if (window.WhisperFlowPro && window.WhisperFlowPro.state && window.WhisperFlowPro.state.isActive) {
+        try { window.WhisperFlowPro.start(); } catch (_) {}
+      }
+    }
+  }
+
+  function toggleDedicatedGameVoice() {
+    if (gameVoiceEnabled) {
+      // ALWAYS turn cleanly OFF whenever Voice Focus is ON (even if currently reconnecting!)
+      stopDedicatedGameVoice(false);
+    } else if (gameVoiceStatus === 'error') {
+      // Clear error and turn cleanly OFF on click (or let user click again for fresh ON)
+      stopDedicatedGameVoice(false);
+    } else {
+      startDedicatedGameVoice();
+    }
+  }
+
+  function positionVoiceDock() {
+    const hud = document.getElementById('qGameTopHud');
+    const dock = document.getElementById('qGameVoiceDock');
+    if (hud && dock) {
+      const h = hud.offsetHeight || 44;
+      dock.style.top = `${h + 8}px`;
+    }
+  }
+
   function updateVoiceStatus(status, detailMsg = '') {
     const subWrap = document.getElementById('qGameVoiceLiveSub');
     const subText = document.getElementById('qGameVoiceLiveText');
     if (!subWrap || !subText) return;
+    positionVoiceDock();
 
     subWrap.classList.remove('is-live', 'is-hearing', 'is-error', 'is-off');
     if (status === 'error') {
@@ -1356,15 +1661,13 @@
     } else if (status === 'live') {
       subWrap.style.display = 'inline-flex';
       subWrap.classList.add('is-live');
-      subText.textContent = detailMsg || '🟢 Mic Live — Say the next term!';
+      subText.textContent = detailMsg || '🟢 Voice Focus ON — Say the next term!';
     } else if (status === 'starting') {
       subWrap.style.display = 'inline-flex';
-      subText.textContent = detailMsg || '🎙️ Connecting microphone...';
+      subText.textContent = detailMsg || '🎙️ Starting microphone...';
     } else {
-      // Off: show subtle clickable prompt so the user immediately sees why mic is off and can tap to enable
-      subWrap.style.display = 'inline-flex';
-      subWrap.classList.add('is-off');
-      subText.textContent = '🎙️ Mic is OFF — Tap here (or Voice button) to speak answers';
+      // Clean zero-clutter canvas when Voice Focus is explicitly OFF
+      subWrap.style.display = 'none';
     }
   }
 
@@ -1372,9 +1675,8 @@
     const subWrap = document.getElementById('qGameVoiceLiveSub');
     const subText = document.getElementById('qGameVoiceLiveText');
     if (!subWrap || !subText) return;
-    const wState = window.WhisperFlowPro && window.WhisperFlowPro.state;
-    if (!wState || !wState.isListening) {
-      updateVoiceStatus(wState && wState.micStatus === 'error' ? 'error' : 'off', wState ? wState.micError : '');
+    if (!gameVoiceEnabled) {
+      updateVoiceStatus(gameVoiceStatus === 'error' ? 'error' : 'off', gameVoiceError);
       return;
     }
     subWrap.style.display = 'inline-flex';
@@ -1383,7 +1685,7 @@
       subWrap.classList.add('is-hearing');
       subText.textContent = `🗣️ Heard: "${interimText.trim().slice(-44)}"`;
     } else {
-      updateVoiceStatus(wState.micStatus || 'live', wState.micError || '');
+      updateVoiceStatus(gameVoiceStatus || 'live', gameVoiceError || '');
     }
   }
 
@@ -2140,7 +2442,12 @@
     const scoreVal = document.getElementById('qGameScoreVal');
     const comboVal = document.getElementById('qGameComboVal');
 
-    if (levelTitle) levelTitle.textContent = `DIVISOR ${currentDivisor} · ${cfg.name.toUpperCase()}`;
+    if (levelTitle) {
+      levelTitle.textContent = window.innerWidth >= 1380
+        ? `DIVISOR ${currentDivisor} · ${cfg.name.toUpperCase()}`
+        : `DIVISOR ${currentDivisor}`;
+      levelTitle.setAttribute('title', `DIVISOR ${currentDivisor} · ${cfg.name}`);
+    }
 
     if (questFormula && questLabel) {
       questLabel.textContent = `TERM ${questFactor}/10:`;
@@ -2356,10 +2663,8 @@
     initAudio();
     initSpheres();
     updateHUD();
-    // Auto-activate live microphone right on launch click gesture (unless user explicitly muted voice!)
-    if (window.WhisperFlowPro && typeof window.WhisperFlowPro.ensureListeningForGame === 'function') {
-      window.WhisperFlowPro.ensureListeningForGame();
-    } else if (window.WhisperFlowPro && typeof window.WhisperFlowPro.syncPanels === 'function') {
+    // Respect user's explicit ON/OFF Voice Focus switch (starts cleanly OFF; stays ON if already turned ON while switching divisors)
+    if (window.WhisperFlowPro && typeof window.WhisperFlowPro.syncPanels === 'function') {
       window.WhisperFlowPro.syncPanels();
     }
     syncVoiceButton();
@@ -2377,6 +2682,9 @@
     activeGame = null;
     gamePaused = true;
     if (animationId) cancelAnimationFrame(animationId);
+
+    // Cleanly release dedicated game voice microphone & restore Studio if it was running before
+    stopDedicatedGameVoice(true);
 
     const overlay = document.getElementById('quantumDivisorGameOverlay');
     if (overlay) {
@@ -2612,28 +2920,18 @@
 
     const voiceBtn = document.getElementById('qGameVoiceToggleBtn');
     if (voiceBtn) {
-      voiceBtn.addEventListener('click', () => {
-        if (window.WhisperFlowPro) {
-          if (typeof window.WhisperFlowPro.toggleForGame === 'function') {
-            window.WhisperFlowPro.toggleForGame();
-          } else if (typeof window.WhisperFlowPro.toggle === 'function') {
-            window.WhisperFlowPro.toggle();
-          }
-          syncVoiceButton();
-        }
+      voiceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleDedicatedGameVoice();
       });
     }
 
-    // Make the floating live status pill clickable to enable or retry microphone!
+    // Make the floating live status pill clickable to retry microphone on error!
     const liveSubPill = document.getElementById('qGameVoiceLiveSub');
     if (liveSubPill) {
       liveSubPill.addEventListener('click', () => {
-        if (window.WhisperFlowPro && typeof window.WhisperFlowPro.toggleForGame === 'function') {
-          const st = window.WhisperFlowPro.state;
-          if (!st.isActive || !st.isListening || st.micStatus === 'error') {
-            window.WhisperFlowPro.toggleForGame();
-            syncVoiceButton();
-          }
+        if (!gameVoiceEnabled || gameVoiceStatus === 'error') {
+          startDedicatedGameVoice();
         }
       });
     }
@@ -2642,31 +2940,12 @@
     if (micTestBtn) {
       micTestBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        const wasOn = gameVoiceEnabled;
+        if (wasOn) stopDedicatedGameVoice(false);
         if (window.WhisperFlowPro && typeof window.WhisperFlowPro.openMicTest === 'function') {
-          window.WhisperFlowPro.openMicTest();
-        }
-      });
-    }
-
-    const simBtn = document.getElementById('btnSimulateVoice');
-    const simInp = document.getElementById('qGameVoiceSimInput');
-    if (simBtn && simInp) {
-      const doSim = () => {
-        const val = simInp.value.trim();
-        if (val) {
-          handleSpokenTerm(val);
-        } else if (window.WhisperFlowPro && typeof window.WhisperFlowPro.toggleForGame === 'function') {
-          // If input is empty and user clicks "Speak", activate / toggle the live microphone!
-          window.WhisperFlowPro.toggleForGame();
-          syncVoiceButton();
-        }
-      };
-      simBtn.addEventListener('click', doSim);
-      simInp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          e.stopPropagation();
-          doSim();
+          window.WhisperFlowPro.openMicTest(() => {
+            if (wasOn && activeGame) startDedicatedGameVoice();
+          });
         }
       });
     }
@@ -2698,27 +2977,30 @@
 
   function syncVoiceButton() {
     const btn = document.getElementById('qGameVoiceToggleBtn');
+    const stateLabel = document.getElementById('qGameVoiceSwitchState');
     if (!btn) return;
-    const wState = window.WhisperFlowPro && window.WhisperFlowPro.state;
-    const isProActive = !!(wState && wState.isActive);
-    const isListening = !!(wState && wState.isListening);
-    const micStatus = (wState && wState.micStatus) || 'off';
 
-    btn.classList.remove('active', 'is-error', 'is-off-cta');
-    if (micStatus === 'error') {
-      btn.textContent = '⚠️ Mic Error';
+    btn.classList.remove('is-on', 'is-hearing', 'is-error');
+    if (gameVoiceStatus === 'error') {
       btn.classList.add('is-error');
-      btn.setAttribute('title', (wState && wState.micError) || 'Click to retry microphone');
-    } else if (isProActive && isListening) {
-      btn.textContent = micStatus === 'live' || micStatus === 'hearing' ? '🎙️ Voice: LIVE' : '🎙️ Voice: ON';
-      btn.classList.add('active');
-      btn.setAttribute('title', 'Wispr Flow Pro Ultra Active: Speak the next term to highlight it, or say "catch"!');
+      btn.setAttribute('aria-checked', 'false');
+      if (stateLabel) stateLabel.textContent = 'ERR';
+      btn.setAttribute('title', gameVoiceError || 'Microphone error — Click to retry');
+      updateVoiceStatus('error', gameVoiceError);
+    } else if (gameVoiceEnabled) {
+      btn.classList.add('is-on');
+      if (gameVoiceStatus === 'hearing') btn.classList.add('is-hearing');
+      btn.setAttribute('aria-checked', 'true');
+      if (stateLabel) stateLabel.textContent = 'ON';
+      btn.setAttribute('title', 'Voice Focus ON — Listening exclusively to your voice. Click to turn OFF.');
+      if (gameVoiceStatus === 'starting') updateVoiceStatus('starting', '🎙️ Starting microphone...');
+      else if (gameVoiceStatus === 'live') updateVoiceStatus('live', '🟢 Voice Focus ON — Say the next term!');
     } else {
-      btn.textContent = '🎙️ Voice: OFF';
-      btn.classList.add('is-off-cta');
-      btn.setAttribute('title', 'Click to activate Wispr Flow Pro Ultra Microphone');
+      btn.setAttribute('aria-checked', 'false');
+      if (stateLabel) stateLabel.textContent = 'OFF';
+      btn.setAttribute('title', 'Turn Voice Focus ON to speak the next term — focuses exclusively on your microphone voice');
+      updateVoiceStatus('off', '');
     }
-    updateVoiceStatus(isListening ? micStatus : (micStatus === 'error' ? 'error' : 'off'), wState ? wState.micError : '');
   }
 
   if (document.readyState === 'loading') {
@@ -2731,6 +3013,8 @@
     launch: launch,
     exit: exit,
     isActive: () => !!activeGame,
+    isVoiceFocusOn: () => gameVoiceEnabled,
+    toggleVoiceFocus: toggleDedicatedGameVoice,
     processVoiceInput: handleSpokenTerm,
     processVoiceCandidates: processVoiceCandidates,
     updateLiveSubtitle: updateLiveSubtitle,

@@ -1354,10 +1354,13 @@
     if (status === 'error') state.micError = detailMsg || 'Mic error';
     else state.micError = '';
 
+    // Never overwrite the dedicated Game Voice Focus engine when the game controls its own Voice ON/OFF switch
     const qGame = window.QuantumDivisorGame;
-    if (qGame) {
-      if (typeof qGame.syncVoiceButton === 'function') qGame.syncVoiceButton();
-      if (typeof qGame.updateVoiceStatus === 'function') qGame.updateVoiceStatus(status, detailMsg || '');
+    if (qGame && typeof qGame.isVoiceFocusOn === 'function' && qGame.isVoiceFocusOn()) {
+      return;
+    }
+    if (qGame && typeof qGame.syncVoiceButton === 'function') {
+      qGame.syncVoiceButton();
     }
   }
 
@@ -1636,6 +1639,7 @@
   let diagStream = null;
   let diagAudioCtx = null;
   let diagAnimId = null;
+  let diagOnCloseCallback = null;
 
   function closeMicDiagnosticsModal() {
     if (diagAnimId) cancelAnimationFrame(diagAnimId);
@@ -1650,13 +1654,18 @@
     }
     const modal = document.getElementById('wisprMicDiagModal');
     if (modal) modal.classList.remove('is-open');
-    // Seamlessly restart voice recognition if it was active
-    if (state.isActive && !state.isListening) {
+
+    const cb = diagOnCloseCallback;
+    diagOnCloseCallback = null;
+    if (typeof cb === 'function') {
+      cb();
+    } else if (state.isActive && !state.isListening) {
       startListening();
     }
   }
 
-  async function openMicDiagnosticsModal() {
+  async function openMicDiagnosticsModal(onCloseCb) {
+    diagOnCloseCallback = typeof onCloseCb === 'function' ? onCloseCb : null;
     // Pause SpeechRecognition briefly during live hardware dB test so Android/Bluetooth has zero contention!
     const wasListening = state.isListening;
     if (wasListening) {

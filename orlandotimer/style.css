@@ -7685,44 +7685,115 @@ body.zen-mode .standalone-subapp-dock {
   color: #ffffff;
 }
 
-/* In-Game Auditory Speech Mode Controls */
-.qg-voice-toggle-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #94a3b8;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 9999px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+/* Dedicated In-Game Voice Focus ON / OFF Toggle Switch */
+.qg-voice-focus-switch {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 9999px;
+  padding: 3px 9px 3px 8px;
+  color: #cbd5e1;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
 }
 
-.qg-voice-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+.qg-voice-focus-switch:hover {
+  border-color: rgba(56, 189, 248, 0.65);
   color: #ffffff;
+  background: rgba(30, 41, 59, 0.92);
 }
 
-.qg-voice-toggle-btn.active {
-  background: rgba(16, 185, 129, 0.24);
+.qg-vf-mic-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.qg-vf-label {
+  letter-spacing: 0.3px;
+}
+
+.qg-vf-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 28px;
+  height: 15px;
+  border-radius: 9999px;
+  background: rgba(71, 85, 105, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: all 0.22s ease;
+}
+
+.qg-vf-thumb {
+  position: absolute;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background 0.22s ease;
+}
+
+.qg-vf-state {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  min-width: 22px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+/* Voice Focus ON Active State */
+.qg-voice-focus-switch.is-on {
+  background: rgba(6, 78, 59, 0.45);
   border-color: #34d399;
+  color: #ecfdf5;
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.5);
+}
+
+.qg-voice-focus-switch.is-on .qg-vf-track {
+  background: linear-gradient(90deg, #10b981 0%, #38bdf8 100%);
+  border-color: rgba(110, 231, 183, 0.75);
+}
+
+.qg-voice-focus-switch.is-on .qg-vf-thumb {
+  transform: translateX(13px);
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+.qg-voice-focus-switch.is-on .qg-vf-state {
   color: #6ee7b7;
-  box-shadow: 0 0 14px rgba(52, 211, 153, 0.55);
 }
 
-.qg-voice-toggle-btn.is-off-cta {
-  background: rgba(245, 158, 11, 0.14);
-  border-color: rgba(251, 191, 36, 0.55);
-  color: #fde68a;
+/* Actively Hearing Speech Pulse */
+.qg-voice-focus-switch.is-hearing {
+  border-color: #fbbf24;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.65);
 }
 
-.qg-voice-toggle-btn.is-error {
-  background: rgba(239, 68, 68, 0.22);
+.qg-voice-focus-switch.is-hearing .qg-vf-state {
+  color: #fde047;
+}
+
+/* Error State */
+.qg-voice-focus-switch.is-error {
+  background: rgba(127, 29, 29, 0.55);
   border-color: #f87171;
   color: #fecaca;
+}
+
+.qg-voice-focus-switch.is-error .qg-vf-state {
+  color: #fca5a5;
 }
 
 .qg-voice-feedback-pill {
@@ -9362,7 +9433,7 @@ button.wispr-vault-badge:hover {
 /* Quantum Divisor Game Zero-Overflow Floating Voice Dock */
 .qg-voice-floating-dock {
   position: fixed;
-  top: 72px;
+  top: 52px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 35;
