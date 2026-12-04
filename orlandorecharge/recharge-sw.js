@@ -1,5 +1,5 @@
 /* OrlandoRecharge · Offline-First Service Worker (PWA Ready) */
-var CACHE_NAME = 'recharge-v107';
+var CACHE_NAME = 'recharge-v108';
 var AUDIO_CACHE = 'recharge-audio-v1';
 var ASSETS = [
   './',
@@ -24,6 +24,7 @@ var ASSETS = [
   './assets/vfx-macro-violet-comet.webp',
   './assets/vfx-macro-orbital-meteor.webp',
   './assets/vfx-macro-prism-helix.webp',
+  './assets/seasonal-snow.js?v=winter2026',
   './favicon.ico'
 ];
 
