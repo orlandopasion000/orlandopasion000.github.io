@@ -3,7 +3,7 @@
  * Enables ultra-fast offline caching & PWA installation
  */
 
-const CACHE_NAME = 'orlandotimer-v61';
+const CACHE_NAME = 'orlandotimer-v62';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
@@ -21,7 +21,7 @@ const ASSETS_TO_CACHE = [
   'assets/whisper-worker.js',
   'assets/quantum-divisor-game.js',
   'assets/whisper-flow-pro.js',
-  'assets/seasonal-snow.js?v=winter2026'
+  'assets/seasonal-snow.js?v=seasonal2026'
 ];
 
 self.addEventListener('install', (event) => {

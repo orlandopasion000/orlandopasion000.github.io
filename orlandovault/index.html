@@ -3294,7 +3294,7 @@
             });
           });
         }
-        navigator.serviceWorker.register('vault-sw.js?v=vault-v89', { scope: '/orlandovault/' }).then(reg => {
+        navigator.serviceWorker.register('vault-sw.js?v=vault-v90', { scope: '/orlandovault/' }).then(reg => {
           if (reg && reg.update) reg.update();
         }).catch(err => {
           console.warn('Vault SW registration error:', err);
@@ -4546,6 +4546,7 @@
       'vault_jarvis_frecency_v1': { type: 'SYNC', category: 'frecency', schemaVersion: 1, dataType: 'object' },
       'orlandovault_frecency_v1': { type: 'SYNC', category: 'frecency', schemaVersion: 1, dataType: 'object' },
       'ovpj_seasonal_snow_hidden': { type: 'LOCAL_ONLY', category: 'ui_pref', schemaVersion: 1, dataType: 'string' },
+      'ovpj_seasonal_mode': { type: 'LOCAL_ONLY', category: 'ui_pref', schemaVersion: 1, dataType: 'string' },
       'orlandovault_user_interactions_v1': { type: 'SYNC', category: 'interactions', schemaVersion: 1, dataType: 'object' },
       'orlandovault_enc_audit_v4': { type: 'ENCRYPTED_LOCAL', category: 'audit', schemaVersion: 4, dataType: 'object' },
       'orlandovault_enc_devices_v4': { type: 'ENCRYPTED_LOCAL', category: 'devices', schemaVersion: 4, dataType: 'object' },
@@ -9403,6 +9404,6 @@
   <script src="js/cloud-telemetry.js?v=vault-v88"></script>
   <script src="js/autofill-bridge.js?v=vault-v88"></script>
   <!-- Seasonal Winter Snow & Frost Engine -->
-  <script src="assets/seasonal-snow.js?v=winter2026" data-seasonal-app="vault" defer></script>
+  <script src="assets/seasonal-snow.js?v=seasonal2026" data-seasonal-app="vault" defer></script>
 </body>
 </html>

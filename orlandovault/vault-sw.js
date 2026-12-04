@@ -1,5 +1,5 @@
 /* OrlandoVault · Offline-First Jarvis Security Service Worker */
-var CACHE_NAME = 'vault-jarvis-v89';
+var CACHE_NAME = 'vault-jarvis-v90';
 var ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,7 @@ var ASSETS = [
   './assets/qrcode.min.js',
   './assets/vault-icon-128.png',
   './assets/relative-time.js',
-  './assets/seasonal-snow.js?v=winter2026'
+  './assets/seasonal-snow.js?v=seasonal2026'
 ];
 
 self.addEventListener('install', function(e) {
