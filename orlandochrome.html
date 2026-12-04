@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="OrlandoChrome (Main Version)">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="description" content="OrlandoChrome · Taskbar Chrome Profile Messenger, AI Cooldown Timers & Wispr Flow Pro Dictation Suite.">
+  <meta name="description" content="OrlandoChrome Â· Taskbar Chrome Profile Messenger, AI Cooldown Timers & Wispr Flow Pro Dictation Suite.">
   <link rel="manifest" id="manifestLink" href="manifest.json?v=oc310">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=oc310">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180x180.png?v=oc310">
@@ -239,7 +239,7 @@
     .topbar-left {
       display: flex !important;
       align-items: center !important;
-      gap: 8px !important;
+      gap: 6px !important;
       flex: 1 1 auto !important;
       min-width: 0 !important;
       overflow: visible !important;
@@ -279,7 +279,7 @@
     .qgame-topbar-cluster {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 4px !important;
+      gap: 3px !important;
       margin: 0 !important;
       padding: 0 2px !important;
       flex: 1 1 auto !important;
@@ -307,15 +307,15 @@
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      gap: 4px !important;
+      gap: 3px !important;
       height: 26px !important;
       box-sizing: border-box !important;
-      padding: 0 8px !important;
+      padding: 0 6px !important;
       border-radius: 9999px !important;
       font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-      font-size: 0.64rem !important;
+      font-size: 0.59rem !important;
       font-weight: 700 !important;
-      letter-spacing: 0.04em !important;
+      letter-spacing: 0.03em !important;
       cursor: pointer !important;
       user-select: none !important;
       text-decoration: none !important;
@@ -376,49 +376,287 @@
       transform: translateY(-1px);
     }
 
-    /* 4. Math Overdrive: Emerald Neon Glass */
-    .qgame-btn-math {
-      background: rgba(16, 185, 129, 0.16) !important;
-      border: 1px solid rgba(52, 211, 153, 0.55) !important;
-      color: #34d399 !important;
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.35) !important;
+    /* 4. Boss Practice Mode: Royal Sovereign Gold & Cyan Glass */
+    .qgame-btn-practice {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.20) 0%, rgba(14, 165, 233, 0.24) 100%) !important;
+      border: 1.5px solid rgba(251, 191, 36, 0.72) !important;
+      color: #fde047 !important;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.38), 0 0 8px rgba(56, 189, 248, 0.25) !important;
     }
-    .qgame-btn-math:hover {
-      background: rgba(16, 185, 129, 0.32) !important;
-      border-color: #34d399 !important;
+    .qgame-btn-practice:hover {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.34) 0%, rgba(14, 165, 233, 0.38) 100%) !important;
+      border-color: #fde047 !important;
       color: #ffffff !important;
-      box-shadow: 0 0 16px rgba(52, 211, 153, 0.75) !important;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.72), 0 0 12px rgba(56, 189, 248, 0.45) !important;
       transform: translateY(-1px);
     }
 
-    /* 5. Reflex Blitz: Electric Cyan Lightning */
-    .qgame-btn-reflex {
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22) 0%, rgba(2, 132, 199, 0.25) 100%) !important;
-      border: 1px solid rgba(0, 240, 255, 0.6) !important;
-      color: #67e8f9 !important;
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.4) !important;
+    /* Boss Practice Setup Overlay (Adaptive Desktop / Laptop / Mobile) */
+    .oc-practice-overlay {
+      position: fixed;
+      inset: 52px 0 0 0;
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(8px, 1.8vw, 18px);
+      background: radial-gradient(circle at 50% 25%, rgba(14, 165, 233, 0.14), rgba(2, 6, 18, 0.90) 68%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
-    .qgame-btn-reflex:hover {
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.35) 0%, rgba(2, 132, 199, 0.4) 100%) !important;
-      border-color: #00f0ff !important;
-      color: #ffffff !important;
-      box-shadow: 0 0 18px rgba(0, 240, 255, 0.8) !important;
+    .oc-practice-card {
+      position: relative;
+      width: min(820px, 100%);
+      max-height: calc(100dvh - 74px);
+      overflow-y: auto;
+      background: linear-gradient(155deg, rgba(11, 18, 36, 0.97) 0%, rgba(5, 9, 22, 0.98) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+      border-radius: 18px;
+      padding: clamp(14px, 2.2vw, 22px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-family: 'Lexend', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .oc-practice-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 15px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .oc-practice-close:hover {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: #fb7185;
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+    .oc-prac-head {
+      padding-right: 38px;
+      margin-bottom: 12px;
+    }
+    .oc-prac-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #fde047;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 6px;
+    }
+    .oc-prac-title {
+      margin: 0;
+      font-size: clamp(1.08rem, 2.2vw, 1.42rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+    }
+    .oc-prac-sub {
+      margin: 4px 0 0 0;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    .oc-prac-step-lbl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.70rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin: 10px 0 7px 0;
+    }
+    .oc-prac-step-lbl small {
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      font-size: 0.70rem;
+    }
+    .oc-prac-models-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .oc-prac-model-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-radius: 13px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .oc-prac-model-card:hover {
+      border-color: rgba(56, 189, 248, 0.58);
+      transform: translateY(-2px);
+      background: rgba(15, 23, 42, 0.92);
+    }
+    .oc-prac-model-card.active[data-model="dynamo"] {
+      border-color: #38bdf8;
+      background: linear-gradient(160deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.95));
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.34), inset 0 0 0 1px rgba(125, 211, 252, 0.35);
+    }
+    .oc-prac-model-card.active[data-model="helix"] {
+      border-color: #e879f9;
+      background: linear-gradient(160deg, rgba(192, 132, 252, 0.22), rgba(15, 23, 42, 0.95));
+      box-shadow: 0 0 22px rgba(232, 121, 249, 0.34), inset 0 0 0 1px rgba(103, 232, 249, 0.32);
+    }
+    .oc-prac-model-card.active[data-model="meteor"] {
+      border-color: #f97316;
+      background: linear-gradient(160deg, rgba(249, 115, 22, 0.24), rgba(15, 23, 42, 0.95));
+      box-shadow: 0 0 22px rgba(249, 115, 22, 0.34), inset 0 0 0 1px rgba(253, 224, 71, 0.32);
+    }
+    .oc-prac-model-img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+      transition: transform 0.2s ease;
+    }
+    .oc-prac-model-card.active .oc-prac-model-img {
+      transform: scale(1.06);
+    }
+    .oc-prac-model-name {
+      font-size: 0.80rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+    .oc-prac-model-role {
+      font-size: 0.66rem;
+      color: #94a3b8;
+      line-height: 1.25;
+    }
+    .oc-prac-tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .oc-prac-tier-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .oc-prac-tier-btn:hover {
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #ffffff;
       transform: translateY(-1px);
     }
-
-    /* 6. Memory Matrix: Radiant Mint & Teal Matrix */
-    .qgame-btn-matrix {
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.22) 0%, rgba(14, 165, 233, 0.2) 100%) !important;
-      border: 1.5px solid rgba(45, 212, 191, 0.7) !important;
-      color: #5eead4 !important;
-      box-shadow: 0 0 12px rgba(45, 212, 191, 0.4) !important;
+    .oc-prac-tier-btn .t-roman {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #ffffff;
     }
-    .qgame-btn-matrix:hover {
-      background: linear-gradient(135deg, rgba(20, 184, 166, 0.38) 0%, rgba(14, 165, 233, 0.35) 100%) !important;
-      border-color: #5eead4 !important;
-      color: #ffffff !important;
-      box-shadow: 0 0 18px rgba(45, 212, 191, 0.6) !important;
+    .oc-prac-tier-btn .t-sub {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .oc-prac-tier-btn.is-elite .t-roman {
+      color: #7dd3fc;
+    }
+    .oc-prac-tier-btn.is-apex .t-roman {
+      color: #fde047;
+    }
+    .oc-prac-tier-btn.active {
+      border-color: #fde047;
+      background: linear-gradient(155deg, rgba(251, 191, 36, 0.22) 0%, rgba(14, 165, 233, 0.24) 100%);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.34);
+      color: #ffffff;
+    }
+    .oc-prac-tier-btn.active .t-roman {
+      color: #fef08a;
+    }
+    .oc-prac-tier-btn.active .t-sub {
+      color: #bae6fd;
+    }
+    .oc-prac-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+    .oc-prac-summary-bar strong {
+      color: #fde047;
+    }
+    .oc-prac-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .oc-prac-start-btn {
+      flex: 1 1 240px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(253, 224, 71, 0.78);
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 52%, #7c3aed 100%);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+      transition: all 0.18s ease;
+    }
+    .oc-prac-start-btn:hover {
       transform: translateY(-1px);
+      box-shadow: 0 0 32px rgba(251, 191, 36, 0.55), 0 0 24px rgba(56, 189, 248, 0.6);
+    }
+    @media (max-width: 640px) {
+      .oc-practice-overlay { inset: 48px 0 0 0; padding: 8px; align-items: flex-start; }
+      .oc-practice-card { max-height: calc(100dvh - 60px); padding: 12px; border-radius: 14px; }
+      .oc-prac-models-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .oc-prac-model-img { width: 48px; height: 48px; }
+      .oc-prac-model-role { display: none; }
+      .oc-prac-tiers-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+      .oc-prac-tier-btn { padding: 6px 2px; }
     }
 
     /* Anchored Topbar Right: Always visible, strictly flex-shrink: 0, margin-left: auto */
@@ -2332,7 +2570,7 @@
       box-shadow: 0 0 8px #d4a853, 0 0 14px rgba(0, 240, 255, 0.6) !important;
     }
 
-    /* 3. Active Workspace (Profile Row) — Quantum Chromatic Identity */
+    /* 3. Active Workspace (Profile Row) â€” Quantum Chromatic Identity */
     body .profile-list .profile-item {
       border-bottom: 1px solid rgba(56, 189, 248, 0.08) !important;
     }
@@ -2617,10 +2855,10 @@
       border-color: #00f0ff !important;
     }
 
-    /* ══════════════════════════════════════════════════════════════════════════
-       LUXURY LIVING REALM PORTAL BUTTONS: CHROME DYNAMO · CHROME HELIX · CHROME METEOR
+    /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       LUXURY LIVING REALM PORTAL BUTTONS: CHROME DYNAMO Â· CHROME HELIX Â· CHROME METEOR
        (Real Embedded Miniature Chrome Cores + Live 60FPS Micro-Physics Canvas + Tier V Hover Portal)
-       ══════════════════════════════════════════════════════════════════════════ */
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
     .qgame-btn-launch.oc-realm-btn {
       position: relative !important;
       overflow: hidden !important;
@@ -2722,7 +2960,7 @@
       background: none !important;
     }
 
-    /* 1. CHROME DYNAMO — Faraday Singularity (Obsidian Violet, Anode Gold & Electric Cyan) */
+    /* 1. CHROME DYNAMO â€” Faraday Singularity (Obsidian Violet, Anode Gold & Electric Cyan) */
     body .qgame-btn-dynamo.oc-realm-btn,
     body.light-theme .qgame-btn-dynamo.oc-realm-btn {
       background: linear-gradient(135deg, #0d0720 0%, #1c1040 52%, #0a203b 100%) !important;
@@ -2755,7 +2993,7 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98), 0 0 8px rgba(56, 189, 248, 0.85), 0 0 14px rgba(139, 92, 246, 0.65) !important;
     }
 
-    /* 2. CHROME HELIX — Harmonic Bio-Lattice (Sapphire Quartz, Bioluminescent Cyan & Magenta DNA) */
+    /* 2. CHROME HELIX â€” Harmonic Bio-Lattice (Sapphire Quartz, Bioluminescent Cyan & Magenta DNA) */
     body .qgame-btn-helix.oc-realm-btn,
     body.light-theme .qgame-btn-helix.oc-realm-btn {
       background: linear-gradient(135deg, #06182c 0%, #160c2e 52%, #072838 100%) !important;
@@ -2787,7 +3025,7 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98), 0 0 8px rgba(34, 211, 238, 0.85), 0 0 14px rgba(232, 121, 249, 0.65) !important;
     }
 
-    /* 3. CHROME METEOR — Aegis Caldera (Charred Volcanic Basalt, Molten Gold & Ablation Flame) */
+    /* 3. CHROME METEOR â€” Aegis Caldera (Charred Volcanic Basalt, Molten Gold & Ablation Flame) */
     body .qgame-btn-meteor.oc-realm-btn,
     body.light-theme .qgame-btn-meteor.oc-realm-btn {
       background: linear-gradient(135deg, #1b0a04 0%, #2f1205 52%, #190906 100%) !important;
@@ -2847,7 +3085,7 @@
       50% { transform: scale(1.06); filter: brightness(1.18); }
     }
 
-    /* FLOATING HOLOGRAPHIC TIER V REALM TELEMETRY PREVIEW PORTAL (Live QuantumRenderer Canvas — ZERO Seam, ZERO Clipping!) */
+    /* FLOATING HOLOGRAPHIC TIER V REALM TELEMETRY PREVIEW PORTAL (Live QuantumRenderer Canvas â€” ZERO Seam, ZERO Clipping!) */
     #ocRealmPortalCard {
       position: fixed !important;
       top: 52px !important;
@@ -2982,10 +3220,10 @@
       box-shadow: 0 0 16px rgba(249, 115, 22, 0.65), inset 0 0 10px rgba(253, 224, 71, 0.28) !important;
     }
 
-    /* ══════════════════════════════════════════════════════════════════════════
+    /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
        v383 FUTURISTIC TRANSLUCENT REALM-PERSONALIZED "SHIELDS DEPLETED" MODAL
        Bespoke Holographic Glassmorphism for DYNAMO, HELIX & METEOR
-       ══════════════════════════════════════════════════════════════════════════ */
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
     #cgScreenOverlay.oc-realm-overlay {
       background: radial-gradient(circle at 50% 48%, rgba(4, 8, 22, 0.34) 0%, rgba(2, 4, 12, 0.56) 100%) !important;
       backdrop-filter: blur(5px) !important;
@@ -3251,7 +3489,7 @@
       letter-spacing: 0.04em !important;
     }
 
-    /* Primary & Secondary Quick-Action Controls (v384 — 4K PNG + Cinemagraph GIF + Specific Game Objects) */
+    /* Primary & Secondary Quick-Action Controls (v384 â€” 4K PNG + Cinemagraph GIF + Specific Game Objects) */
     .oc-go-btn-row {
       display: flex !important;
       flex-direction: column !important;
@@ -3525,7 +3763,7 @@
       font-size: 9px !important;
     }
 
-    /* ─── THEME 1: CHROME DYNAMO (Translucent Faraday Violet · Electric Cyan · Anode Gold) ─── */
+    /* â”€â”€â”€ THEME 1: CHROME DYNAMO (Translucent Faraday Violet Â· Electric Cyan Â· Anode Gold) â”€â”€â”€ */
     #cgScreenOverlay.oc-realm-overlay[data-realm="dynamo"] .screen-card {
       background: linear-gradient(160deg, rgba(24, 12, 58, 0.62) 0%, rgba(8, 12, 32, 0.68) 55%, rgba(10, 26, 52, 0.62) 100%) !important;
       border: 1.5px solid rgba(139, 92, 246, 0.65) !important;
@@ -3550,7 +3788,7 @@
     #cgScreenOverlay.oc-realm-overlay[data-realm="dynamo"] .oc-go-btn-obj-ring { border-top-color: #38bdf8 !important; border-bottom-color: #fbbf24 !important; }
     #cgScreenOverlay.oc-realm-overlay[data-realm="dynamo"] .oc-go-btn-sub-txt { color: #7dd3fc !important; }
 
-    /* ─── THEME 2: CHROME HELIX (Translucent Sapphire Aqua · Bioluminescent Cyan & Magenta) ─── */
+    /* â”€â”€â”€ THEME 2: CHROME HELIX (Translucent Sapphire Aqua Â· Bioluminescent Cyan & Magenta) â”€â”€â”€ */
     #cgScreenOverlay.oc-realm-overlay[data-realm="helix"] .screen-card {
       background: linear-gradient(160deg, rgba(6, 30, 48, 0.60) 0%, rgba(14, 10, 34, 0.68) 55%, rgba(34, 12, 46, 0.60) 100%) !important;
       border: 1.5px solid rgba(34, 211, 238, 0.64) !important;
@@ -3575,7 +3813,7 @@
     #cgScreenOverlay.oc-realm-overlay[data-realm="helix"] .oc-go-btn-obj-ring { border-left-color: #22d3ee !important; border-right-color: #e879f9 !important; }
     #cgScreenOverlay.oc-realm-overlay[data-realm="helix"] .oc-go-btn-sub-txt { color: #f5d0fe !important; }
 
-    /* ─── THEME 3: CHROME METEOR (Translucent Volcanic Basalt · Molten Gold · Solar Crimson) ─── */
+    /* â”€â”€â”€ THEME 3: CHROME METEOR (Translucent Volcanic Basalt Â· Molten Gold Â· Solar Crimson) â”€â”€â”€ */
     #cgScreenOverlay.oc-realm-overlay[data-realm="meteor"] .screen-card {
       background: linear-gradient(160deg, rgba(46, 16, 6, 0.64) 0%, rgba(16, 8, 6, 0.70) 55%, rgba(44, 12, 8, 0.62) 100%) !important;
       border: 1.5px solid rgba(251, 146, 60, 0.70) !important;
@@ -4135,15 +4373,25 @@
     #cgScreenOverlay .oc-lb-table td {
       padding: 4px 6px !important;
     }
+    /* Practice / Non-leaderboard Game Over hides Leaderboard Panel cleanly */
+    #cgScreenOverlay:not(.oc-go-has-lb) .oc-lb-panel {
+      display: none !important;
+    }
+    #cgScreenOverlay:not(.oc-go-has-lb) .screen-card {
+      max-width: min(560px, calc(100vw - 24px)) !important;
+    }
+    #cgScreenOverlay:not(.oc-go-has-lb) .oc-go-content {
+      grid-template-columns: 1fr !important;
+    }
     /* Non-leaderboard ready screen keeps centered hero */
-    #cgScreenOverlay:not(.oc-go-has-lb) .oc-go-hero-row {
+    #cgScreenOverlay:not(.oc-go-has-lb):not(.oc-realm-overlay) .oc-go-hero-row {
       flex-direction: column !important;
       text-align: center !important;
       padding-right: 0 !important;
     }
-    #cgScreenOverlay:not(.oc-go-has-lb) .oc-go-hero-copy,
-    #cgScreenOverlay:not(.oc-go-has-lb) .screen-title,
-    #cgScreenOverlay:not(.oc-go-has-lb) .screen-desc {
+    #cgScreenOverlay:not(.oc-go-has-lb):not(.oc-realm-overlay) .oc-go-hero-copy,
+    #cgScreenOverlay:not(.oc-go-has-lb):not(.oc-realm-overlay) .screen-title,
+    #cgScreenOverlay:not(.oc-go-has-lb):not(.oc-realm-overlay) .screen-desc {
       text-align: center !important;
     }
 
@@ -4262,19 +4510,9 @@
           <span class="game-btn-label oc-realm-label">METEOR</span>
         </button>
 
-        <button type="button" class="qgame-btn-launch qgame-btn-math" id="btnLaunchMathGame" title="Math Overdrive: Eight-Level Difficulty System (20 Qs · 10 Strikes)" aria-label="Launch Math Overdrive">
-          <span class="game-btn-glyph game-btn-glyph-math" aria-hidden="true">🧮</span>
-          <span class="game-btn-label">MATH</span>
-        </button>
-
-        <button type="button" class="qgame-btn-launch qgame-btn-reflex" id="btnLaunchReflexGame" title="Reflex Blitz: Numbers Multiple Catcher (Catch 2-Digit Multiples)" aria-label="Launch Reflex Blitz">
-          <svg class="game-btn-glyph game-btn-glyph-reflex" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
-          <span class="game-btn-label">REFLEX</span>
-        </button>
-
-        <button type="button" class="qgame-btn-launch qgame-btn-matrix" id="btnLaunchMemoryGame" title="Memory Matrix: 16 Radiant Pure Numbers (1 Mistake Game Over)" aria-label="Launch Memory Matrix">
-          <span class="game-btn-glyph game-btn-glyph-matrix" aria-hidden="true">⊞</span>
-          <span class="game-btn-label">MATRIX</span>
+        <button type="button" class="qgame-btn-launch qgame-btn-practice" id="btnLaunchPracticeGame" title="Boss Practice Mode: Pick Dynamo, Helix or Meteor + Tier Iâ€“X &amp; Fight All 20 Bosses" aria-label="Launch Boss Practice Mode">
+          <span class="game-btn-glyph" aria-hidden="true">âš”ï¸</span>
+          <span class="game-btn-label">PRACTICE</span>
         </button>
       </div>
     </div>
@@ -4425,7 +4663,7 @@
         <div class="search-box-wrap spotlight-trigger-wrap" id="spotlightCommandTrigger" title="Deep Search: Messages, notes, reminders, conversations, profiles (Ctrl + K)">
           <span class="search-icon" id="btnSearchIcon" title="Open Omnisearch (Ctrl + K)" style="cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#38bdf8" stroke-width="1.8"/><line x1="16.5" y1="16.5" x2="22" y2="22" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="11" r="2" fill="rgba(56,189,248,0.5)"/></svg></span>
           <input type="text" id="profileSearch" class="search-input spotlight-live-input" placeholder="Search..." autocomplete="off" spellcheck="false">
-          <kbd class="spotlight-capsule-kbd" id="btnCapsuleKbd" title="Launch Spotlight Command Palette (Ctrl + K / ⌘K)">Ctrl K</kbd>
+          <kbd class="spotlight-capsule-kbd" id="btnCapsuleKbd" title="Launch Spotlight Command Palette (Ctrl + K / âŒ˜K)">Ctrl K</kbd>
         </div>
 
         <div class="filter-tabs-row">
@@ -4447,23 +4685,23 @@
         </div>
         <div class="dock-pills-row">
           <a href="https://orlandopasion000.github.io/" class="dock-pill-btn" title="Main Portfolio & Digital Library">
-            <span class="dock-pill-icon">🏛️</span>
+            <span class="dock-pill-icon">ðŸ›ï¸</span>
             <span class="dock-pill-text">Hub</span>
           </a>
-          <a href="https://orlandopasion000.github.io/orlandochrome/" class="dock-pill-btn active" title="OrlandoChrome · 22-Profile Command Center">
+          <a href="https://orlandopasion000.github.io/orlandochrome/" class="dock-pill-btn active" title="OrlandoChrome Â· 22-Profile Command Center">
             <span class="dock-pill-icon"><img src="oc-logo.png?v=oc310" alt="OC" style="width:15px;height:15px;border-radius:4px;display:block;object-fit:cover;box-shadow:0 0 6px rgba(0,240,255,0.55);"></span>
             <span class="dock-pill-text">Chrome</span>
           </a>
-          <a href="https://orlandopasion000.github.io/orlandorecharge/" class="dock-pill-btn" title="OrlandoRecharge · 23-Block Alarm Cockpit">
-            <span class="dock-pill-icon">⚡</span>
+          <a href="https://orlandopasion000.github.io/orlandorecharge/" class="dock-pill-btn" title="OrlandoRecharge Â· 23-Block Alarm Cockpit">
+            <span class="dock-pill-icon">âš¡</span>
             <span class="dock-pill-text">Recharge</span>
           </a>
-          <a href="https://orlandopasion000.github.io/orlandotimer/" class="dock-pill-btn" title="OrlandoTimer · Quantum Focus Horizon">
-            <span class="dock-pill-icon">⏳</span>
+          <a href="https://orlandopasion000.github.io/orlandotimer/" class="dock-pill-btn" title="OrlandoTimer Â· Quantum Focus Horizon">
+            <span class="dock-pill-icon">â³</span>
             <span class="dock-pill-text">Timer</span>
           </a>
-          <a href="https://orlandopasion000.github.io/orlandovault/" class="dock-pill-btn" title="OrlandoVault · Secure Digital Locker">
-            <span class="dock-pill-icon">🔐</span>
+          <a href="https://orlandopasion000.github.io/orlandovault/" class="dock-pill-btn" title="OrlandoVault Â· Secure Digital Locker">
+            <span class="dock-pill-icon">ðŸ”</span>
             <span class="dock-pill-text">Vault</span>
           </a>
         </div>
@@ -4471,7 +4709,7 @@
     </aside>
 
     <!-- Draggable Width Resizer Line Between Profiles & Messages -->
-    <div class="workspace-resizer" id="workspaceResizer" title="Drag to adjust width · Double-click to reset">
+    <div class="workspace-resizer" id="workspaceResizer" title="Drag to adjust width Â· Double-click to reset">
       <span class="resizer-grip" aria-hidden="true"><svg class="resizer-grip-icon" viewBox="0 0 4 14" width="4" height="14" fill="currentColor"><circle cx="2" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/></svg></span>
     </div>
 
@@ -4515,7 +4753,7 @@
 
         <!-- Live Score Cluster & Advanced HUD (Round, Offense Cannon, Tier, Pulse, Surge) -->
         <div class="game-stats-cluster">
-          <div class="game-stat-pill round-pill" id="cgRoundPill" title="Current Round & Boss Stage — Clear each Round Boss to advance!">
+          <div class="game-stat-pill round-pill" id="cgRoundPill" title="Current Round & Boss Stage â€” Clear each Round Boss to advance!">
             <span class="g-stat-label">ROUND</span>
             <span class="g-stat-val" id="cgRoundVal" style="color:#c084fc;font-weight:900;">R1</span>
           </div>
@@ -4531,7 +4769,7 @@
             <span class="g-stat-label">COMBO</span>
             <span class="g-stat-val" id="cgComboVal">1x</span>
           </div>
-          <div class="game-stat-pill tier-pill" id="cgTierPill" title="Core Evolution Tier: Tier I (0–39×), Tier II (40–79×), Tier III (80–119×), Tier IV (120–159×), Tier V (160–199×), Tier VI (200–299×), Tier VII (300–399×), Tier VIII (400–499×), Tier IX (500–699×), Tier X (700×+ Final Form)">
+          <div class="game-stat-pill tier-pill" id="cgTierPill" title="Core Evolution Tier: Tier I (0â€“39Ã—), Tier II (40â€“79Ã—), Tier III (80â€“119Ã—), Tier IV (120â€“159Ã—), Tier V (160â€“199Ã—), Tier VI (200â€“299Ã—), Tier VII (300â€“399Ã—), Tier VIII (400â€“499Ã—), Tier IX (500â€“699Ã—), Tier X (700Ã—+ Final Form)">
             <span class="g-stat-label">TIER</span>
             <span class="g-stat-val" id="cgTierVal" style="color:#00f0ff;font-weight:900;">I</span>
           </div>
@@ -4570,7 +4808,7 @@
               <circle cx="18" cy="16" r="3" stroke="#38bdf8" stroke-width="2"/>
             </svg>
           </button>
-          <button type="button" class="game-btn-icon" id="cgFullscreenBtn" title="Toggle Fullscreen (Z · Esc to Exit)">
+          <button type="button" class="game-btn-icon" id="cgFullscreenBtn" title="Toggle Fullscreen (Z Â· Esc to Exit)">
             <svg viewBox="0 0 24 24" fill="none" width="15" height="15">
               <path d="M15 3h6v6M9 21H3v-6M21 9l-7 7M3 15l7-7M21 3l-7 7M3 21l7-7" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
             </svg>
@@ -4604,99 +4842,9 @@
       <!-- Main Stage Container: Expands to Fill Entire Screen -->
       <div class="game-arena-stage" id="gameArenaStage">
         
-        <!-- VIEW 1: Math Overdrive (Eight-Level System) -->
-        <div class="math-view-container" id="cgViewMath" style="display:none;">
-          <!-- 8-Level Selector Bar -->
-          <div class="math-levels-bar">
-            <button type="button" class="math-level-tab active" data-level="1">L1: Very Easy</button>
-            <button type="button" class="math-level-tab" data-level="2">L2: Easy</button>
-            <button type="button" class="math-level-tab" data-level="3">L3: Mod. Easy</button>
-            <button type="button" class="math-level-tab" data-level="4">L4: Moderate</button>
-            <button type="button" class="math-level-tab" data-level="5">L5: Mod. Diff</button>
-            <button type="button" class="math-level-tab" data-level="6">L6: Difficult</button>
-            <button type="button" class="math-level-tab" data-level="7">L7: Very Diff</button>
-            <button type="button" class="math-level-tab" data-level="8">L8: Master</button>
-          </div>
-
-          <!-- Question Progress & 10 Energy Shields Indicator -->
-          <div class="math-hud-meta">
-            <div class="math-progress-chip" id="mathProgressLabel">QUESTION 1 / 20</div>
-            <div class="shields-cluster">
-              <span class="shields-label">SHIELDS (10 STRIKES):</span>
-              <div class="shields-cells" id="mathShields"></div>
-            </div>
-          </div>
-
-          <!-- Countdown Laser Bar -->
-          <div class="math-laser-track">
-            <div class="math-laser-fill" id="mathTimeBar"></div>
-          </div>
-
-          <!-- Question Card -->
-          <div class="math-equation-card">
-            <span class="math-eq-caption">SOLVE QUANTUM SYNAPSE:</span>
-            <div class="math-eq-display" id="mathEquation">4 + 3 = ?</div>
-          </div>
-
-          <!-- 4-Choice Options Grid -->
-          <div class="math-options-array">
-            <button type="button" class="math-opt-btn" data-key="1"><span class="opt-key">1</span><span class="opt-val">7</span></button>
-            <button type="button" class="math-opt-btn" data-key="2"><span class="opt-key">2</span><span class="opt-val">6</span></button>
-            <button type="button" class="math-opt-btn" data-key="3"><span class="opt-key">3</span><span class="opt-val">8</span></button>
-            <button type="button" class="math-opt-btn" data-key="4"><span class="opt-key">4</span><span class="opt-val">9</span></button>
-          </div>
-        </div>
-
-        <!-- VIEW 2: Reflex Blitz (Quantum Catcher Canvas) -->
+        <!-- VIEW: Quantum Catcher & Sovereign Boss Arena (Dynamo, Helix, Meteor + Boss Practice) -->
         <div class="reflex-view-container" id="cgViewReflex" style="display:none;">
-          <!-- Dedicated Divisor Selection Overlay: Player picks 1 to 9, THEN numbers fall -->
-          <div class="reflex-start-overlay" id="reflexStartOverlay" style="display:none;">
-            <div class="reflex-start-card">
-              <div class="reflex-start-icon">⚡</div>
-              <h2 class="reflex-start-title">REFLEX BLITZ: NUMBERS CATCHER</h2>
-              <p class="reflex-start-desc">Choose your target digit (<strong>1 to 9</strong>). Falling items are <strong>2-digit numbers (10–99)</strong>.<br>You must <strong>ONLY catch numbers that are multiples</strong> of your chosen digit!</p>
-              
-              <div class="reflex-start-selector-label">CHOOSE YOUR MULTIPLE:</div>
-              <div class="reflex-start-digits-grid" id="reflexStartDigitsGrid">
-                <button type="button" class="start-digit-btn" data-choice="1"><span>1</span><small>All Numbers</small></button>
-                <button type="button" class="start-digit-btn" data-choice="2"><span>2</span><small>Even Numbers</small></button>
-                <button type="button" class="start-digit-btn" data-choice="3"><span>3</span><small>Multiples of 3</small></button>
-                <button type="button" class="start-digit-btn" data-choice="4"><span>4</span><small>Multiples of 4</small></button>
-                <button type="button" class="start-digit-btn" data-choice="5"><span>5</span><small>Ends in 0 or 5</small></button>
-                <button type="button" class="start-digit-btn" data-choice="6"><span>6</span><small>Multiples of 6</small></button>
-                <button type="button" class="start-digit-btn" data-choice="7"><span>7</span><small>Multiples of 7</small></button>
-                <button type="button" class="start-digit-btn" data-choice="8"><span>8</span><small>Multiples of 8</small></button>
-                <button type="button" class="start-digit-btn" data-choice="9"><span>9</span><small>Sum of digits 9</small></button>
-              </div>
-              
-              <div class="reflex-start-tips">
-                <span class="tip-item">⚡ 3 Shield Units (Strict 3 Lives)</span>
-                <span class="tip-item">🎯 Catch Multiples for Combos</span>
-                <span class="tip-item">⚠️ Avoid Non-Multiples</span>
-              </div>
-            </div>
-          </div>
-
           <div class="reflex-hud-banner">
-            <!-- Numbers Mode Multiple Picker: Choose 1, 2, 3, 4, 5, 6, 7, 8, 9 -->
-            <div class="reflex-multiple-picker" id="reflexMultiplePicker">
-              <span class="picker-label">TARGET MULTIPLE:</span>
-              <div class="picker-btns" id="reflexDigitBtns">
-                <button type="button" class="digit-pill" data-digit="1">1</button>
-                <button type="button" class="digit-pill" data-digit="2">2</button>
-                <button type="button" class="digit-pill" data-digit="3">3</button>
-                <button type="button" class="digit-pill" data-digit="4">4</button>
-                <button type="button" class="digit-pill" data-digit="5">5</button>
-                <button type="button" class="digit-pill" data-digit="6">6</button>
-                <button type="button" class="digit-pill" data-digit="7">7</button>
-                <button type="button" class="digit-pill" data-digit="8">8</button>
-                <button type="button" class="digit-pill" data-digit="9">9</button>
-              </div>
-              <button type="button" class="btn-change-divisor" id="btnChangeDivisor" title="Choose a different number (1-9)">Change</button>
-            </div>
-            <!-- Quantum Transmute Badge for Realm/Helix/Meteor -->
-            <div class="transmute-badge" id="transmuteIndicator" style="display:none;">ACTIVE CORE: CHROME DYNAMO</div>
-            
             <div class="shields-cluster">
               <span class="shields-label">SHIELDS (3 LIVES):</span>
               <div class="shields-cells" id="reflexShields"></div>
@@ -4705,10 +4853,64 @@
           <canvas id="cgCanvasReflex"></canvas>
         </div>
 
-        <!-- VIEW 3: Memory Matrix (16-Box 4x4 Fullscreen Array Filling Screen) -->
-        <div class="memory-view-container" id="cgViewMemory" style="display:none;">
-          <div class="memory-round-banner" id="memoryRoundLabel">ROUND 1 · WATCH MATRIX SEQUENCE</div>
-          <div class="memory-grid-16" id="memoryGrid"></div>
+        <!-- BOSS PRACTICE MODE SETUP OVERLAY: Choose Model (Dynamo / Helix / Meteor) & Tier (I - X) -->
+        <div class="oc-practice-overlay" id="cgPracticeOverlay" role="dialog" aria-modal="true" aria-label="Boss Practice Mode Setup">
+          <div class="oc-practice-card" id="cgPracticeCard">
+            <button type="button" class="oc-practice-close" id="cgPracticeCloseBtn" title="Close Practice Mode (ESC)" aria-label="Close Practice Setup">âœ•</button>
+            <div class="oc-prac-head">
+              <div class="oc-prac-kicker">âš”ï¸ BOSS PRACTICE MODE Â· ROUND 1 â†’ 20 BOSS RUSH</div>
+              <h2 class="oc-prac-title">CONFIGURE SOVEREIGN BOSS PRACTICE</h2>
+              <p class="oc-prac-sub">Fight all 20 unique Bosses directly each round (with full nodes &amp; identical live skills/weapons).</p>
+            </div>
+
+            <div class="oc-prac-step-lbl">
+              <span>STEP 1 Â· SELECT CHROME MODEL</span>
+              <small>Synced 1:1 with Main Game</small>
+            </div>
+            <div class="oc-prac-models-grid" id="cgPracticeModelGrid">
+              <button type="button" class="oc-prac-model-card active" data-model="dynamo">
+                <img class="oc-prac-model-img" src="assets/core-dynamo-t10-showcase.png?v=arcade452_sovereign_final" alt="Chrome Dynamo" />
+                <span class="oc-prac-model-name">CHROME DYNAMO</span>
+                <span class="oc-prac-model-role">Faraday Railgun Â· Tempest Wing Lasers</span>
+              </button>
+              <button type="button" class="oc-prac-model-card" data-model="helix">
+                <img class="oc-prac-model-img" src="assets/core-helix-t10-showcase.png?v=arcade452_sovereign_final" alt="Chrome Helix" />
+                <span class="oc-prac-model-name">CHROME HELIX</span>
+                <span class="oc-prac-model-role">Photonic Trident Â· Prismatic Rainbow Wave</span>
+              </button>
+              <button type="button" class="oc-prac-model-card" data-model="meteor">
+                <img class="oc-prac-model-img" src="assets/core-meteor-t10-showcase.png?v=arcade452_sovereign_final" alt="Chrome Meteor" />
+                <span class="oc-prac-model-name">CHROME METEOR</span>
+                <span class="oc-prac-model-role">Solar Mass-Driver Â· Bursting Wing Inferno</span>
+              </button>
+            </div>
+
+            <div class="oc-prac-step-lbl">
+              <span>STEP 2 Â· SELECT STARTING TIER (TIER I â†’ TIER X)</span>
+              <small>Weapons, Wings &amp; Signatures Match Tier</small>
+            </div>
+            <div class="oc-prac-tiers-grid" id="cgPracticeTierGrid">
+              <button type="button" class="oc-prac-tier-btn" data-tier="1"><span class="t-roman">TIER I</span><span class="t-sub">0Ã— Base</span></button>
+              <button type="button" class="oc-prac-tier-btn" data-tier="2"><span class="t-roman">TIER II</span><span class="t-sub">40Ã— Dual</span></button>
+              <button type="button" class="oc-prac-tier-btn" data-tier="3"><span class="t-roman">TIER III</span><span class="t-sub">80Ã— Tri</span></button>
+              <button type="button" class="oc-prac-tier-btn" data-tier="4"><span class="t-roman">TIER IV</span><span class="t-sub">120Ã— Over</span></button>
+              <button type="button" class="oc-prac-tier-btn" data-tier="5"><span class="t-roman">TIER V</span><span class="t-sub">160Ã— Apex</span></button>
+              <button type="button" class="oc-prac-tier-btn is-elite" data-tier="6"><span class="t-roman">TIER VI</span><span class="t-sub">200Ã— Wings</span></button>
+              <button type="button" class="oc-prac-tier-btn is-elite" data-tier="7"><span class="t-roman">TIER VII</span><span class="t-sub">300Ã— Hand</span></button>
+              <button type="button" class="oc-prac-tier-btn is-elite" data-tier="8"><span class="t-roman">TIER VIII</span><span class="t-sub">400Ã— Pods</span></button>
+              <button type="button" class="oc-prac-tier-btn is-apex" data-tier="9"><span class="t-roman">TIER IX</span><span class="t-sub">500Ã— [F] Sig</span></button>
+              <button type="button" class="oc-prac-tier-btn is-apex active" data-tier="10"><span class="t-roman">TIER X</span><span class="t-sub">700Ã— Omega</span></button>
+            </div>
+
+            <div class="oc-prac-summary-bar" id="cgPracticeSummaryBar">
+              <span>Selected: <strong id="cgPracticeSummaryText">CHROME DYNAMO Â· TIER X</strong></span>
+              <span>Mode: <strong>R1 â†’ R20 Boss-Only + All Boss Nodes</strong></span>
+            </div>
+
+            <div class="oc-prac-actions">
+              <button type="button" class="oc-prac-start-btn" id="cgPracticeStartBtn">âš”ï¸ LAUNCH BOSS PRACTICE (ROUND 1 â†’ 20)</button>
+            </div>
+          </div>
         </div>
 
         <!-- Pause Overlay (Space / Pause Button) -->
@@ -4734,6 +4936,7 @@
             <div class="cg-pause-legend-grid" id="cgPauseBadLegend"></div>
             <div class="cg-pause-actions">
               <button type="button" class="cg-pause-btn-primary" id="cgPauseResumeBtn">RESUME [SPACE]</button>
+              <button type="button" class="cg-pause-btn-sec" id="cgPausePracticeSetupBtn" style="display:none;">CHANGE MODEL / TIER</button>
               <button type="button" class="cg-pause-btn-sec" id="cgPauseRestartBtn">RESTART</button>
               <button type="button" class="cg-pause-btn-danger" id="cgPauseQuitBtn">QUIT TO WORKSPACE</button>
             </div>
@@ -4744,7 +4947,7 @@
         <div class="game-screen-overlay" id="cgScreenOverlay" style="display:none;">
           <div class="screen-card" id="cgScreenCard">
             <canvas class="oc-go-fx-canvas" id="cgOverlayFxCanvas" aria-hidden="true"></canvas>
-            <button type="button" class="oc-go-close-x" id="cgScreenCloseBtn" title="Close &amp; Exit to Workspace (ESC)" aria-label="Close menu">✕</button>
+            <button type="button" class="oc-go-close-x" id="cgScreenCloseBtn" title="Close &amp; Exit to Workspace (ESC)" aria-label="Close menu">âœ•</button>
             <span class="oc-go-corner oc-go-c-tl" aria-hidden="true"></span>
             <span class="oc-go-corner oc-go-c-tr" aria-hidden="true"></span>
             <span class="oc-go-corner oc-go-c-bl" aria-hidden="true"></span>
@@ -4774,7 +4977,7 @@
                       <span id="cgGoStatusText">SYSTEM ALERT</span>
                     </div>
                     <h2 class="screen-title" id="cgScreenTitle">SIMULATION READY</h2>
-                    <div class="oc-go-record-badge" id="cgGoRecordBadge">★ NEW PERSONAL RECORD ★</div>
+                    <div class="oc-go-record-badge" id="cgGoRecordBadge">â˜… NEW PERSONAL RECORD â˜…</div>
                     <p class="screen-desc" id="cgScreenDesc">Challenge your computational speed, reflexes, or cognitive pattern recall.</p>
                   </div>
                 </div>
@@ -4828,6 +5031,9 @@
                       <img class="oc-go-sec-obj" src="assets/btn-obj-meteor-4k.png?v=arcade384" alt="" aria-hidden="true" />
                       <span class="oc-go-sec-lbl">METEOR</span>
                     </button>
+                    <button type="button" class="oc-go-sec-btn" id="cgGoPracticeSetupBtn" style="display:none;" aria-label="Change Practice Model or Tier">
+                      <span class="oc-go-sec-lbl">âš”ï¸ SETUP</span>
+                    </button>
                     <button type="button" class="oc-go-sec-btn oc-go-sec-btn-ws" id="cgGoExitBtn" aria-label="Return to OrlandoChrome Workspace">
                       <img class="oc-go-sec-obj oc-go-sec-obj-ws" src="oc-logo.png?v=oc310" alt="" aria-hidden="true" />
                       <span class="oc-go-sec-lbl">EXIT</span>
@@ -4835,14 +5041,14 @@
                   </div>
                 </div>
                 <div class="oc-go-kbd-hint" id="cgGoKbdHint" style="display:none;">
-                  <kbd>ENTER</kbd> / <kbd>R</kbd> Re-Deploy · <kbd>ESC</kbd> or Click Outside to Close
+                  <kbd>ENTER</kbd> / <kbd>R</kbd> Re-Deploy Â· <kbd>ESC</kbd> or Click Outside to Close
                 </div>
               </div>
 
               <!-- TOP 10 LEADERBOARD CALLSIGN ENTRY & LIVE BOARD -->
               <div class="oc-lb-panel" id="cgGoLeaderboardWrap" style="display:none;">
                 <div class="oc-lb-header">
-                  <span class="oc-lb-title">🏆 TOP 10 HALL OF FAME</span>
+                  <span class="oc-lb-title">ðŸ† TOP 10 HALL OF FAME</span>
                   <span class="oc-lb-realm-pill" id="cgGoLbRealmPill">CHROME DYNAMO</span>
                 </div>
                 <div class="oc-lb-entry-row" id="cgGoCallsignRow">
@@ -4860,9 +5066,9 @@
         <div class="oc-victory-overlay" id="cgVictoryOverlay" style="display:none;" role="dialog" aria-modal="true" aria-label="Round 20 Grand Victory &amp; Credits">
           <div class="oc-victory-shell">
             <div class="oc-victory-hero">
-              <div class="oc-vic-crown-badge">👑 FINAL ROUND 20 CONQUERED · CAMPAIGN COMPLETE</div>
+              <div class="oc-vic-crown-badge">ðŸ‘‘ FINAL ROUND 20 CONQUERED Â· CAMPAIGN COMPLETE</div>
               <h1 class="oc-vic-title" id="cgVicTitle">CONGRATULATIONS, CHAMPION!</h1>
-              <p class="oc-vic-sub" id="cgVicSub">You defeated all 20 Unique Sovereign Bosses and vanquished APEX SOVEREIGN · INFINITY — the final boss of OrlandoChrome Quantum Arcade!</p>
+              <p class="oc-vic-sub" id="cgVicSub">You defeated all 20 Unique Sovereign Bosses and vanquished APEX SOVEREIGN Â· INFINITY â€” the final boss of OrlandoChrome Quantum Arcade!</p>
 
               <div class="oc-vic-stats-grid" id="cgVicStatsGrid">
                 <div class="oc-vic-stat"><span class="lbl">FINAL SCORE</span><strong id="cgVicScore">0</strong><small id="cgVicRealmName">CHROME DYNAMO</small></div>
@@ -4874,8 +5080,8 @@
               <!-- Callsign Registration for TOP 10 Hall of Fame -->
               <div class="oc-lb-panel oc-vic-lb-entry">
                 <div class="oc-lb-header">
-                  <span class="oc-lb-title">🏆 IMMORTALIZE YOUR CHAMPION RUN IN TOP 10</span>
-                  <span class="oc-lb-realm-pill">👑 R20 CHAMPION</span>
+                  <span class="oc-lb-title">ðŸ† IMMORTALIZE YOUR CHAMPION RUN IN TOP 10</span>
+                  <span class="oc-lb-realm-pill">ðŸ‘‘ R20 CHAMPION</span>
                 </div>
                 <div class="oc-lb-entry-row" id="cgVicCallsignRow">
                   <input type="text" id="cgVicCallsignInput" class="oc-lb-input" maxlength="18" placeholder="Enter Champion Name / Code Name..." autocomplete="off" spellcheck="false" />
@@ -4888,11 +5094,11 @@
             <!-- Best Moves & Achievements Split Showcase -->
             <div class="oc-vic-columns">
               <section class="oc-vic-section">
-                <h2 class="oc-vic-sec-title">⚡ BEST MOVES &amp; COMBAT HIGHLIGHTS</h2>
+                <h2 class="oc-vic-sec-title">âš¡ BEST MOVES &amp; COMBAT HIGHLIGHTS</h2>
                 <div class="oc-best-moves-grid" id="cgVicBestMoves"></div>
               </section>
               <section class="oc-vic-section">
-                <h2 class="oc-vic-sec-title">🎖️ ACHIEVEMENTS UNLOCKED</h2>
+                <h2 class="oc-vic-sec-title">ðŸŽ–ï¸ ACHIEVEMENTS UNLOCKED</h2>
                 <div class="oc-achievements-grid" id="cgVicAchievements"></div>
               </section>
             </div>
@@ -4900,25 +5106,25 @@
             <!-- Interactive Credits Roll: All 20 Unique Bosses + TOP 10 + Creator Credits -->
             <section class="oc-vic-section oc-credits-section">
               <div class="oc-credits-topbar">
-                <h2 class="oc-vic-sec-title" style="margin:0;">🎬 GRAND FINALE CREDITS · ALL 20 SOVEREIGN BOSSES</h2>
-                <button type="button" class="oc-credits-toggle-btn" id="cgCreditsAutoBtn">⏸ PAUSE SCROLL</button>
+                <h2 class="oc-vic-sec-title" style="margin:0;">ðŸŽ¬ GRAND FINALE CREDITS Â· ALL 20 SOVEREIGN BOSSES</h2>
+                <button type="button" class="oc-credits-toggle-btn" id="cgCreditsAutoBtn">â¸ PAUSE SCROLL</button>
               </div>
               <div class="oc-credits-viewport" id="cgCreditsViewport">
                 <div class="oc-credits-track" id="cgCreditsTrack">
                   <div class="oc-credits-intro">
                     <div class="oc-credits-kicker">ORLANDOCHROME QUANTUM ARCADE</div>
                     <h3>THE 20 SOVEREIGN BOSSES YOU CONQUERED</h3>
-                    <p>Every guardian from Round 1 Sentinel to Round 20 Apex Sovereign — vanquished.</p>
+                    <p>Every guardian from Round 1 Sentinel to Round 20 Apex Sovereign â€” vanquished.</p>
                   </div>
                   <div class="oc-credits-boss-grid" id="cgCreditsBossGrid"></div>
                   <div class="oc-credits-hall">
-                    <h3>🏆 TOP 10 HALL OF FAME</h3>
+                    <h3>ðŸ† TOP 10 HALL OF FAME</h3>
                     <div class="oc-lb-table-wrap" id="cgVicTop10List"></div>
                   </div>
                   <div class="oc-credits-finale">
                     <div class="oc-credits-kicker">CREATED &amp; DIRECTED BY</div>
                     <h3>SIR ORLANDO V. PASION, JR.</h3>
-                    <p>OrlandoChrome Quantum Arcade · Chrome Dynamo · Chrome Helix · Chrome Meteor</p>
+                    <p>OrlandoChrome Quantum Arcade Â· Chrome Dynamo Â· Chrome Helix Â· Chrome Meteor</p>
                     <p class="oc-credits-thanks">THANK YOU FOR PLAYING ALL 20 ROUNDS!</p>
                   </div>
                 </div>
@@ -4927,7 +5133,8 @@
 
             <div class="oc-vic-actions">
               <button type="button" class="cg-pause-btn-primary" id="cgVicReplayBtn">PLAY NEW CAMPAIGN (ROUND 1)</button>
-              <button type="button" class="cg-pause-btn-sec" id="cgVicLbBtn">🏆 VIEW TOP 10 BOARD</button>
+              <button type="button" class="cg-pause-btn-sec" id="cgVicPracticeSetupBtn" style="display:none;">CHANGE PRACTICE MODEL / TIER</button>
+              <button type="button" class="cg-pause-btn-sec" id="cgVicLbBtn">ðŸ† VIEW TOP 10 BOARD</button>
               <button type="button" class="cg-pause-btn-danger" id="cgVicExitBtn">RETURN TO WORKSPACE</button>
             </div>
           </div>
@@ -4939,15 +5146,15 @@
             <div class="oc-lb-modal-head">
               <div>
                 <div class="oc-lb-modal-kicker">ORLANDOCHROME QUANTUM ARCADE</div>
-                <h2 class="oc-lb-modal-title">🏆 TOP 10 HALL OF FAME</h2>
+                <h2 class="oc-lb-modal-title">ðŸ† TOP 10 HALL OF FAME</h2>
               </div>
-              <button type="button" class="oc-lb-modal-close" id="cgLbModalCloseBtn" aria-label="Close Leaderboard">✕</button>
+              <button type="button" class="oc-lb-modal-close" id="cgLbModalCloseBtn" aria-label="Close Leaderboard">âœ•</button>
             </div>
             <div class="oc-lb-tabs" id="cgLbFilterTabs">
               <button type="button" class="oc-lb-tab active" data-lb-filter="all">ALL REALMS</button>
-              <button type="button" class="oc-lb-tab" data-lb-filter="dynamo">⚡ DYNAMO</button>
-              <button type="button" class="oc-lb-tab" data-lb-filter="helix">🧬 HELIX</button>
-              <button type="button" class="oc-lb-tab" data-lb-filter="meteor">☄️ METEOR</button>
+              <button type="button" class="oc-lb-tab" data-lb-filter="dynamo">âš¡ DYNAMO</button>
+              <button type="button" class="oc-lb-tab" data-lb-filter="helix">ðŸ§¬ HELIX</button>
+              <button type="button" class="oc-lb-tab" data-lb-filter="meteor">â˜„ï¸ METEOR</button>
             </div>
             <div class="oc-lb-table-wrap oc-lb-modal-table" id="cgLbModalTable"></div>
           </div>
@@ -4969,7 +5176,7 @@
         <h3 style="margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;color:#fff;">
           <img src="oc-logo.png?v=oc310" alt="OC" style="width:20px;height:20px;border-radius:5px;border:1px solid rgba(212,168,83,0.5);"> Backup &amp; Restore Workspace
         </h3>
-        <button type="button" id="btnCloseBackupRestoreModal" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;">✕</button>
+        <button type="button" id="btnCloseBackupRestoreModal" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;line-height:1;">âœ•</button>
       </div>
       <p style="font-size:12.5px;color:#94a3b8;line-height:1.5;margin-bottom:18px;">
         Export your entire 22-profile setup, timers, notes, and settings as an encrypted JSON file, or restore an existing backup.
@@ -5001,27 +5208,27 @@
       </div>
       <div class="cmd-palette-filter-pills" id="cmdFilterPills">
         <button type="button" class="cmd-filter-pill active" data-cat="all">All Items</button>
-        <button type="button" class="cmd-filter-pill" data-cat="messages">💬 Messages</button>
-        <button type="button" class="cmd-filter-pill" data-cat="reminders">📌 Reminders</button>
-        <button type="button" class="cmd-filter-pill" data-cat="profiles">🌐 Profiles</button>
-        <button type="button" class="cmd-filter-pill" data-cat="actions">⚡ Actions</button>
+        <button type="button" class="cmd-filter-pill" data-cat="messages">ðŸ’¬ Messages</button>
+        <button type="button" class="cmd-filter-pill" data-cat="reminders">ðŸ“Œ Reminders</button>
+        <button type="button" class="cmd-filter-pill" data-cat="profiles">ðŸŒ Profiles</button>
+        <button type="button" class="cmd-filter-pill" data-cat="actions">âš¡ Actions</button>
       </div>
       <div class="cmd-palette-results" id="cmdPaletteResults" role="listbox">
         <!-- Rendered dynamically -->
       </div>
       <div class="cmd-palette-footer">
         <div class="cmd-palette-tip">
-          <span><kbd class="cmd-k">↑</kbd><kbd class="cmd-k">↓</kbd> Navigate</span>
-          <span><kbd class="cmd-k">↵</kbd> Select</span>
+          <span><kbd class="cmd-k">â†‘</kbd><kbd class="cmd-k">â†“</kbd> Navigate</span>
+          <span><kbd class="cmd-k">â†µ</kbd> Select</span>
           <span><kbd class="cmd-k">Esc</kbd> Close</span>
         </div>
         <div class="cmd-palette-brand" style="display:inline-flex;align-items:center;gap:6px;"><img src="oc-logo.png?v=oc310" alt="OC" style="width:14px;height:14px;border-radius:3px;"> ORLANDOCHROME SPOTLIGHT</div>
       </div>
     </div>
   </div>
-  <script src="game.js?v=arcade476_homing_prism_weapons"></script>
+  <script src="game.js?v=arcade478_boss_practice_mode"></script>
   <!-- Seasonal Winter Snow & Frost Engine -->
-  <script src="assets/seasonal-snow.js?v=winter2026" data-seasonal-app="chrome" defer></script>
+  <script src="assets/seasonal-snow.js?v=seasonal2026" data-seasonal-app="chrome" defer></script>
   <!-- BuildStamp: 2026-11-17T13:55:00.000Z - Quantum Chromatic Monogram v314 -->
 
 </body>
